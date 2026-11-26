@@ -25,7 +25,8 @@
     "test": "vitest run --config vitest.config.ts",
     "test:matrix:setup": "node matrix/setup.mjs",
     "test:matrix": "node matrix/run.mjs",
-    "bench": "node bench/run.mjs"
+    "bench": "node bench/run.mjs",
+    "bench:worktrees": "node bench/worktrees.mjs"
   },
   "peerDependencies": {
     "vitest": ">=3.2.0 <6"

@@ -631,6 +631,10 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     const misses = candidates.filter((c) => !hits.has(c))
     const runNow: Candidate[] = []
     const waiting: Candidate[] = []
+    // Waiting means a possible second Vitest run (files the other process did not get
+    // cached), and reporters that write one document per run would keep only that one.
+    const singleRun = cas.dedupe && cas.read ? singleRunReporter(vitest) : undefined
+    let notWaited = 0
     if (cas.dedupe && cas.read) {
       const claimed = new Set<string>()
       await mapLimit(misses, LOOKUP_CONCURRENCY, async (c) => {
@@ -647,7 +651,10 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
           }
           const holder = await ctx.stores.local.leases.holder(c.mKey)
           if (holder && holder.pid === process.pid && holder.host === os.hostname()) runNow.push(c)
-          else waiting.push(c)
+          else if (singleRun) {
+            notWaited++
+            runNow.push(c)
+          } else waiting.push(c)
         } catch (err) {
           log(`vitest-cas: warning: lease failed for ${c.file}: ${errMsg(err)}`)
           runNow.push(c)
@@ -656,6 +663,9 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     } else runNow.push(...misses)
     sortByInput(runNow, candidates)
     timing.mark('leases')
+    if (notWaited) {
+      log(`vitest-cas: not waiting on ${notWaited} files running elsewhere: ${singleRun} needs a single Vitest run`)
+    }
 
     const localHits = () => hits.size - remoteHits
     log(
@@ -767,6 +777,24 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     // Vitest sets process.exitCode on failures; ours is returned explicitly instead.
     process.exitCode = prevExitCode
   }
+}
+
+/** Built-in reporters that only print to the terminal, so a second run just prints more. */
+const TERMINAL_REPORTERS = new Set(['default', 'verbose', 'dot', 'basic', 'tree', 'minimal', 'agent', 'hanging-process'])
+
+/**
+ * The first configured reporter whose output is one document per Vitest run (json,
+ * junit, html, tap, blob, github-actions and custom reporters), if any. A second `runTestSpecifications` call makes such a reporter
+ * replace or repeat its output, so it would only describe the last batch.
+ */
+export function singleRunReporter(vitest: Vitest): string | undefined {
+  const config = vitest.config as unknown as Record<string, any>
+  for (const r of (config.reporters ?? []) as unknown[]) {
+    const name = Array.isArray(r) ? r[0] : r
+    if (typeof name !== 'string') return 'a custom reporter'
+    if (!TERMINAL_REPORTERS.has(name)) return `the ${name} reporter`
+  }
+  return undefined
 }
 
 /** True if the last run was cancelled or reached `--bail`. */

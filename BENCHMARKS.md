@@ -275,6 +275,255 @@ At 2000 files, cold overhead fell from +24% to +4% and warm runs got 3.1× faste
 Recording now scales linearly: 179 ms at 500 files, 653 ms at 2000. What remains in
 the warm lookup is mostly I/O: reading about 2200 source files and 4000 store blobs.
 
+## Parallel worktrees (validated end to end)
+
+[`bench/worktrees.mjs`](bench/worktrees.mjs) (`pnpm bench:worktrees`) checks the
+multi-worktree story with exact assertions, not only timings: two to four git
+worktrees of the same commit share one `VITEST_CAS_DIR`. Every step asserts:
+
+- the exact set of test files that executed;
+- the exit code;
+- for failure steps, the exact set of files that failed;
+- that vitest-cas's own `N/M served from cache, running K` line agrees with that set;
+- that Vitest's JSON report lists exactly the same files (synthetic projects).
+
+The script prints a PASS/FAIL table and exits 1 if any check fails. Raw data:
+[`bench/results/2026-11-26-worktrees.json`](bench/results/2026-11-26-worktrees.json).
+
+```sh
+pnpm build
+pnpm bench:worktrees                                   # synth-500 (all), synth-2000 (S1–S3, C1–C3), remeda (subset), ~15 min once generated
+node bench/worktrees.mjs --project synth --size 500 --only S9,C4
+node bench/worktrees.mjs --project remeda
+node bench/worktrees.mjs --oracle required             # plain-vitest oracle only after S2/S3/S5/S9/S10/S11/C4
+node bench/worktrees.mjs --cas-cli <other build>/cli.js   # validate another build
+```
+
+**Ground truth.**
+
+- **Synthetic projects** are generated with `gen.mjs --runs-log`. Each generated test
+  file executes `bench-setup.ts`, which appends the file's path to `$BENCH_RUNS_LOG`.
+  This happens even when the test file's own imports fail. Files served from the
+  cache never execute, so they never append. Expected sets come from the generator's
+  dependency graph (`<project>.graph.json`): an edited module's transitive dependents,
+  or, for new or deleted files under strict dirs, every test that depends on a module
+  in that directory.
+- **remeda** has no generator graph. The expected dependents of an edited file are
+  the test files whose recorded dependency list contains it. The lists are read with
+  `vitest-cas explain src`, from the hit entry of each file after the warm run, so
+  they are what Vitest 5.0.5 itself recorded. As a cross-check, `vitest related <file>`
+  returns exactly the same sets (7 files for `src/capitalize.ts`, 98 for
+  `src/internal/purryByArity.ts`). "Executed" for remeda comes from Vitest's JSON
+  report, or from the verbose reporter in the dedupe scenario.
+
+**Oracle.** After a step, a plain `vitest run` (the project's own Vitest) runs in the
+same worktree state. Its pass/fail for every file must equal vitest-cas's, with files
+served from the cache counting as passed, and the exit codes must be equal. With the
+default `--oracle all`, every step that does not change the set of test files gets
+an oracle run, not only S2, S3, S5, S9, S10, S11 and C4.
+
+**Negative control.** A copy of `dist/` patched so that content keys ignore file
+contents fails exactly where it should (`bench/.work/cas-broken`, run with `--cas-cli`):
+
+- S2, S3 and S5 execute 0 files instead of 3 / 58 / 58;
+- S10 reports exit 0 with no failures, and the oracle disagrees;
+- C4 executes 0 files instead of 58 per worktree;
+- the script exits 1.
+
+### Result: 79/79 steps passed
+
+synth-500: 53/53. synth-2000: 9/9. remeda: 17/17. The scenarios:
+
+| | scenario |
+|---|---|
+| S1 | WT1 cold, then WT2: all hits |
+| S2 | leaf edit in WT2 |
+| S3 | core edit in WT2 |
+| S4 | WT1 applies the identical edits: all hits |
+| S5 | WT1 applies a different edit: dependents rerun, no false hit |
+| S6 | revert |
+| S7 | edit a test file |
+| S8 | new test file; new unimported source file, with and without strict dirs |
+| S9 | delete an imported module |
+| S10 | breaking edit |
+| S11 | diverged branch |
+| S12 | vitest config change |
+| S13 | lockfile change |
+| S14 | `VITEST_CAS_ENV` value differs |
+| C1 / C2 | 2 / 4 worktrees cold at once |
+| C3 | warm run during another worktree's edited run |
+| C4 | different edits of the same file in two worktrees at once |
+| C5 | a dependency rewritten mid-run |
+
+#### synth-500: 53/53 steps passed
+
+| | scenario | step | expected run | actual run | exit (exp/act) | vitest-cas | plain vitest | speedup | oracle |
+|---|---|---|---:|---:|:---:|---:|---:|---:|:---:|
+| PASS | S1 | WT1 cold run [WT1] | 500 | 500 | 0/0 | 6.28s | 6.08s | 1.0× |  |
+| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.21s | 6.12s | 28.5× | yes |
+| PASS | S2 | WT2 edits leaf src/features/f12/m8.ts [WT2] | 2 | 2 | 0/0 | 0.35s | 6.13s | 17.7× | yes |
+| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.21s | 6.17s | 28.9× | yes |
+| PASS | S3 | WT2 edits core src/core/c43.ts (202 dependents) [WT2] | 202 | 202 | 0/0 | 2.88s | 6.25s | 2.2× | yes |
+| PASS | S4 | WT1 applies the identical edits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.21s | 28.8× | yes |
+| PASS | S5 | WT1 applies a different edit to the core file [WT1] | 202 | 202 | 0/0 | 2.96s | 6.19s | 2.1× | yes |
+| PASS | S6 | WT2 reverts its edits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.26s | 29.0× | yes |
+| PASS | S6 | WT1 (reverted) run [WT1] | 0 | 0 | 0/0 | 0.22s | 6.23s | 28.1× | yes |
+| PASS | S7 | WT2 edits test file test/f0/t15.test.ts [WT2] | 1 | 1 | 0/0 | 0.34s | 6.26s | 18.2× | yes |
+| PASS | S7 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.22s | 6.21s | 28.0× | yes |
+| PASS | S7 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.22s | 6.21s | 28.5× | yes |
+| PASS | S8 | WT2 adds test file test/f0/t_new.test.ts [WT2] | 1 | 1 | 0/0 | 0.29s | 6.08s | 20.6× |  |
+| PASS | S8 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.9× |  |
+| PASS | S8 | WT2 removes the new test file [WT2] | 0 | 0 | 0/0 | 0.22s | 6.19s | 28.6× | yes |
+| PASS | S8 | WT2 prime --no-cas-strict-dirs (all run) [WT2] | 500 | 500 | 0/0 | 6.49s | 6.08s | 0.9× |  |
+| PASS | S8 | WT2 adds src/features/f12/bench_extra.ts, strict dirs: dependents of src/features/f12/ rerun [WT2] | 99 | 99 | 0/0 | 1.55s | 6.18s | 4.0× | yes |
+| PASS | S8 | same, --no-cas-strict-dirs: nothing reruns [WT2] | 0 | 0 | 0/0 | 0.20s | 6.08s | 30.9× |  |
+| PASS | S8 | WT2 removes it: all hits [WT2] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
+| PASS | S9 | WT2 deletes src/features/f0/m16.ts (10 dependents, 79 of its dir) [WT2] | 79 | 79 | 1/1 | 1.26s | 5.99s | 4.8× | yes |
+| PASS | S9 | WT2 re-run: failures were not cached [WT2] | 10 | 10 | 1/1 | 0.36s | 6.08s | 16.9× |  |
+| PASS | S9 | WT1 unaffected [WT1] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
+| PASS | S9 | WT2 restores the file [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.6× |  |
+| PASS | S10 | WT2 breaks src/features/f10/m1.ts (15 dependents) [WT2] | 15 | 15 | 1/1 | 0.40s | 5.99s | 15.0× | yes |
+| PASS | S10 | WT2 re-run: still executed (never cached) [WT2] | 15 | 15 | 1/1 | 0.41s | 6.08s | 14.7× |  |
+| PASS | S10 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.2× |  |
+| PASS | S10 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
+| PASS | S11 | WT2 on a diverged branch (src/features/f12/m8.ts, src/features/f1/m15.ts) [WT2] | 7 | 7 | 0/0 | 0.37s | 6.00s | 16.4× | yes |
+| PASS | S11 | WT2 back on the base commit [WT2] | 0 | 0 | 0/0 | 0.21s | 6.05s | 28.3× | yes |
+| PASS | S11 | WT1 run [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.8× |  |
+| PASS | S12 | WT2 changes vitest.config.ts [WT2] | 500 | 500 | 0/0 | 6.36s | 6.09s | 1.0× | yes |
+| PASS | S12 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.9× |  |
+| PASS | S12 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
+| PASS | S13 | WT2 changes the lockfile [WT2] | 500 | 500 | 0/0 | 6.38s | 6.08s | 1.0× |  |
+| PASS | S13 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.0× |  |
+| PASS | S13 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.1× |  |
+| PASS | S14 | WT1 with VITEST_CAS_ENV=BENCH_FLAG, BENCH_FLAG=a (new key: all run) [WT1] | 500 | 500 | 0/0 | 6.23s | 6.08s | 1.0× |  |
+| PASS | S14 | WT2 with BENCH_FLAG=b: full miss [WT2] | 500 | 500 | 0/0 | 6.32s | 6.08s | 1.0× |  |
+| PASS | S14 | WT2 with BENCH_FLAG=a: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.1× |  |
+| PASS | S14 | WT2 with BENCH_FLAG unlisted: base results hit [WT2] | 0 | 0 | 0/0 | 0.23s | 6.08s | 26.9× |  |
+| PASS | C1 | 2 worktrees cold at once (split 50/450) [WT1+WT2] | 500 | 500 | 0/0 | 6.35s | 11.48s¹ | 1.8× |  |
+| PASS | C2 | 4 worktrees cold at once (split 478/0/0/22) [WT1+WT2+WT3+WT4] | 500 | 500 | 0/0 | 6.81s | 22.66s¹ | 3.3× |  |
+| PASS | C3 | WT1 warm run, concurrently with WT2 [WT1] | 0 | 0 | 0/0 | 0.23s | 11.50s | 49.6× | yes |
+| PASS | C3 | WT2 edited src/core/c43.ts, concurrently with WT1 [WT2] | 202 | 202 | 0/0 | 2.80s | 11.57s | 4.1× | yes |
+| PASS | C4 | WT1 edit A of src/core/c43.ts, concurrently [WT1] | 202 | 202 | 0/0 | 5.96s | 11.62s | 1.9× | yes |
+| PASS | C4 | WT2 edit B of src/core/c43.ts, concurrently [WT2] | 202 | 202 | 0/0 | 3.10s | 11.63s | 3.8× | yes |
+| PASS | C4 | WT1 re-run alone (edit A) [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.3× |  |
+| PASS | C4 | WT2 re-run alone (edit B) [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.0× |  |
+| PASS | C4 | WT1 again with --reporter=json (complete report) [WT1] | 202 | 202 | 0/0 | 5.11s | 6.08s | 1.2× |  |
+| PASS | C4 | WT2 again with --reporter=json (complete report) [WT2] | 202 | 202 | 0/0 | 5.03s | 6.08s | 1.2× |  |
+| PASS | C5 | WT2 run; src/core/c43.ts rewritten while it runs [WT2] | 202 | 202 | 0/0 | 2.76s | 6.08s | 2.2× |  |
+| PASS | C5 | WT2 next run: those files execute again [WT2] | 202 | 202 | 0/0 | 2.80s | 6.08s | 2.2× |  |
+| PASS | C5 | WT2 run after that: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.0× |  |
+
+"plain vitest": the oracle run in the same state when the step has one, otherwise a plain run of the base commit.
+¹ the same number of plain `vitest run`s started at the same moment in the same worktrees (total wall).
+
+#### synth-2000 (timing-relevant subset): 9/9 steps passed
+
+| | scenario | step | expected run | actual run | exit (exp/act) | vitest-cas | plain vitest | speedup | oracle |
+|---|---|---|---:|---:|:---:|---:|---:|---:|:---:|
+| PASS | S1 | WT1 cold run [WT1] | 2000 | 2000 | 0/0 | 25.99s | 24.90s | 1.0× |  |
+| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.45s | 24.97s | 54.9× | yes |
+| PASS | S2 | WT2 edits leaf src/features/f10/m12.ts [WT2] | 3 | 3 | 0/0 | 0.61s | 24.93s | 41.0× | yes |
+| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.49s | 25.19s | 51.3× | yes |
+| PASS | S3 | WT2 edits core src/core/c22.ts (800 dependents) [WT2] | 800 | 800 | 0/0 | 11.35s | 25.04s | 2.2× | yes |
+| PASS | C1 | 2 worktrees cold at once (split 1978/22) [WT1+WT2] | 2000 | 2000 | 0/0 | 27.72s | 48.14s¹ | 1.7× |  |
+| PASS | C2 | 4 worktrees cold at once (split 134/0/1863/3) [WT1+WT2+WT3+WT4] | 2000 | 2000 | 0/0 | 30.72s | 93.70s¹ | 3.1× |  |
+| PASS | C3 | WT1 warm run, concurrently with WT2 [WT1] | 0 | 0 | 0/0 | 0.50s | 47.64s | 94.9× | yes |
+| PASS | C3 | WT2 edited src/core/c22.ts, concurrently with WT1 [WT2] | 800 | 800 | 0/0 | 11.42s | 47.72s | 4.2× | yes |
+
+"plain vitest": the oracle run in the same state when the step has one, otherwise a plain run of the base commit.
+¹ the same number of plain `vitest run`s started at the same moment in the same worktrees (total wall).
+
+#### remeda (subset; S4/S5 run as part of the S2–S6 chain): 17/17 steps passed
+
+| | scenario | step | expected run | actual run | exit (exp/act) | vitest-cas | plain vitest | speedup | oracle |
+|---|---|---|---:|---:|:---:|---:|---:|---:|:---:|
+| PASS | S1 | WT1 cold run [WT1] | 195 | 195 | 0/0 | 3.51s | 3.40s | 1.0× |  |
+| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.19s | 3.38s | 17.8× | yes |
+| PASS | S2 | WT2 edits leaf src/capitalize.ts [WT2] | 7 | 7 | 0/0 | 3.14s | 3.40s | 1.1× | yes |
+| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.20s | 3.40s | 17.1× | yes |
+| PASS | S3 | WT2 edits core src/internal/purryByArity.ts (98 dependents) [WT2] | 98 | 98 | 0/0 | 3.26s | 3.39s | 1.0× | yes |
+| PASS | S4 | WT1 applies the identical edits [WT1] | 0 | 0 | 0/0 | 0.19s | 3.40s | 17.5× | yes |
+| PASS | S5 | WT1 applies a different edit to the core file [WT1] | 98 | 98 | 0/0 | 3.28s | 3.40s | 1.0× | yes |
+| PASS | S6 | WT2 reverts its edits [WT2] | 0 | 0 | 0/0 | 0.19s | 3.40s | 18.0× | yes |
+| PASS | S6 | WT1 (reverted) run [WT1] | 0 | 0 | 0/0 | 0.20s | 3.39s | 17.3× | yes |
+| PASS | S7 | WT2 edits test file src/capitalize.test.ts [WT2] | 1 | 1 | 0/0 | 0.26s | 3.38s | 12.9× | yes |
+| PASS | S7 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.19s | 3.38s | 17.8× | yes |
+| PASS | S7 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.19s | 3.39s | 17.9× | yes |
+| PASS | S10 | WT2 breaks src/capitalize.ts (7 dependents) [WT2] | 7 | 7 | 1/1 | 0.27s | 3.26s | 11.9× | yes |
+| PASS | S10 | WT2 re-run: still executed (never cached) [WT2] | 7 | 7 | 1/1 | 0.28s | 3.40s | 12.0× |  |
+| PASS | S10 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.19s | 3.40s | 18.2× |  |
+| PASS | S10 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.18s | 3.40s | 18.4× |  |
+| PASS | C1 | 2 worktrees cold at once (split 39/156) [WT1+WT2] | 195 | 195 | 0/0 | 3.85s | 3.88s¹ | 1.0× |  |
+
+"plain vitest": the oracle run in the same state when the step has one, otherwise a plain run of the base commit.
+¹ the same number of plain `vitest run`s started at the same moment in the same worktrees (total wall).
+
+² C3/C4: the oracle runs are the two plain runs started together, so "plain vitest" is
+the wall time of one of two concurrent plain runs.
+
+### Findings
+
+- **No false hit, no false miss, no file executed twice** in any of the 79 steps. Every
+  executed set matched the dependency graph exactly. Every oracle agreed, including
+  the failure scenarios:
+  - delete a module (S9): 79 rerun, 10 fail, exit 1;
+  - break a module (S10): 15 fail on synth-500, 7 on remeda;
+  - a diverged branch (S11);
+  - different edits of the same file made at the same moment in two worktrees (C4).
+- **Strict dirs, as designed (S8).** A new, unimported `bench_extra.ts` in
+  `src/features/f12/` reran the 99 test files that depend on any module in that
+  directory. With `--no-cas-strict-dirs`, nothing reran. Deleting a module (S9) reran
+  every dependent of its directory (79), of which only the module's 10 dependents
+  failed. The 69 that passed were recorded under the new listing, so the next run
+  executed exactly the 10 failing files again. Failures are never cached.
+- **Mid-run edits are caught (C5).** The dependency was rewritten with identical bytes
+  about 50 ms after the first test file started. All 202 dependents were reported as
+  "inputs changed during run" and not recorded, so the next run executed them again.
+  The run after that was all hits.
+- **Dedupe (C1/C2).** Each file executed exactly once across 2 or 4 worktrees.
+  - synth-2000: 2 worktrees 27.7 s against 48.1 s for 2 plain runs; 4 worktrees 30.7 s
+    against 93.7 s.
+  - The split is a race (1978/22; 134/0/1863/3): whoever claims first runs nearly
+    everything, and the others wait.
+  - remeda: C1 is no faster than two plain runs (3.85 s against 3.88 s). Two plain
+    3.4 s runs already overlap well on 12 cores, and the slow real-timer files
+    dominate either way.
+- **Bug found and fixed: report-writing reporters lost files under dedupe (C4).**
+  - **What happened.** When a process waits on another process's leases and then has
+    to run those files itself (C4: the other worktree's content differs), vitest-cas
+    starts a second Vitest run. Vitest writes the JSON report again for that run
+    (`JSON report written to …` twice), so `report.json` held only the last batch:
+    12 of the 202 files that executed in one worktree and 190 of 202 in the other.
+    The same applies to junit, html, tap and blob output, and to custom reporters.
+  - **Fix.** `src/runner.ts` adds `singleRunReporter()`. If any configured reporter is
+    not one of the terminal-only built-ins (`default`, `verbose`, `dot`, `basic`,
+    `tree`, `minimal`, `agent`, `hanging-process`), vitest-cas does not wait on other
+    processes' leases. It runs those files itself, in its single run, and logs
+    `not waiting on N files running elsewhere: the json reporter needs a single Vitest run`.
+  - **Cost.** Duplicate work on the machine instead of an incomplete report. It applies
+    only when such a reporter is configured and another process holds leases.
+    Terminal reporters keep the full dedupe behavior.
+  - **Tests.** Regression test 14 in `test/regressions.test.ts` checks that the report
+    lists both files; the old build fails it with `['a.test.ts']`. It also checks
+    that terminal reporters still wait. C4 now runs twice: once with `dot` (the
+    waiting path) and once with `--reporter=json`, which asserts a complete report
+    and no second batch.
+  - **Gates.** `pnpm build && pnpm test` (200 tests), `pnpm tsc --noEmit -p tsconfig.json`
+    and `pnpm test:matrix` (11/11 Vitest × Vite combinations) are green.
+- **Performance note, not a correctness issue (C4).** Leases are per manifest key, that
+  is per (toolchain, project, file, pool), not per content. When two worktrees run
+  *different* edits of the same files at the same time, one of them waits for the
+  other's batch before running its own: 5.96 s against 3.10 s for 202 files. The
+  results are correct. Keying leases on the content key would remove the wait but
+  needs the dependency list first. Not changed.
+- **Speedups.**
+  - Hits in a second worktree: 28× (synth-500), 55× (synth-2000), 18× (remeda).
+  - A leaf edit: 18× on synth-500 and 41× on synth-2000, but 1.1× on remeda. remeda's
+    reruns include the real-timer suites behind the `remeda` barrel; see the remeda
+    benchmark above.
+  - Changes that invalidate everything cost the same as plain vitest, plus 2–5%:
+    a config change (S12), a lockfile change (S13), a new `VITEST_CAS_ENV` value (S14).
+
 ## Instrumentation
 
 `VITEST_CAS_TIMING=1` makes `vitest-cas run` print one line at the end. Without the

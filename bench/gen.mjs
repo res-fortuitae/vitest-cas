@@ -12,6 +12,13 @@
 //                             5–20 direct imports. Each file has 3–5 cheap tests and one
 //                             test that burns --work-ms of CPU.
 //   vitest.config.ts, package.json (vitest pinned), .gitignore
+//   bench-setup.ts            only with --runs-log: a setup file that appends the running
+//                             test file's root-relative path to $BENCH_RUNS_LOG (if set),
+//                             also when the test file fails to import. Ground truth for
+//                             "which files executed" in bench/worktrees.mjs.
+//
+// Also writes `<out>.graph.json`: every module's and test file's direct imports
+// (root-relative paths), from which exact dependent sets are computed.
 //
 // Writes `<out>.meta.json` next to the project (not inside it, so the project's
 // directory listings stay identical to what is committed) with the leaf and core
@@ -30,6 +37,7 @@ const { values } = parseArgs({
     seed: { type: 'string', default: '1' },
     'vitest-version': { type: 'string', default: '5.1.2' },
     'group-size': { type: 'string', default: '20' },
+    'runs-log': { type: 'boolean', default: false },
   },
 })
 
@@ -176,10 +184,29 @@ for (const t of tests) {
   write(file, lines.join('\n'))
 }
 
+const setupLine = values['runs-log'] ? `\n    setupFiles: ['./bench-setup.ts'],` : ''
 write(
   'vitest.config.ts',
-  `import { defineConfig } from 'vitest/config'\n\nexport default defineConfig({\n  test: {\n    include: ['test/**/*.test.ts'],\n  },\n})\n`,
+  `import { defineConfig } from 'vitest/config'\n\nexport default defineConfig({\n  test: {\n    include: ['test/**/*.test.ts'],${setupLine}\n  },\n})\n`,
 )
+if (values['runs-log']) {
+  write(
+    'bench-setup.ts',
+    `// Benchmark side channel: records every test file that executes (bench/worktrees.mjs).
+import { appendFileSync } from 'node:fs'
+import { relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { expect } from 'vitest'
+
+const log = process.env.BENCH_RUNS_LOG
+const testPath = expect.getState().testPath
+if (log && testPath) {
+  const root = fileURLToPath(new URL('.', import.meta.url))
+  appendFileSync(log, relative(root, testPath).split('\\\\').join('/') + '\\n')
+}
+`,
+  )
+}
 write(
   'package.json',
   JSON.stringify(
@@ -242,4 +269,9 @@ const meta = {
   coreMid: { file: `src/${coreMid}.ts`, dependentTests: count(coreMid) },
 }
 writeFileSync(`${out}.meta.json`, JSON.stringify(meta, null, 2) + '\n')
+const graph = {
+  modules: Object.fromEntries([...modules].map(([id, m]) => [`src/${id}.ts`, m.imports.map((d) => `src/${d}.ts`)])),
+  tests: Object.fromEntries(tests.map((t) => [`test/f${t.group}/t${t.idx}.test.ts`, t.imports.map((d) => `src/${d}.ts`)])),
+}
+writeFileSync(`${out}.graph.json`, JSON.stringify(graph) + '\n')
 process.stdout.write(JSON.stringify(meta) + '\n')

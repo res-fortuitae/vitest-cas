@@ -223,7 +223,13 @@ on each other. A process never waits on a lease it holds itself, and a key that
 appears twice in one run is claimed once. A lease is stale once its holder is dead
 (same host) or after 10 minutes without a refresh. Waiting gives up after
 `VITEST_CAS_DEDUPE_TIMEOUT_MS`, default 5 minutes. Turn dedupe off with
-`--no-dedupe`.
+`--no-dedupe`. Files still missing after a wait run in a second Vitest run. Some
+reporters write one document per run: `json`, `junit`, `html`, `tap`, `tap-flat`,
+`blob`, `github-actions` and custom reporters. That document would describe only the
+last batch. So when any of these reporters is configured, vitest-cas does not wait:
+it runs files held by other processes itself, in the single run, and says so
+(`not waiting on N files running elsewhere`). Those files may then execute twice on
+the machine.
 
 Maintenance:
 

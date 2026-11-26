@@ -534,4 +534,42 @@ test('${name}', { timeout: 30_000 }, async () => {
     test('a shared dependency is modified', () => during((fx) => writeIn(fx.dir, 'src/shared.ts', 'export const v = 2\n')))
     test('a file appears next to a shared dependency (strict dirs)', () => during((fx) => writeIn(fx.dir, 'src/extra.ts', 'export {}\n')))
   })
+
+  // A process that waits on another's lease may have to run those files in a second
+  // Vitest run; a json/junit/html report would then describe only that last batch.
+  test('14. a report-writing reporter gets every executed file in one report (no wait-then-rerun)', async () => {
+    const fx = await fixture({
+      'src/a.ts': 'export const a = () => 1\n',
+      'test/a.test.ts': testFile('a', '../src/a.ts', 'a', 1),
+      'test/b.test.ts': testFile('b', '../src/a.ts', 'a', 1),
+    })
+    const keys = await manifestKeys(fx)
+    const holder = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' })
+    children.push(holder)
+    const report = join(tmp, `report-${n}.json`)
+    try {
+      // Another live process "is running" test/a.test.ts and never records it.
+      await plantLease(fx.cas, keys.get('test/a.test.ts')!, holder.pid!)
+      const r = await casRun(fx.dir, { ...fx.env, VITEST_CAS_DEDUPE_TIMEOUT_MS: '1500' }, ['--reporter=json', `--outputFile=${report}`])
+      ok(r)
+      expect(r.ran).toEqual(['a', 'b'])
+      const files = JSON.parse(await readFile(report, 'utf8')).testResults.map((t: { name: string }) => t.name.split('/').pop())
+      expect(files.sort()).toEqual(['a.test.ts', 'b.test.ts'])
+      expect(r.stderr).toContain('not waiting on 1 files running elsewhere: the json reporter needs a single Vitest run')
+    } finally {
+      holder.kill('SIGKILL')
+    }
+    // Terminal-only reporters still wait (dedupe unchanged).
+    const holder2 = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' })
+    children.push(holder2)
+    try {
+      await writeIn(fx.dir, 'src/a.ts', 'export const a = () => 1 // changed\n')
+      await plantLease(fx.cas, keys.get('test/a.test.ts')!, holder2.pid!)
+      const r = await casRun(fx.dir, { ...fx.env, VITEST_CAS_DEDUPE_TIMEOUT_MS: '1500' }, ['--reporter=dot'])
+      ok(r)
+      expect(r.stderr).toContain('waiting on 1 running elsewhere')
+    } finally {
+      holder2.kill('SIGKILL')
+    }
+  })
 })
