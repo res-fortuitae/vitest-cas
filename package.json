@@ -1,0 +1,37 @@
+{
+  "name": "vitest-cas",
+  "version": "0.1.0",
+  "description": "Content-addressed, shareable test result cache for Vitest \u2014 skip unchanged passing test files across worktrees and machines.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "vitest-cas": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --config vitest.config.ts",
+    "test:matrix:setup": "node matrix/setup.mjs",
+    "test:matrix": "node matrix/run.mjs"
+  },
+  "peerDependencies": {
+    "vitest": ">=3.2.0 <6"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

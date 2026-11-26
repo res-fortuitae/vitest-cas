@@ -1,0 +1,185 @@
+import { createHash } from 'node:crypto'
+import { realpathSync } from 'node:fs'
+import { readdir, readFile } from 'node:fs/promises'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+
+const encoder = new TextEncoder()
+
+/**
+ * sha256 over an unambiguous encoding of `parts`: each part is prefixed with its
+ * byte length as a 64-bit big-endian integer, so `("ab","c")` and `("a","bc")`
+ * (or a different number of parts) can never produce the same input stream.
+ * Strings are UTF-8 encoded. Returns lowercase hex (64 chars).
+ */
+export function sha256Hex(...parts: Array<string | Uint8Array>): string {
+  const h = createHash('sha256')
+  const len = Buffer.alloc(8)
+  for (const part of parts) {
+    const bytes = typeof part === 'string' ? encoder.encode(part) : part
+    len.writeBigUInt64BE(BigInt(bytes.byteLength))
+    h.update(len)
+    h.update(bytes)
+  }
+  return h.digest('hex')
+}
+
+/** Marker returned for a file that does not exist. Never a valid hex digest. */
+export const MISSING = 'missing'
+
+/**
+ * Root-relative POSIX path, no leading `./`. Relative inputs are interpreted
+ * relative to `root`. Paths outside root come back as `../...`.
+ */
+export function toRootRelative(root: string, path: string): string {
+  const abs = isAbsolute(path) ? path : resolve(root, path)
+  let rel = relative(resolve(root), resolve(abs))
+  // One side may be spelled through a symlink (macOS /var -> /private/var; Vite
+  // reports real paths, Vitest's root may not be): compare real paths instead.
+  if (rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) {
+    const real = relative(realish(resolve(root)), realish(resolve(abs)))
+    if (!(real === '..' || real.startsWith('..' + sep) || isAbsolute(real))) rel = real
+  }
+  if (sep === '\\') rel = rel.replace(/\\/g, '/')
+  while (rel.startsWith('./')) rel = rel.slice(2)
+  return rel === '' ? '.' : rel
+}
+
+const realCache = new Map<string, string>()
+
+/** realpath of `p`, or of its closest existing ancestor joined with the rest (memoized). */
+export function realish(p: string): string {
+  let r = realCache.get(p)
+  if (r !== undefined) return r
+  try {
+    r = realpathSync(p)
+  } catch {
+    const parent = dirname(p)
+    r = parent === p ? p : join(realish(parent), basename(p))
+  }
+  if (realCache.size > 50_000) realCache.clear()
+  realCache.set(p, r)
+  return r
+}
+
+/** Directory entry names that never enter a directory listing (VCS, OS and editor noise). */
+const NOISE_NAMES = new Set(['node_modules', '.git', '.hg', '.svn', '.DS_Store', 'Thumbs.db'])
+/** Entry name suffixes that never enter a listing: logs, temp and swap files. */
+const NOISE_SUFFIXES = ['.log', '.tmp', '.swp', '.swo', '~']
+
+/** True for entries that are never module inputs (see README, "Strict directory inputs"). */
+export function isListingNoise(name: string): boolean {
+  return NOISE_NAMES.has(name) || NOISE_SUFFIXES.some((s) => name.endsWith(s))
+}
+
+/** One directory entry: name + type (`f` file, `d` directory, `l` symlink, `o` other). */
+export type DirEntry = readonly [name: string, type: 'f' | 'd' | 'l' | 'o']
+
+export interface FileHasherOptions {
+  /**
+   * Extra entries to leave out of directory listings (absolute path => true), e.g.
+   * the Vite cache dir or test files. Noise names (see `isListingNoise`) are always left out.
+   */
+  ignore?: (absPath: string) => boolean
+}
+
+/**
+ * Hashes file contents (sha256 hex), memoized per absolute path for the
+ * lifetime of the instance. Concurrent calls for the same file share one read.
+ * ENOENT/ENOTDIR resolve to the literal "missing"; other errors reject (and are
+ * not memoized, so a later call retries).
+ *
+ * Also lists directories (names + types, never contents), memoized the same way.
+ */
+export class FileHasher {
+  readonly root: string
+  readonly #memo = new Map<string, Promise<string>>()
+  readonly #dirs = new Map<string, Promise<DirEntry[] | undefined>>()
+  readonly #ignore: ((absPath: string) => boolean) | undefined
+
+  constructor(root: string, opts: FileHasherOptions = {}) {
+    this.root = resolve(root)
+    this.#ignore = opts.ignore
+  }
+
+  #abs(path: string): string {
+    return isAbsolute(path) ? resolve(path) : resolve(this.root, path)
+  }
+
+  hashFile(path: string): Promise<string> {
+    const abs = this.#abs(path)
+    let p = this.#memo.get(abs)
+    if (!p) {
+      p = hashContents(abs)
+      this.#memo.set(abs, p)
+      p.catch(() => {
+        if (this.#memo.get(abs) === p) this.#memo.delete(abs)
+      })
+    }
+    return p
+  }
+
+  /** The memoized hash of `path`, if this instance has hashed it; never reads. */
+  peekFile(path: string): Promise<string> | undefined {
+    return this.#memo.get(this.#abs(path))
+  }
+
+  /**
+   * Sorted entries of a directory (noise and ignored entries left out), or
+   * undefined if it does not exist / is not a directory.
+   */
+  listDir(path: string): Promise<DirEntry[] | undefined> {
+    const abs = this.#abs(path)
+    let p = this.#dirs.get(abs)
+    if (!p) {
+      p = listEntries(abs, this.#ignore)
+      this.#dirs.set(abs, p)
+      p.catch(() => {
+        if (this.#dirs.get(abs) === p) this.#dirs.delete(abs)
+      })
+    }
+    return p
+  }
+
+  /** The memoized listing of `path`, if this instance has listed it; never reads. */
+  peekDir(path: string): Promise<DirEntry[] | undefined> | undefined {
+    return this.#dirs.get(this.#abs(path))
+  }
+}
+
+async function listEntries(
+  abs: string,
+  ignore: ((absPath: string) => boolean) | undefined,
+): Promise<DirEntry[] | undefined> {
+  let dirents
+  try {
+    dirents = await readdir(abs, { withFileTypes: true })
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException | undefined)?.code
+    if (code === 'ENOENT' || code === 'ENOTDIR') return undefined
+    throw err
+  }
+  const out: DirEntry[] = []
+  for (const d of dirents) {
+    if (isListingNoise(d.name)) continue
+    if (ignore?.(resolve(abs, d.name))) continue
+    out.push([d.name, d.isFile() ? 'f' : d.isDirectory() ? 'd' : d.isSymbolicLink() ? 'l' : 'o'])
+  }
+  return out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+}
+
+/** Hash of a listing (`"missing"` for a missing directory). */
+export function hashListing(entries: readonly DirEntry[] | undefined): string {
+  if (!entries) return MISSING
+  return sha256Hex('vitest-cas:dir', String(entries.length), ...entries.flatMap(([n, t]) => [n, t]))
+}
+
+async function hashContents(abs: string): Promise<string> {
+  try {
+    const buf = await readFile(abs)
+    return createHash('sha256').update(buf).digest('hex')
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException | undefined)?.code
+    if (code === 'ENOENT' || code === 'ENOTDIR') return MISSING
+    throw err
+  }
+}
