@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FileHasher, sha256Hex, toRootRelative } from '../src/hash.js'
+import { FileHasher, hashListing, sha256Hex, toRootRelative } from '../src/hash.js'
 
 describe('sha256Hex', () => {
   it('returns 64 lowercase hex chars', () => {
@@ -25,6 +25,36 @@ describe('sha256Hex', () => {
   it('is deterministic', () => {
     expect(sha256Hex('x', new Uint8Array([1, 2]))).toBe(sha256Hex('x', new Uint8Array([1, 2])))
   })
+  it('keeps its encoding stable (every stored key depends on it)', () => {
+    // Golden values from the original TextEncoder + writeBigUInt64BE implementation.
+    expect(sha256Hex()).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855')
+    expect(sha256Hex('a')).toBe('3b196fd4907bedf51c3090e9835f2f7cb61e7ee1b2299ea3b8fed9b4183a822a')
+    expect(sha256Hex('ab', 'c', 'é', new Uint8Array([0, 1, 255]), '')).toBe(
+      'd5f1b78bb922baa5ee75a3829b8b13dfcc89325a28b4b4912fcbc4d6e33300b7',
+    )
+    const manual = createHash('sha256')
+    for (const part of ['ab', '\u{1F600}x']) {
+      const bytes = new TextEncoder().encode(part)
+      const len = Buffer.alloc(8)
+      len.writeBigUInt64BE(BigInt(bytes.byteLength))
+      manual.update(len).update(bytes)
+    }
+    expect(sha256Hex('ab', '\u{1F600}x')).toBe(manual.digest('hex'))
+  })
+})
+
+describe('hashListing', () => {
+  it('keeps its encoding stable', () => {
+    expect(hashListing([['a.ts', 'f'], ['b', 'd']])).toBe('b8e77dfeff0e1c54676fcf6c2012f085dddb07e9c614e2b6de2f48be38faeea8')
+    expect(hashListing(undefined)).toBe('missing')
+  })
+  it('memoizes per listing without mixing up equal-length listings', () => {
+    const a = [['x', 'f']] as const
+    const b = [['y', 'f']] as const
+    expect(hashListing(a)).toBe(hashListing(a))
+    expect(hashListing(a)).not.toBe(hashListing(b))
+    expect(hashListing([['x', 'f']])).toBe(hashListing(a))
+  })
 })
 
 describe('toRootRelative', () => {
@@ -39,6 +69,30 @@ describe('toRootRelative', () => {
   })
   it('keeps paths outside root as ../', () => {
     expect(toRootRelative('/r/pkg', '/r/shared/x.ts')).toBe('../shared/x.ts')
+  })
+  it('returns clean relative paths unchanged and normalizes everything else as before', () => {
+    expect(toRootRelative('/r', 'a')).toBe('a')
+    expect(toRootRelative('/r', 'src/deep/a.test.ts')).toBe('src/deep/a.test.ts')
+    expect(toRootRelative('/r', '.env')).toBe('.env')
+    expect(toRootRelative('/r', '..')).toBe('..')
+    expect(toRootRelative('/r', '../x')).toBe('../x')
+    expect(toRootRelative('/r', 'a/../../x')).toBe('../x')
+    expect(toRootRelative('/r', 'a//b')).toBe('a/b')
+    expect(toRootRelative('/r', 'a/b/')).toBe('a/b')
+    expect(toRootRelative('/r', 'a/.')).toBe('a')
+    expect(toRootRelative('/r', '.')).toBe('.')
+    expect(toRootRelative('/r', '')).toBe('.')
+  })
+  it('agrees with the general path for absolute paths under the root', () => {
+    expect(toRootRelative('/r', '/r/src/a.ts')).toBe('src/a.ts')
+    expect(toRootRelative('/r/', '/r/src/a.ts')).toBe('src/a.ts')
+    expect(toRootRelative('/r/x/..', '/r/src/a.ts')).toBe('src/a.ts')
+    expect(toRootRelative('/r', '/r')).toBe('.')
+    expect(toRootRelative('/r', '/r/')).toBe('.')
+    expect(toRootRelative('/r', '/rx/a.ts')).toBe('../rx/a.ts')
+    expect(toRootRelative('/r', '/r/a/../../b.ts')).toBe('../b.ts')
+    expect(toRootRelative('/r', '/r/a//b.ts')).toBe('a/b.ts')
+    expect(toRootRelative('/', '/a/b.ts')).toBe('a/b.ts')
   })
   it('is independent of the root location', () => {
     expect(toRootRelative('/a/one', '/a/one/x/y.ts')).toBe(toRootRelative('/b/two', '/b/two/x/y.ts'))

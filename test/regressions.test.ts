@@ -500,4 +500,38 @@ test('passes, but leaks a rejection', async () => {
     expect(ex2.stdout).toContain('=> MISS (would run)')
     expect((await casRun(fx.dir, fx.env)).ran).toEqual(['a'])
   })
+
+  // The during-run checks are shared by every file recorded after one run: one verdict
+  // per input must still reject every file that depends on it.
+  describe('13. an input changed during the run rejects every file that depends on it', () => {
+    const waiting = (name: string) => `import { appendFileSync, existsSync, writeFileSync } from 'node:fs'
+import { test, expect } from 'vitest'
+appendFileSync(new URL('../runs.log', import.meta.url), '${name}\\n')
+test('${name}', { timeout: 30_000 }, async () => {
+  writeFileSync(new URL('../started-${name}.log', import.meta.url), '')
+  while (!existsSync(new URL('../go.log', import.meta.url))) await new Promise((r) => setTimeout(r, 20))
+  const { v } = await import('../src/shared.ts')
+  expect(typeof v).toBe('number')
+})
+`
+    const during = async (edit: (fx: Fx) => Promise<void>) => {
+      const fx = await fixture({ 'src/shared.ts': 'export const v = 1\n', 'test/a.test.ts': waiting('a'), 'test/b.test.ts': waiting('b') })
+      const bg = casRunBg(fx)
+      await waitFor(join(fx.dir, 'started-a.log'))
+      await waitFor(join(fx.dir, 'started-b.log'))
+      await edit(fx)
+      await writeFile(join(fx.dir, 'go.log'), '')
+      const r = await bg.done
+      expect(r.code, r.stderr).toBe(0)
+      await takeRuns(fx.dir)
+      expect(r.stderr).toContain('not cached: inputs changed during run (2 files)')
+      expect(r.stderr).not.toContain('vitest-cas: recorded')
+      // Nothing was recorded: both run again (and are recorded now).
+      const again = await casRun(fx.dir, fx.env)
+      expect(again.ran).toEqual(['a', 'b'])
+      expect((await casRun(fx.dir, fx.env)).ran).toEqual([])
+    }
+    test('a shared dependency is modified', () => during((fx) => writeIn(fx.dir, 'src/shared.ts', 'export const v = 2\n')))
+    test('a file appears next to a shared dependency (strict dirs)', () => during((fx) => writeIn(fx.dir, 'src/extra.ts', 'export {}\n')))
+  })
 })

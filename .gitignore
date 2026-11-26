@@ -6,3 +6,4 @@ matrix/envs
 .vite-cache
 node_modules/.vite
 .DS_Store
+bench/.work

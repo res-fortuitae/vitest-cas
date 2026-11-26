@@ -64,6 +64,42 @@ function errMsg(err: unknown): string {
 
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
+/**
+ * Phase timings for benchmarking (bench/run.mjs), printed once per run when VITEST_CAS_TIMING=1.
+ * `mark(name)` charges the time since the previous mark to `name`; `add` charges an
+ * explicit duration (and is subtracted from the next mark's phase).
+ */
+function phaseTimer(enabled: boolean) {
+  // performance.now() counts from process start: `boot` is Node startup + CLI parsing.
+  let last = performance.now()
+  let carried = 0
+  const phases: Array<[string, number]> = [['boot', last]]
+  const charge = (name: string, ms: number) => {
+    const p = phases.find((e) => e[0] === name)
+    if (p) p[1] += ms
+    else phases.push([name, ms])
+  }
+  return {
+    mark(name: string) {
+      if (!enabled) return
+      const now = performance.now()
+      charge(name, now - last - carried)
+      carried = 0
+      last = now
+    },
+    add(name: string, ms: number) {
+      if (!enabled) return
+      charge(name, ms)
+      carried += ms
+    },
+    report(log: (msg: string) => void) {
+      if (!enabled) return
+      const parts = phases.map(([n, ms]) => `${n}=${ms.toFixed(1)}ms`)
+      log(`vitest-cas: timing: ${parts.join(' ')} total=${performance.now().toFixed(1)}ms`)
+    },
+  }
+}
+
 async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T, i: number) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length)
   let next = 0
@@ -510,11 +546,13 @@ function realRoot(opts: { root?: string; vitestOptions: Record<string, unknown> 
 
 export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult> {
   const log = opts.log ?? defaultLog
+  const timing = phaseTimer(process.env.VITEST_CAS_TIMING === '1')
   const givenRoot = realRoot(opts)
   if (givenRoot) opts = { ...opts, root: givenRoot }
   const cas = opts.cas
   const userOptions = opts.vitestOptions as Record<string, any>
   const loaded = await loadVitest(opts.root ?? userOptions.root ?? process.cwd(), log)
+  timing.mark('load')
   const compat = compatFor(loaded.version)
   if (!compat.supported) return runUncached(opts, loaded.mod, loaded.version, log)
   const vitestOptions: Record<string, any> = {
@@ -536,8 +574,10 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
   let vitest: Vitest | undefined
   try {
     vitest = await createVitestCompat(loaded.mod as any, vitestOptions, opts.filters)
+    timing.mark('create')
     const root = vitest.config.root
     const specs = await selectSpecifications(vitest, opts.filters, compat)
+    timing.mark('specs')
     const all = specs.map((s) => toRootRelative(root, s.moduleId))
 
     if (!specs.length) {
@@ -584,6 +624,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
         c.noLookup = true
       }
     })
+    timing.mark('lookup')
 
     // 2. In-flight dedupe: claim the misses; wait (concurrently with our own run) for
     //    files another local process is running right now.
@@ -614,6 +655,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
       })
     } else runNow.push(...misses)
     sortByInput(runNow, candidates)
+    timing.mark('leases')
 
     const localHits = () => hits.size - remoteHits
     log(
@@ -667,11 +709,13 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
         ran.push(...batch)
         exitCode = Math.max(exitCode, computeExitCode(vitest!, result))
         if (cas.write) {
+          const recordStart = performance.now()
           try {
             await recordResults(ctx, capture, batch, result, runStart)
           } catch (err) {
             log(`vitest-cas: warning: failed to record results: ${errMsg(err)}`)
           }
+          timing.add('record', performance.now() - recordStart)
         }
       } finally {
         // Release as soon as the result is recorded: other processes waiting on
@@ -681,6 +725,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     }
 
     await run(runNow)
+    timing.mark('run')
 
     if (waiting.length && bailed(vitest)) {
       stopWaiting = true
@@ -703,6 +748,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
       sortByInput(late, candidates)
       await run(late)
     }
+    timing.mark('wait')
 
     if (exitCode === 0 && typeof process.exitCode === 'number' && process.exitCode !== 0) exitCode = process.exitCode
     return {
@@ -716,6 +762,8 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     if (vitest) {
       await vitest.close().catch((err) => log(`vitest-cas: warning: vitest.close failed: ${errMsg(err)}`))
     }
+    timing.mark('close')
+    timing.report(log)
     // Vitest sets process.exitCode on failures; ours is returned explicitly instead.
     process.exitCode = prevExitCode
   }
@@ -795,11 +843,12 @@ async function recordResults(
   }
   // Everything is re-hashed after the run, never taken from the pre-run memo.
   const fresh = ctx.newHasher()
+  const checks: ChangeChecks = { files: new Map(), dirs: new Map() }
   let written = 0
   const changed: string[] = []
   await mapLimit(batch, LOOKUP_CONCURRENCY, async (c) => {
     try {
-      const r = await recordOne(ctx, c, source, fresh, runStart)
+      const r = await recordOne(ctx, c, source, fresh, runStart, checks)
       if (r === true) written++
       else if (r) {
         if (r.changed) changed.push(c.file)
@@ -827,6 +876,7 @@ async function recordOne(
   source: DepsSource,
   fresh: FileHasher,
   runStart: number,
+  checks: ChangeChecks,
 ): Promise<RecordOutcome> {
   if (c.noRecord) return false
   const tm = c.spec.testModule
@@ -893,7 +943,7 @@ async function recordOne(
   if (!c.fp || !c.mKey) await ctx.prepare(c)
   const freshFp = await ctx.fingerprint(project, fresh)
   if (freshFp.key !== c.fp!.key) return { reason: 'toolchain inputs changed during run', changed: true }
-  const why = await changedDuringRun(ctx.hasher, fresh, deps, runStart, ctx.cas.strictDirs, root)
+  const why = await changedDuringRun(ctx.hasher, fresh, deps, runStart, ctx.cas.strictDirs, root, checks)
   if (why) return { reason: `${why} during the run`, changed: true }
 
   const key = await ctx.contentKey(c, deps, fresh)
@@ -974,6 +1024,27 @@ function timeMargin(st: { mtimeMs: number; ctimeMs: number }): number {
 }
 
 /**
+ * Per-dependency and per-directory verdicts of `changedDuringRun`, shared by every
+ * file recorded after one run (same `fresh` hasher, same `runStart`). Test files
+ * share most of their inputs, and the verdicts only depend on the input: a file's
+ * verdict compares its pre-run hash with its `fresh` hash (memoized in `fresh`, so
+ * it is the content the key is computed from) and its timestamps with `runStart`;
+ * a directory's compares `fresh`'s (memoized) listing with the pre-run listing or
+ * with `runStart`. A write after a verdict was reached happened after every test
+ * of the run finished, and is caught by the next lookup, whose hashes differ.
+ */
+interface ChangeChecks {
+  files: Map<string, Promise<string | undefined>>
+  dirs: Map<string, Promise<string | undefined>>
+}
+
+function memoized(map: Map<string, Promise<string | undefined>>, key: string, fn: () => Promise<string | undefined>) {
+  let p = map.get(key)
+  if (!p) map.set(key, (p = fn()))
+  return p
+}
+
+/**
  * Why the inputs of a just-run file cannot be trusted to be what the run saw, if
  * that is the case: a dependency (or, in strict mode, a guarded directory
  * listing / directory config file) was created, modified or removed after the
@@ -986,42 +1057,50 @@ async function changedDuringRun(
   runStart: number,
   strictDirs: boolean,
   root: string,
+  checks: ChangeChecks = { files: new Map(), dirs: new Map() },
 ): Promise<string | undefined> {
-  const checkFile = async (rel: string): Promise<string | undefined> => {
-    const abs = path.resolve(root, rel)
-    const st = await stat(abs).catch(() => undefined)
-    if (!st) return `${rel} was removed`
-    const touched = Math.max(st.mtimeMs, st.ctimeMs)
-    const before = pre.peekFile(abs)
-    if (before) {
-      const [a, b] = await Promise.all([before.catch(() => undefined), fresh.hashFile(abs)])
-      if (a !== b) return `${rel} changed`
-      // Hashed before the run with the same content: only a write after the run
-      // started (and possibly reverted) can be a problem.
-      if (touched >= runStart) return `${rel} was modified`
-    } else if (touched >= runStart - timeMargin(st)) return `${rel} was modified`
-    return undefined
-  }
+  const checkFile = (rel: string): Promise<string | undefined> =>
+    memoized(checks.files, rel, async () => {
+      const abs = path.resolve(root, rel)
+      const st = await stat(abs).catch(() => undefined)
+      if (!st) return `${rel} was removed`
+      const touched = Math.max(st.mtimeMs, st.ctimeMs)
+      const before = pre.peekFile(abs)
+      if (before) {
+        const [a, b] = await Promise.all([before.catch(() => undefined), fresh.hashFile(abs)])
+        if (a !== b) return `${rel} changed`
+        // Hashed before the run with the same content: only a write after the run
+        // started (and possibly reverted) can be a problem.
+        if (touched >= runStart) return `${rel} was modified`
+      } else if (touched >= runStart - timeMargin(st)) return `${rel} was modified`
+      return undefined
+    })
   for (const r of await Promise.all(deps.map(checkFile))) if (r) return r
   if (!strictDirs) return undefined
 
+  const checkDir = (dir: string): Promise<string | undefined> =>
+    memoized(checks.dirs, dir, async () => {
+      const now = await fresh.listDir(dir)
+      const before = pre.peekDir(dir)
+      if (before) {
+        if (hashListing(await before.catch(() => undefined)) !== hashListing(now)) return `${dir}/ changed`
+        return undefined
+      }
+      // Not listed before the run: look for entries created after it started.
+      const absDir = path.resolve(root, dir)
+      const found = await Promise.all(
+        (now ?? []).map(async ([name, type]) => {
+          const st = await stat(path.join(absDir, name)).catch(() => undefined)
+          if (!st) return undefined
+          const created = st.birthtimeMs > 0 ? st.birthtimeMs : type === 'd' ? undefined : st.ctimeMs
+          if (created !== undefined && created >= runStart - timeMargin(st)) return `${dir === '.' ? '' : `${dir}/`}${name} appeared`
+          return undefined
+        }),
+      )
+      return found.find((r) => r !== undefined)
+    })
   const dirs = inputDirs(deps)
-  for (const dir of dirs) {
-    const now = await fresh.listDir(dir)
-    const before = pre.peekDir(dir)
-    if (before) {
-      if (hashListing(await before.catch(() => undefined)) !== hashListing(now)) return `${dir}/ changed`
-      continue
-    }
-    // Not listed before the run: look for entries created after it started.
-    const absDir = path.resolve(root, dir)
-    for (const [name, type] of now ?? []) {
-      const st = await stat(path.join(absDir, name)).catch(() => undefined)
-      if (!st) continue
-      const created = st.birthtimeMs > 0 ? st.birthtimeMs : type === 'd' ? undefined : st.ctimeMs
-      if (created !== undefined && created >= runStart - timeMargin(st)) return `${dir === '.' ? '' : `${dir}/`}${name} appeared`
-    }
-  }
+  for (const r of await Promise.all(dirs.map(checkDir))) if (r) return r
   for (const f of await dirConfigFiles(dirs, fresh)) {
     const r = await checkFile(f)
     if (r) return r

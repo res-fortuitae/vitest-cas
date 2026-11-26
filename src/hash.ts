@@ -3,8 +3,6 @@ import { realpathSync } from 'node:fs'
 import { readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 
-const encoder = new TextEncoder()
-
 /**
  * sha256 over an unambiguous encoding of `parts`: each part is prefixed with its
  * byte length as a 64-bit big-endian integer, so `("ab","c")` and `("a","bc")`
@@ -15,10 +13,14 @@ export function sha256Hex(...parts: Array<string | Uint8Array>): string {
   const h = createHash('sha256')
   const len = Buffer.alloc(8)
   for (const part of parts) {
-    const bytes = typeof part === 'string' ? encoder.encode(part) : part
-    len.writeBigUInt64BE(BigInt(bytes.byteLength))
+    // Hot path (one call per content key, many parts): let the hash encode strings
+    // natively instead of allocating a UTF-8 copy per part.
+    const n = typeof part === 'string' ? Buffer.byteLength(part, 'utf8') : part.byteLength
+    len.writeUInt32BE(Math.floor(n / 0x1_0000_0000), 0)
+    len.writeUInt32BE(n >>> 0, 4)
     h.update(len)
-    h.update(bytes)
+    if (typeof part === 'string') h.update(part, 'utf8')
+    else h.update(part)
   }
   return h.digest('hex')
 }
@@ -31,6 +33,16 @@ export const MISSING = 'missing'
  * relative to `root`. Paths outside root come back as `../...`.
  */
 export function toRootRelative(root: string, path: string): string {
+  // Fast paths for what keys, manifests and dependency records hold: an already
+  // root-relative POSIX path, or a normalized absolute path inside the root.
+  if (isCleanRelative(path)) return path
+  if (sep === '/' && path.charCodeAt(0) === 47 && isAbsolute(root)) {
+    const r = resolvedRoot(root)
+    if (path.length > r.length + 1 && path.charCodeAt(r.length) === 47 && path.startsWith(r)) {
+      const rest = path.slice(r.length + 1)
+      if (isCleanRelative(rest)) return rest
+    }
+  }
   const abs = isAbsolute(path) ? path : resolve(root, path)
   let rel = relative(resolve(root), resolve(abs))
   // One side may be spelled through a symlink (macOS /var -> /private/var; Vite
@@ -42,6 +54,29 @@ export function toRootRelative(root: string, path: string): string {
   if (sep === '\\') rel = rel.replace(/\\/g, '/')
   while (rel.startsWith('./')) rel = rel.slice(2)
   return rel === '' ? '.' : rel
+}
+
+let lastRoot: string | undefined
+let lastRootResolved = ''
+/** `resolve(root)` for an absolute root, memoized for the last root seen. */
+function resolvedRoot(root: string): string {
+  if (root !== lastRoot) {
+    lastRootResolved = resolve(root)
+    lastRoot = root
+  }
+  return lastRootResolved
+}
+
+/**
+ * True if `p` is relative, uses `/` only and has no empty, `.` or `..` segment, so
+ * that `toRootRelative(root, p) === p` for every root (resolve + relative is the
+ * identity on it). Backslashes and `:` (Windows separators and drive prefixes) take
+ * the general path.
+ */
+function isCleanRelative(p: string): boolean {
+  if (p === '' || p.charCodeAt(0) === 47 /* / */ || p.includes('\\') || p.includes(':')) return false
+  for (const seg of p.split('/')) if (seg === '' || seg === '.' || seg === '..') return false
+  return true
 }
 
 const realCache = new Map<string, string>()
@@ -93,8 +128,10 @@ export interface FileHasherOptions {
 export class FileHasher {
   readonly root: string
   readonly #memo = new Map<string, Promise<string>>()
-  readonly #dirs = new Map<string, Promise<DirEntry[] | undefined>>()
+  readonly #dirs = new Map<string, Promise<readonly DirEntry[] | undefined>>()
   readonly #ignore: ((absPath: string) => boolean) | undefined
+  /** input path -> absolute path (resolving is a hot spot: every key resolves every dep) */
+  readonly #absMemo = new Map<string, string>()
 
   constructor(root: string, opts: FileHasherOptions = {}) {
     this.root = resolve(root)
@@ -102,7 +139,12 @@ export class FileHasher {
   }
 
   #abs(path: string): string {
-    return isAbsolute(path) ? resolve(path) : resolve(this.root, path)
+    let abs = this.#absMemo.get(path)
+    if (abs === undefined) {
+      abs = isAbsolute(path) ? resolve(path) : resolve(this.root, path)
+      this.#absMemo.set(path, abs)
+    }
+    return abs
   }
 
   hashFile(path: string): Promise<string> {
@@ -127,7 +169,7 @@ export class FileHasher {
    * Sorted entries of a directory (noise and ignored entries left out), or
    * undefined if it does not exist / is not a directory.
    */
-  listDir(path: string): Promise<DirEntry[] | undefined> {
+  listDir(path: string): Promise<readonly DirEntry[] | undefined> {
     const abs = this.#abs(path)
     let p = this.#dirs.get(abs)
     if (!p) {
@@ -141,7 +183,7 @@ export class FileHasher {
   }
 
   /** The memoized listing of `path`, if this instance has listed it; never reads. */
-  peekDir(path: string): Promise<DirEntry[] | undefined> | undefined {
+  peekDir(path: string): Promise<readonly DirEntry[] | undefined> | undefined {
     return this.#dirs.get(this.#abs(path))
   }
 }
@@ -167,10 +209,22 @@ async function listEntries(
   return out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
 }
 
+/**
+ * Listing hashes by listing. Listings come from `FileHasher.listDir`'s memo (one
+ * array per directory per hasher) and are never mutated, so a hash computed once
+ * stays valid; every content key hashes the listings of all its directories.
+ */
+const listingHashes = new WeakMap<readonly DirEntry[], string>()
+
 /** Hash of a listing (`"missing"` for a missing directory). */
 export function hashListing(entries: readonly DirEntry[] | undefined): string {
   if (!entries) return MISSING
-  return sha256Hex('vitest-cas:dir', String(entries.length), ...entries.flatMap(([n, t]) => [n, t]))
+  let h = listingHashes.get(entries)
+  if (h === undefined) {
+    h = sha256Hex('vitest-cas:dir', String(entries.length), ...entries.flatMap(([n, t]) => [n, t]))
+    listingHashes.set(entries, h)
+  }
+  return h
 }
 
 async function hashContents(abs: string): Promise<string> {

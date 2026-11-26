@@ -1,0 +1,2045 @@
+{
+  "startedAt": "2026-11-26T21:02:05.972Z",
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 12,
+    "perfCores": 8,
+    "effCores": 4,
+    "ramBytes": 51539607552,
+    "os": "macOS 27.2.1 (26B131)",
+    "arch": "arm64",
+    "node": "v24.16.0",
+    "pnpm": "12.16.1",
+    "npm": "11.13.0",
+    "git": "git version 2.54.0 (Apple Git-157)",
+    "vitestCasCommit": "7ab4c43108e7918beba73cd255b6ecfbc5d96c45",
+    "vitestCasDirty": true,
+    "casCli": "bench/.work/cas-before/dist/cli.js"
+  },
+  "args": {
+    "projects": "synth-500,synth-2000,remeda",
+    "scenarios": "cold,warm,edit-leaf,remote",
+    "cas-cli": "bench/.work/cas-before/dist/cli.js",
+    "out": "bench/results/2026-11-26-apple-m4-pro-before-fix",
+    "work-ms": "20",
+    "regen": false
+  },
+  "projects": [
+    {
+      "name": "synth-500",
+      "kind": "synthetic",
+      "reps": 5,
+      "meta": {
+        "files": 500,
+        "workMs": 20,
+        "seed": 1,
+        "modules": 550,
+        "coreModules": 50,
+        "featureModules": 500,
+        "groups": 25,
+        "avgDirectImports": 12.43,
+        "avgTransitiveModules": 44.68,
+        "leaf": {
+          "file": "src/features/f12/m8.ts",
+          "dependentTests": 2
+        },
+        "core": {
+          "file": "src/core/c0.ts",
+          "dependentTests": 500
+        },
+        "coreMid": {
+          "file": "src/core/c43.ts",
+          "dependentTests": 202
+        }
+      },
+      "versions": {
+        "vitest": "5.1.2",
+        "vite": "8.3.8"
+      },
+      "scenarios": {
+        "cold": {
+          "runs": [
+            {
+              "wallMs": 6733.585041000002,
+              "lookupLineMs": 170.886625000001,
+              "peakRssBytes": 298401792,
+              "hits": 0,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 500,
+              "waiting": 0,
+              "recorded": 500,
+              "timing": {
+                "boot": 90.2,
+                "load": 0,
+                "create": 22.2,
+                "specs": 4.9,
+                "lookup": 25.3,
+                "leases": 16.7,
+                "record": 802.5,
+                "run": 5750.8,
+                "wait": 0.1,
+                "close": 1,
+                "total": 6713.7
+              },
+              "vitestFilesPassed": 500
+            },
+            {
+              "wallMs": 6720.400458,
+              "lookupLineMs": 173.75933299999815,
+              "peakRssBytes": 298500096,
+              "hits": 0,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 500,
+              "waiting": 0,
+              "recorded": 500,
+              "timing": {
+                "boot": 91.7,
+                "load": 0,
+                "create": 22,
+                "specs": 5,
+                "lookup": 25.7,
+                "leases": 17.7,
+                "record": 801.3,
+                "run": 5736,
+                "wait": 0.1,
+                "close": 0.9,
+                "total": 6700.4
+              },
+              "vitestFilesPassed": 500
+            },
+            {
+              "wallMs": 6758.912667000004,
+              "lookupLineMs": 174.2121670000015,
+              "peakRssBytes": 297172992,
+              "hits": 0,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 500,
+              "waiting": 0,
+              "recorded": 500,
+              "timing": {
+                "boot": 92.3,
+                "load": 0,
+                "create": 22.2,
+                "specs": 4.9,
+                "lookup": 26.2,
+                "leases": 16.9,
+                "record": 808.9,
+                "run": 5766.4,
+                "wait": 0.1,
+                "close": 0.9,
+                "total": 6738.8
+              },
+              "vitestFilesPassed": 500
+            },
+            {
+              "wallMs": 6820.418832999996,
+              "lookupLineMs": 171.20387499999924,
+              "peakRssBytes": 297959424,
+              "hits": 0,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 500,
+              "waiting": 0,
+              "recorded": 500,
+              "timing": {
+                "boot": 91.1,
+                "load": 0,
+                "create": 22.1,
+                "specs": 4.7,
+                "lookup": 24.5,
+                "leases": 17,
+                "record": 795.3,
+                "run": 5844.6,
+                "wait": 0.1,
+                "close": 0.9,
+                "total": 6800.5
+              },
+              "vitestFilesPassed": 500
+            },
+            {
+              "wallMs": 6841.1448329999985,
+              "lookupLineMs": 171.1324999999997,
+              "peakRssBytes": 300335104,
+              "hits": 0,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 500,
+              "waiting": 0,
+              "recorded": 500,
+              "timing": {
+                "boot": 90.6,
+                "load": 0,
+                "create": 22.5,
+                "specs": 4.9,
+                "lookup": 24.8,
+                "leases": 16.7,
+                "record": 788.5,
+                "run": 5872.6,
+                "wait": 0.1,
+                "close": 0.9,
+                "total": 6821.6
+              },
+              "vitestFilesPassed": 500
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 6758.912667000004,
+              "p90": 6832.854432999998,
+              "min": 6720.400458,
+              "max": 6841.1448329999985
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 298401792,
+              "p90": 299601100.8,
+              "min": 297172992,
+              "max": 300335104
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 171.20387499999924,
+              "p90": 174.03103340000015,
+              "min": 170.886625000001,
+              "max": 174.2121670000015
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 25.3,
+              "p90": 26,
+              "min": 24.5,
+              "max": 26.2
+            },
+            "recordPhaseMs": {
+              "n": 5,
+              "median": 801.3,
+              "p90": 806.34,
+              "min": 788.5,
+              "max": 808.9
+            },
+            "ran": {
+              "n": 5,
+              "median": 500,
+              "p90": 500,
+              "min": 500,
+              "max": 500
+            },
+            "hits": {
+              "n": 5,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "warm": {
+          "runs": [
+            {
+              "wallMs": 364.63041599999997,
+              "lookupLineMs": 358.73816599999554,
+              "peakRssBytes": 148209664,
+              "hits": 500,
+              "total": 500,
+              "localHits": 500,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 90.7,
+                "load": 0,
+                "create": 21.7,
+                "specs": 5,
+                "lookup": 229.6,
+                "leases": 0.1,
+                "run": 0.3,
+                "wait": 0,
+                "close": 0.7,
+                "total": 348.3
+              }
+            },
+            {
+              "wallMs": 362.98929200000566,
+              "lookupLineMs": 357.4721669999999,
+              "peakRssBytes": 149700608,
+              "hits": 500,
+              "total": 500,
+              "localHits": 500,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 89.5,
+                "load": 0,
+                "create": 22.1,
+                "specs": 4.8,
+                "lookup": 229.4,
+                "leases": 0.1,
+                "run": 0.3,
+                "wait": 0,
+                "close": 0.7,
+                "total": 347
+              }
+            },
+            {
+              "wallMs": 361.0347079999992,
+              "lookupLineMs": 355.752916999998,
+              "peakRssBytes": 148242432,
+              "hits": 500,
+              "total": 500,
+              "localHits": 500,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 89.4,
+                "load": 0,
+                "create": 22.1,
+                "specs": 4.9,
+                "lookup": 227.8,
+                "leases": 0.1,
+                "run": 0.3,
+                "wait": 0,
+                "close": 0.7,
+                "total": 345.4
+              }
+            },
+            {
+              "wallMs": 362.38941599999816,
+              "lookupLineMs": 356.731458000002,
+              "peakRssBytes": 148160512,
+              "hits": 500,
+              "total": 500,
+              "localHits": 500,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 88.9,
+                "load": 0,
+                "create": 22.2,
+                "specs": 4.8,
+                "lookup": 229.3,
+                "leases": 0.1,
+                "run": 0.3,
+                "wait": 0,
+                "close": 0.7,
+                "total": 346.4
+              }
+            },
+            {
+              "wallMs": 361.98345800000243,
+              "lookupLineMs": 356.7390830000004,
+              "peakRssBytes": 149356544,
+              "hits": 500,
+              "total": 500,
+              "localHits": 500,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 90.2,
+                "load": 0,
+                "create": 21.9,
+                "specs": 5,
+                "lookup": 227.8,
+                "leases": 0.1,
+                "run": 0.3,
+                "wait": 0,
+                "close": 0.7,
+                "total": 346.1
+              }
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 362.38941599999816,
+              "p90": 363.97396640000227,
+              "min": 361.0347079999992,
+              "max": 364.63041599999997
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 148242432,
+              "p90": 149562982.4,
+              "min": 148160512,
+              "max": 149700608
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 356.7390830000004,
+              "p90": 358.2317663999973,
+              "min": 355.752916999998,
+              "max": 358.73816599999554
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 229.3,
+              "p90": 229.52,
+              "min": 227.8,
+              "max": 229.6
+            },
+            "ran": {
+              "n": 5,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            },
+            "hits": {
+              "n": 5,
+              "median": 500,
+              "p90": 500,
+              "min": 500,
+              "max": 500
+            }
+          }
+        },
+        "edit-leaf": {
+          "runs": [
+            {
+              "wallMs": 501.604124999998,
+              "lookupLineMs": 359.5457909999968,
+              "peakRssBytes": 156680192,
+              "hits": 498,
+              "total": 500,
+              "localHits": 498,
+              "remoteHits": 0,
+              "ran": 2,
+              "waiting": 0,
+              "recorded": 2,
+              "timing": {
+                "boot": 90.8,
+                "load": 0,
+                "create": 21.8,
+                "specs": 4.8,
+                "lookup": 229.7,
+                "leases": 1,
+                "record": 8.8,
+                "run": 128.1,
+                "wait": 0.1,
+                "close": 0.7,
+                "total": 485.8
+              },
+              "vitestFilesPassed": 2
+            },
+            {
+              "wallMs": 499.0413750000007,
+              "lookupLineMs": 356.71749999999884,
+              "peakRssBytes": 158171136,
+              "hits": 498,
+              "total": 500,
+              "localHits": 498,
+              "remoteHits": 0,
+              "ran": 2,
+              "waiting": 0,
+              "recorded": 2,
+              "timing": {
+                "boot": 88.7,
+                "load": 0,
+                "create": 22.1,
+                "specs": 4.9,
+                "lookup": 228.7,
+                "leases": 0.7,
+                "record": 8.5,
+                "run": 128.7,
+                "wait": 0.1,
+                "close": 0.7,
+                "total": 483.2
+              },
+              "vitestFilesPassed": 2
+            },
+            {
+              "wallMs": 502.1714579999971,
+              "lookupLineMs": 358.0482919999995,
+              "peakRssBytes": 156696576,
+              "hits": 498,
+              "total": 500,
+              "localHits": 498,
+              "remoteHits": 0,
+              "ran": 2,
+              "waiting": 0,
+              "recorded": 2,
+              "timing": {
+                "boot": 89.9,
+                "load": 0,
+                "create": 22.1,
+                "specs": 4.8,
+                "lookup": 228.9,
+                "leases": 0.7,
+                "record": 8.9,
+                "run": 129.9,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 486.2
+              },
+              "vitestFilesPassed": 2
+            },
+            {
+              "wallMs": 497.6942499999932,
+              "lookupLineMs": 355.6189579999991,
+              "peakRssBytes": 157368320,
+              "hits": 498,
+              "total": 500,
+              "localHits": 498,
+              "remoteHits": 0,
+              "ran": 2,
+              "waiting": 0,
+              "recorded": 2,
+              "timing": {
+                "boot": 88.9,
+                "load": 0,
+                "create": 22.4,
+                "specs": 4.8,
+                "lookup": 227.2,
+                "leases": 0.7,
+                "record": 8.6,
+                "run": 128.1,
+                "wait": 0.1,
+                "close": 0.7,
+                "total": 481.6
+              },
+              "vitestFilesPassed": 2
+            },
+            {
+              "wallMs": 501.47437499999796,
+              "lookupLineMs": 359.56412499999715,
+              "peakRssBytes": 156565504,
+              "hits": 498,
+              "total": 500,
+              "localHits": 498,
+              "remoteHits": 0,
+              "ran": 2,
+              "waiting": 0,
+              "recorded": 2,
+              "timing": {
+                "boot": 92.1,
+                "load": 0,
+                "create": 21.8,
+                "specs": 4.7,
+                "lookup": 228.5,
+                "leases": 0.8,
+                "record": 8.6,
+                "run": 128.2,
+                "wait": 0,
+                "close": 0.7,
+                "total": 485.5
+              },
+              "vitestFilesPassed": 2
+            }
+          ],
+          "file": "src/features/f12/m8.ts",
+          "expectedFanout": 2,
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 501.47437499999796,
+              "p90": 501.94452479999745,
+              "min": 497.6942499999932,
+              "max": 502.1714579999971
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 156696576,
+              "p90": 157850009.6,
+              "min": 156565504,
+              "max": 158171136
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 358.0482919999995,
+              "p90": 359.556791399997,
+              "min": 355.6189579999991,
+              "max": 359.56412499999715
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 228.7,
+              "p90": 229.38,
+              "min": 227.2,
+              "max": 229.7
+            },
+            "recordPhaseMs": {
+              "n": 5,
+              "median": 8.6,
+              "p90": 8.860000000000001,
+              "min": 8.5,
+              "max": 8.9
+            },
+            "ran": {
+              "n": 5,
+              "median": 2,
+              "p90": 2,
+              "min": 2,
+              "max": 2
+            },
+            "hits": {
+              "n": 5,
+              "median": 498,
+              "p90": 498,
+              "min": 498,
+              "max": 498
+            }
+          }
+        },
+        "remote": {
+          "runs": [
+            {
+              "wallMs": 501.5207919999957,
+              "lookupLineMs": 494.6006249999991,
+              "peakRssBytes": 237371392,
+              "hits": 500,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 500,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 90.9,
+                "load": 0,
+                "create": 22.4,
+                "specs": 4.9,
+                "lookup": 364.9,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 484.2
+              }
+            },
+            {
+              "wallMs": 495.1441249999989,
+              "lookupLineMs": 488.8222919999971,
+              "peakRssBytes": 237780992,
+              "hits": 500,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 500,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 91.8,
+                "load": 0,
+                "create": 22.4,
+                "specs": 4.8,
+                "lookup": 358.3,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 478.3
+              }
+            },
+            {
+              "wallMs": 500.0782919999983,
+              "lookupLineMs": 493.2270839999983,
+              "peakRssBytes": 236650496,
+              "hits": 500,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 500,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 93.4,
+                "load": 0,
+                "create": 21.8,
+                "specs": 4.9,
+                "lookup": 361.8,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 482.9
+              }
+            },
+            {
+              "wallMs": 497.64779100000305,
+              "lookupLineMs": 490.3518750000003,
+              "peakRssBytes": 232079360,
+              "hits": 500,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 500,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 91.1,
+                "load": 0,
+                "create": 22.4,
+                "specs": 5.1,
+                "lookup": 359.8,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 479.5
+              }
+            },
+            {
+              "wallMs": 493.5027919999993,
+              "lookupLineMs": 486.41816700000345,
+              "peakRssBytes": 234733568,
+              "hits": 500,
+              "total": 500,
+              "localHits": 0,
+              "remoteHits": 500,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 90.4,
+                "load": 0,
+                "create": 22.3,
+                "specs": 5,
+                "lookup": 357,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 475.9
+              }
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 497.64779100000305,
+              "p90": 500.94379199999673,
+              "min": 493.5027919999993,
+              "max": 501.5207919999957
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 236650496,
+              "p90": 237617152,
+              "min": 232079360,
+              "max": 237780992
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 490.3518750000003,
+              "p90": 494.0512085999988,
+              "min": 486.41816700000345,
+              "max": 494.6006249999991
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 359.8,
+              "p90": 363.65999999999997,
+              "min": 357,
+              "max": 364.9
+            },
+            "ran": {
+              "n": 5,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            },
+            "hits": {
+              "n": 5,
+              "median": 500,
+              "p90": 500,
+              "min": 500,
+              "max": 500
+            }
+          }
+        }
+      },
+      "storeStats": "  blobs: 1010\n  size:  573.6 KiB",
+      "storeDiskBytes": 4136960,
+      "benchWallMs": 54604.447333
+    },
+    {
+      "name": "synth-2000",
+      "kind": "synthetic",
+      "reps": 3,
+      "meta": {
+        "files": 2000,
+        "workMs": 20,
+        "seed": 1,
+        "modules": 2200,
+        "coreModules": 200,
+        "featureModules": 2000,
+        "groups": 100,
+        "avgDirectImports": 12.47,
+        "avgTransitiveModules": 62.08,
+        "leaf": {
+          "file": "src/features/f10/m12.ts",
+          "dependentTests": 3
+        },
+        "core": {
+          "file": "src/core/c0.ts",
+          "dependentTests": 2000
+        },
+        "coreMid": {
+          "file": "src/core/c22.ts",
+          "dependentTests": 800
+        }
+      },
+      "versions": {
+        "vitest": "5.1.2",
+        "vite": "8.3.8"
+      },
+      "scenarios": {
+        "cold": {
+          "runs": [
+            {
+              "wallMs": 30976.672292000017,
+              "lookupLineMs": 278.4669169999979,
+              "peakRssBytes": 452542464,
+              "hits": 0,
+              "total": 2000,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 2000,
+              "waiting": 0,
+              "recorded": 2000,
+              "timing": {
+                "boot": 92,
+                "load": 0,
+                "create": 23.2,
+                "specs": 12.3,
+                "lookup": 75.6,
+                "leases": 63.8,
+                "record": 5877.5,
+                "run": 24807.4,
+                "wait": 0.1,
+                "close": 1.3,
+                "total": 30953.4
+              },
+              "vitestFilesPassed": 2000
+            },
+            {
+              "wallMs": 30513.696708000003,
+              "lookupLineMs": 278.6720000000205,
+              "peakRssBytes": 433274880,
+              "hits": 0,
+              "total": 2000,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 2000,
+              "waiting": 0,
+              "recorded": 2000,
+              "timing": {
+                "boot": 91.3,
+                "load": 0,
+                "create": 23.3,
+                "specs": 12.8,
+                "lookup": 74.2,
+                "leases": 65.3,
+                "record": 5915.4,
+                "run": 24306.9,
+                "wait": 0.1,
+                "close": 1.4,
+                "total": 30490.8
+              },
+              "vitestFilesPassed": 2000
+            },
+            {
+              "wallMs": 30268.085332999995,
+              "lookupLineMs": 291.7532920000085,
+              "peakRssBytes": 450527232,
+              "hits": 0,
+              "total": 2000,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 2000,
+              "waiting": 0,
+              "recorded": 2000,
+              "timing": {
+                "boot": 97.2,
+                "load": 0,
+                "create": 23.2,
+                "specs": 12.6,
+                "lookup": 78.7,
+                "leases": 67.3,
+                "record": 5911.5,
+                "run": 24051.3,
+                "wait": 0.1,
+                "close": 1.3,
+                "total": 30243.3
+              },
+              "vitestFilesPassed": 2000
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 3,
+              "median": 30513.696708000003,
+              "p90": 30884.077175200015,
+              "min": 30268.085332999995,
+              "max": 30976.672292000017
+            },
+            "peakRssBytes": {
+              "n": 3,
+              "median": 450527232,
+              "p90": 452139417.6,
+              "min": 433274880,
+              "max": 452542464
+            },
+            "lookupLineMs": {
+              "n": 3,
+              "median": 278.6720000000205,
+              "p90": 289.1370336000109,
+              "min": 278.4669169999979,
+              "max": 291.7532920000085
+            },
+            "lookupPhaseMs": {
+              "n": 3,
+              "median": 75.6,
+              "p90": 78.08,
+              "min": 74.2,
+              "max": 78.7
+            },
+            "recordPhaseMs": {
+              "n": 3,
+              "median": 5911.5,
+              "p90": 5914.62,
+              "min": 5877.5,
+              "max": 5915.4
+            },
+            "ran": {
+              "n": 3,
+              "median": 2000,
+              "p90": 2000,
+              "min": 2000,
+              "max": 2000
+            },
+            "hits": {
+              "n": 3,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "warm": {
+          "runs": [
+            {
+              "wallMs": 1398.8757080000069,
+              "lookupLineMs": 1392.0521660000086,
+              "peakRssBytes": 193724416,
+              "hits": 2000,
+              "total": 2000,
+              "localHits": 2000,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 91.2,
+                "load": 0,
+                "create": 22.8,
+                "specs": 13,
+                "lookup": 1253.1,
+                "leases": 0.3,
+                "run": 0.4,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 1381.8
+              }
+            },
+            {
+              "wallMs": 1409.692624999996,
+              "lookupLineMs": 1403.0589999999793,
+              "peakRssBytes": 193495040,
+              "hits": 2000,
+              "total": 2000,
+              "localHits": 2000,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 90.1,
+                "load": 0,
+                "create": 22.6,
+                "specs": 12.2,
+                "lookup": 1266.5,
+                "leases": 0.3,
+                "run": 0.4,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 1393
+              }
+            },
+            {
+              "wallMs": 1418.4813330000034,
+              "lookupLineMs": 1411.2841659999976,
+              "peakRssBytes": 193691648,
+              "hits": 2000,
+              "total": 2000,
+              "localHits": 2000,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 91.1,
+                "load": 0,
+                "create": 24.2,
+                "specs": 12.3,
+                "lookup": 1271.8,
+                "leases": 0.3,
+                "run": 0.4,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 1401.1
+              }
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 3,
+              "median": 1409.692624999996,
+              "p90": 1416.7235914000019,
+              "min": 1398.8757080000069,
+              "max": 1418.4813330000034
+            },
+            "peakRssBytes": {
+              "n": 3,
+              "median": 193691648,
+              "p90": 193717862.4,
+              "min": 193495040,
+              "max": 193724416
+            },
+            "lookupLineMs": {
+              "n": 3,
+              "median": 1403.0589999999793,
+              "p90": 1409.639132799994,
+              "min": 1392.0521660000086,
+              "max": 1411.2841659999976
+            },
+            "lookupPhaseMs": {
+              "n": 3,
+              "median": 1266.5,
+              "p90": 1270.74,
+              "min": 1253.1,
+              "max": 1271.8
+            },
+            "ran": {
+              "n": 3,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            },
+            "hits": {
+              "n": 3,
+              "median": 2000,
+              "p90": 2000,
+              "min": 2000,
+              "max": 2000
+            }
+          }
+        },
+        "edit-leaf": {
+          "runs": [
+            {
+              "wallMs": 1582.8185829999857,
+              "lookupLineMs": 1408.6629580000008,
+              "peakRssBytes": 208781312,
+              "hits": 1997,
+              "total": 2000,
+              "localHits": 1997,
+              "remoteHits": 0,
+              "ran": 3,
+              "waiting": 0,
+              "recorded": 3,
+              "timing": {
+                "boot": 91.9,
+                "load": 0,
+                "create": 23.2,
+                "specs": 12.5,
+                "lookup": 1267.8,
+                "leases": 1.7,
+                "record": 15.4,
+                "run": 152.1,
+                "wait": 0.2,
+                "close": 0.9,
+                "total": 1565.6
+              },
+              "vitestFilesPassed": 3
+            },
+            {
+              "wallMs": 1562.7668750000012,
+              "lookupLineMs": 1392.4139999999898,
+              "peakRssBytes": 210386944,
+              "hits": 1997,
+              "total": 2000,
+              "localHits": 1997,
+              "remoteHits": 0,
+              "ran": 3,
+              "waiting": 0,
+              "recorded": 3,
+              "timing": {
+                "boot": 92.7,
+                "load": 0,
+                "create": 23.5,
+                "specs": 12.8,
+                "lookup": 1250.7,
+                "leases": 1,
+                "record": 15.1,
+                "run": 148.4,
+                "wait": 0.1,
+                "close": 0.9,
+                "total": 1545.2
+              },
+              "vitestFilesPassed": 3
+            },
+            {
+              "wallMs": 1575.7980410000018,
+              "lookupLineMs": 1404.1824999999953,
+              "peakRssBytes": 208044032,
+              "hits": 1997,
+              "total": 2000,
+              "localHits": 1997,
+              "remoteHits": 0,
+              "ran": 3,
+              "waiting": 0,
+              "recorded": 3,
+              "timing": {
+                "boot": 90.6,
+                "load": 0,
+                "create": 23,
+                "specs": 12.5,
+                "lookup": 1265.6,
+                "leases": 0.9,
+                "record": 16.5,
+                "run": 148.2,
+                "wait": 0.1,
+                "close": 0.9,
+                "total": 1558.5
+              },
+              "vitestFilesPassed": 3
+            }
+          ],
+          "file": "src/features/f10/m12.ts",
+          "expectedFanout": 3,
+          "summary": {
+            "wallMs": {
+              "n": 3,
+              "median": 1575.7980410000018,
+              "p90": 1581.4144745999888,
+              "min": 1562.7668750000012,
+              "max": 1582.8185829999857
+            },
+            "peakRssBytes": {
+              "n": 3,
+              "median": 208781312,
+              "p90": 210065817.6,
+              "min": 208044032,
+              "max": 210386944
+            },
+            "lookupLineMs": {
+              "n": 3,
+              "median": 1404.1824999999953,
+              "p90": 1407.7668663999998,
+              "min": 1392.4139999999898,
+              "max": 1408.6629580000008
+            },
+            "lookupPhaseMs": {
+              "n": 3,
+              "median": 1265.6,
+              "p90": 1267.36,
+              "min": 1250.7,
+              "max": 1267.8
+            },
+            "recordPhaseMs": {
+              "n": 3,
+              "median": 15.4,
+              "p90": 16.28,
+              "min": 15.1,
+              "max": 16.5
+            },
+            "ran": {
+              "n": 3,
+              "median": 3,
+              "p90": 3,
+              "min": 3,
+              "max": 3
+            },
+            "hits": {
+              "n": 3,
+              "median": 1997,
+              "p90": 1997,
+              "min": 1997,
+              "max": 1997
+            }
+          }
+        },
+        "remote": {
+          "runs": [
+            {
+              "wallMs": 1884.9243340000103,
+              "lookupLineMs": 1873.8912920000148,
+              "peakRssBytes": 329711616,
+              "hits": 2000,
+              "total": 2000,
+              "localHits": 0,
+              "remoteHits": 2000,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 94.8,
+                "load": 0,
+                "create": 23.1,
+                "specs": 12.6,
+                "lookup": 1731.7,
+                "leases": 0.3,
+                "run": 0.2,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 1863.6
+              }
+            },
+            {
+              "wallMs": 1862.961707999988,
+              "lookupLineMs": 1852.7378749999916,
+              "peakRssBytes": 338296832,
+              "hits": 2000,
+              "total": 2000,
+              "localHits": 0,
+              "remoteHits": 2000,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 90.7,
+                "load": 0,
+                "create": 22.7,
+                "specs": 12.4,
+                "lookup": 1715.6,
+                "leases": 0.3,
+                "run": 0.2,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 1842.6
+              }
+            },
+            {
+              "wallMs": 1856.8565409999865,
+              "lookupLineMs": 1847.2922499999986,
+              "peakRssBytes": 328237056,
+              "hits": 2000,
+              "total": 2000,
+              "localHits": 0,
+              "remoteHits": 2000,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 92.7,
+                "load": 0,
+                "create": 23,
+                "specs": 12.7,
+                "lookup": 1707.3,
+                "leases": 0.3,
+                "run": 0.2,
+                "wait": 0.1,
+                "close": 0.8,
+                "total": 1837.1
+              }
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 3,
+              "median": 1862.961707999988,
+              "p90": 1880.5318088000058,
+              "min": 1856.8565409999865,
+              "max": 1884.9243340000103
+            },
+            "peakRssBytes": {
+              "n": 3,
+              "median": 329711616,
+              "p90": 336579788.8,
+              "min": 328237056,
+              "max": 338296832
+            },
+            "lookupLineMs": {
+              "n": 3,
+              "median": 1852.7378749999916,
+              "p90": 1869.6606086000102,
+              "min": 1847.2922499999986,
+              "max": 1873.8912920000148
+            },
+            "lookupPhaseMs": {
+              "n": 3,
+              "median": 1715.6,
+              "p90": 1728.48,
+              "min": 1707.3,
+              "max": 1731.7
+            },
+            "ran": {
+              "n": 3,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            },
+            "hits": {
+              "n": 3,
+              "median": 2000,
+              "p90": 2000,
+              "min": 2000,
+              "max": 2000
+            }
+          }
+        }
+      },
+      "storeStats": "  blobs: 4009\n  size:  2.9 MiB",
+      "storeDiskBytes": 16420864,
+      "benchWallMs": 170027.853583
+    },
+    {
+      "name": "remeda",
+      "kind": "real-world",
+      "reps": 5,
+      "meta": {
+        "url": "https://github.com/remeda/remeda",
+        "commit": "b7d47c0acee6a7ae55f1e2312d275e50a0612e73"
+      },
+      "versions": {
+        "vitest": "5.0.5",
+        "vite": "7.3.7"
+      },
+      "scenarios": {
+        "cold": {
+          "runs": [
+            {
+              "wallMs": 3799.1839999999793,
+              "lookupLineMs": 170.55504199999268,
+              "peakRssBytes": 238026752,
+              "hits": 0,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 195,
+              "waiting": 0,
+              "recorded": 195,
+              "timing": {
+                "boot": 96.9,
+                "load": 0,
+                "create": 29.4,
+                "specs": 5.8,
+                "lookup": 19.6,
+                "leases": 7.7,
+                "record": 400.4,
+                "run": 3221.6,
+                "wait": 0,
+                "close": 0.8,
+                "total": 3782.2
+              },
+              "vitestFilesPassed": 195
+            },
+            {
+              "wallMs": 3815.881374999997,
+              "lookupLineMs": 173.11679200001527,
+              "peakRssBytes": 254738432,
+              "hits": 0,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 195,
+              "waiting": 0,
+              "recorded": 195,
+              "timing": {
+                "boot": 98.3,
+                "load": 0,
+                "create": 30.3,
+                "specs": 4.2,
+                "lookup": 21.5,
+                "leases": 7.3,
+                "record": 398.6,
+                "run": 3237.7,
+                "wait": 0,
+                "close": 0.7,
+                "total": 3798.7
+              },
+              "vitestFilesPassed": 195
+            },
+            {
+              "wallMs": 3806.8391249999986,
+              "lookupLineMs": 172.99116700000013,
+              "peakRssBytes": 249102336,
+              "hits": 0,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 195,
+              "waiting": 0,
+              "recorded": 195,
+              "timing": {
+                "boot": 99.2,
+                "load": 0,
+                "create": 30.1,
+                "specs": 5.7,
+                "lookup": 19.2,
+                "leases": 7.4,
+                "record": 401.6,
+                "run": 3225.5,
+                "wait": 0,
+                "close": 0.8,
+                "total": 3789.6
+              },
+              "vitestFilesPassed": 195
+            },
+            {
+              "wallMs": 3832.212292000011,
+              "lookupLineMs": 174.71320900000865,
+              "peakRssBytes": 254345216,
+              "hits": 0,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 195,
+              "waiting": 0,
+              "recorded": 195,
+              "timing": {
+                "boot": 99.6,
+                "load": 0,
+                "create": 30.7,
+                "specs": 5.7,
+                "lookup": 19.8,
+                "leases": 7.4,
+                "record": 426.1,
+                "run": 3224.7,
+                "wait": 0,
+                "close": 0.8,
+                "total": 3814.9
+              },
+              "vitestFilesPassed": 195
+            },
+            {
+              "wallMs": 3838.6182499999995,
+              "lookupLineMs": 176.146665999986,
+              "peakRssBytes": 255361024,
+              "hits": 0,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 0,
+              "ran": 195,
+              "waiting": 0,
+              "recorded": 195,
+              "timing": {
+                "boot": 100.7,
+                "load": 0,
+                "create": 30,
+                "specs": 5.3,
+                "lookup": 20.6,
+                "leases": 7.3,
+                "record": 411.8,
+                "run": 3243.8,
+                "wait": 0,
+                "close": 0.8,
+                "total": 3820.5
+              },
+              "vitestFilesPassed": 195
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 3815.881374999997,
+              "p90": 3836.055866800004,
+              "min": 3799.1839999999793,
+              "max": 3838.6182499999995
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 254345216,
+              "p90": 255111987.2,
+              "min": 238026752,
+              "max": 255361024
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 173.11679200001527,
+              "p90": 175.57328319999505,
+              "min": 170.55504199999268,
+              "max": 176.146665999986
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 19.8,
+              "p90": 21.14,
+              "min": 19.2,
+              "max": 21.5
+            },
+            "recordPhaseMs": {
+              "n": 5,
+              "median": 401.6,
+              "p90": 420.38,
+              "min": 398.6,
+              "max": 426.1
+            },
+            "ran": {
+              "n": 5,
+              "median": 195,
+              "p90": 195,
+              "min": 195,
+              "max": 195
+            },
+            "hits": {
+              "n": 5,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "warm": {
+          "runs": [
+            {
+              "wallMs": 256.25512499999604,
+              "lookupLineMs": 251.58954200000153,
+              "peakRssBytes": 119341056,
+              "hits": 195,
+              "total": 195,
+              "localHits": 195,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 104.3,
+                "load": 0,
+                "create": 30.6,
+                "specs": 5.5,
+                "lookup": 99.2,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 240.6
+              }
+            },
+            {
+              "wallMs": 252.56187500001397,
+              "lookupLineMs": 248.04112500001793,
+              "peakRssBytes": 118882304,
+              "hits": 195,
+              "total": 195,
+              "localHits": 195,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 100.7,
+                "load": 0,
+                "create": 30,
+                "specs": 4.5,
+                "lookup": 101,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 237.2
+              }
+            },
+            {
+              "wallMs": 248.0830829999759,
+              "lookupLineMs": 243.8971249999886,
+              "peakRssBytes": 118652928,
+              "hits": 195,
+              "total": 195,
+              "localHits": 195,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 100.5,
+                "load": 0,
+                "create": 29.4,
+                "specs": 4.2,
+                "lookup": 98,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.6,
+                "total": 233
+              }
+            },
+            {
+              "wallMs": 246.73158299998613,
+              "lookupLineMs": 242.3272500000021,
+              "peakRssBytes": 119062528,
+              "hits": 195,
+              "total": 195,
+              "localHits": 195,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 98.1,
+                "load": 0,
+                "create": 29,
+                "specs": 5.5,
+                "lookup": 98.6,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 232.2
+              }
+            },
+            {
+              "wallMs": 244.0150830000057,
+              "lookupLineMs": 239.42929100000765,
+              "peakRssBytes": 118669312,
+              "hits": 195,
+              "total": 195,
+              "localHits": 195,
+              "remoteHits": 0,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 96.8,
+                "load": 0,
+                "create": 29.2,
+                "specs": 4.3,
+                "lookup": 97.4,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.7,
+                "total": 228.6
+              }
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 248.0830829999759,
+              "p90": 254.77782500000322,
+              "min": 244.0150830000057,
+              "max": 256.25512499999604
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 118882304,
+              "p90": 119229644.8,
+              "min": 118652928,
+              "max": 119341056
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 243.8971249999886,
+              "p90": 250.1701752000081,
+              "min": 239.42929100000765,
+              "max": 251.58954200000153
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 98.6,
+              "p90": 100.28,
+              "min": 97.4,
+              "max": 101
+            },
+            "ran": {
+              "n": 5,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            },
+            "hits": {
+              "n": 5,
+              "median": 195,
+              "p90": 195,
+              "min": 195,
+              "max": 195
+            }
+          }
+        },
+        "edit-leaf": {
+          "runs": [
+            {
+              "wallMs": 3226.594374999986,
+              "lookupLineMs": 246.40154200000688,
+              "peakRssBytes": 155942912,
+              "hits": 188,
+              "total": 195,
+              "localHits": 188,
+              "remoteHits": 0,
+              "ran": 7,
+              "waiting": 0,
+              "recorded": 7,
+              "timing": {
+                "boot": 101,
+                "load": 0,
+                "create": 30,
+                "specs": 5.7,
+                "lookup": 97.2,
+                "leases": 0.9,
+                "record": 52.4,
+                "run": 2922.4,
+                "wait": 0,
+                "close": 0.7,
+                "total": 3210.4
+              },
+              "vitestFilesPassed": 7
+            },
+            {
+              "wallMs": 3207.710958999989,
+              "lookupLineMs": 239.68866699998034,
+              "peakRssBytes": 154664960,
+              "hits": 188,
+              "total": 195,
+              "localHits": 188,
+              "remoteHits": 0,
+              "ran": 7,
+              "waiting": 0,
+              "recorded": 7,
+              "timing": {
+                "boot": 97,
+                "load": 0,
+                "create": 29.2,
+                "specs": 5.5,
+                "lookup": 95.4,
+                "leases": 0.8,
+                "record": 49.7,
+                "run": 2912.8,
+                "wait": 0,
+                "close": 0.7,
+                "total": 3191.2
+              },
+              "vitestFilesPassed": 7
+            },
+            {
+              "wallMs": 3214.546667000017,
+              "lookupLineMs": 238.38249999997788,
+              "peakRssBytes": 156123136,
+              "hits": 188,
+              "total": 195,
+              "localHits": 188,
+              "remoteHits": 0,
+              "ran": 7,
+              "waiting": 0,
+              "recorded": 7,
+              "timing": {
+                "boot": 96,
+                "load": 0,
+                "create": 29.2,
+                "specs": 4.7,
+                "lookup": 96.1,
+                "leases": 0.8,
+                "record": 53.3,
+                "run": 2917.6,
+                "wait": 0,
+                "close": 0.7,
+                "total": 3198.4
+              },
+              "vitestFilesPassed": 7
+            },
+            {
+              "wallMs": 3214.6555410000146,
+              "lookupLineMs": 238.05966600001557,
+              "peakRssBytes": 154271744,
+              "hits": 188,
+              "total": 195,
+              "localHits": 188,
+              "remoteHits": 0,
+              "ran": 7,
+              "waiting": 0,
+              "recorded": 7,
+              "timing": {
+                "boot": 96,
+                "load": 0,
+                "create": 28.7,
+                "specs": 5.9,
+                "lookup": 94.9,
+                "leases": 0.9,
+                "record": 52.6,
+                "run": 2918.9,
+                "wait": 0,
+                "close": 0.7,
+                "total": 3198.6
+              },
+              "vitestFilesPassed": 7
+            },
+            {
+              "wallMs": 3217.474499999953,
+              "lookupLineMs": 236.07258300000103,
+              "peakRssBytes": 157138944,
+              "hits": 188,
+              "total": 195,
+              "localHits": 188,
+              "remoteHits": 0,
+              "ran": 7,
+              "waiting": 0,
+              "recorded": 7,
+              "timing": {
+                "boot": 94.5,
+                "load": 0,
+                "create": 28.5,
+                "specs": 4.2,
+                "lookup": 96.2,
+                "leases": 0.7,
+                "record": 53.3,
+                "run": 2922.7,
+                "wait": 0,
+                "close": 0.7,
+                "total": 3201
+              },
+              "vitestFilesPassed": 7
+            }
+          ],
+          "file": "src/capitalize.ts",
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 3214.6555410000146,
+              "p90": 3222.946424999973,
+              "min": 3207.710958999989,
+              "max": 3226.594374999986
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 155942912,
+              "p90": 156732620.8,
+              "min": 154271744,
+              "max": 157138944
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 238.38249999997788,
+              "p90": 243.71639199999626,
+              "min": 236.07258300000103,
+              "max": 246.40154200000688
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 96.1,
+              "p90": 96.8,
+              "min": 94.9,
+              "max": 97.2
+            },
+            "recordPhaseMs": {
+              "n": 5,
+              "median": 52.6,
+              "p90": 53.3,
+              "min": 49.7,
+              "max": 53.3
+            },
+            "ran": {
+              "n": 5,
+              "median": 7,
+              "p90": 7,
+              "min": 7,
+              "max": 7
+            },
+            "hits": {
+              "n": 5,
+              "median": 188,
+              "p90": 188,
+              "min": 188,
+              "max": 188
+            }
+          }
+        },
+        "remote": {
+          "runs": [
+            {
+              "wallMs": 309.1774999999907,
+              "lookupLineMs": 304.31629200000316,
+              "peakRssBytes": 172572672,
+              "hits": 195,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 195,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 95.5,
+                "load": 0,
+                "create": 28.5,
+                "specs": 5.5,
+                "lookup": 163.8,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.6,
+                "total": 294.1
+              }
+            },
+            {
+              "wallMs": 310.15291699999943,
+              "lookupLineMs": 305.1960830000462,
+              "peakRssBytes": 170262528,
+              "hits": 195,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 195,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 96.3,
+                "load": 0,
+                "create": 29.9,
+                "specs": 4.8,
+                "lookup": 163.3,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.6,
+                "total": 295.2
+              }
+            },
+            {
+              "wallMs": 307.25487499998417,
+              "lookupLineMs": 302.2197079999605,
+              "peakRssBytes": 170098688,
+              "hits": 195,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 195,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 96.2,
+                "load": 0,
+                "create": 29.2,
+                "specs": 5,
+                "lookup": 160.5,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.6,
+                "total": 291.8
+              }
+            },
+            {
+              "wallMs": 306.17525000002934,
+              "lookupLineMs": 301.3666250000242,
+              "peakRssBytes": 170491904,
+              "hits": 195,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 195,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 95.7,
+                "load": 0,
+                "create": 30.2,
+                "specs": 4.1,
+                "lookup": 160,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.6,
+                "total": 290.8
+              }
+            },
+            {
+              "wallMs": 308.81375000003027,
+              "lookupLineMs": 304.02566600003047,
+              "peakRssBytes": 172195840,
+              "hits": 195,
+              "total": 195,
+              "localHits": 0,
+              "remoteHits": 195,
+              "ran": 0,
+              "waiting": 0,
+              "recorded": 0,
+              "timing": {
+                "boot": 96.9,
+                "load": 0,
+                "create": 29.5,
+                "specs": 4.2,
+                "lookup": 162.1,
+                "leases": 0.1,
+                "run": 0.1,
+                "wait": 0,
+                "close": 0.6,
+                "total": 293.6
+              }
+            }
+          ],
+          "summary": {
+            "wallMs": {
+              "n": 5,
+              "median": 308.81375000003027,
+              "p90": 309.76275019999593,
+              "min": 306.17525000002934,
+              "max": 310.15291699999943
+            },
+            "peakRssBytes": {
+              "n": 5,
+              "median": 170491904,
+              "p90": 172421939.2,
+              "min": 170098688,
+              "max": 172572672
+            },
+            "lookupLineMs": {
+              "n": 5,
+              "median": 304.02566600003047,
+              "p90": 304.844166600029,
+              "min": 301.3666250000242,
+              "max": 305.1960830000462
+            },
+            "lookupPhaseMs": {
+              "n": 5,
+              "median": 162.1,
+              "p90": 163.60000000000002,
+              "min": 160,
+              "max": 163.8
+            },
+            "ran": {
+              "n": 5,
+              "median": 0,
+              "p90": 0,
+              "min": 0,
+              "max": 0
+            },
+            "hits": {
+              "n": 5,
+              "median": 195,
+              "p90": 195,
+              "min": 195,
+              "max": 195
+            }
+          }
+        }
+      },
+      "storeStats": "  blobs: 425\n  size:  123.3 KiB",
+      "storeDiskBytes": 1740800,
+      "benchWallMs": 45803.821832999995
+    }
+  ],
+  "finishedAt": "2026-11-26T21:06:36.556Z"
+}
