@@ -69,8 +69,9 @@ describe('TurboRemoteStore against CAS server', () => {
     expect(text(await ro.get(k('x')))).toBe('rw')
     expect(text(await rw.get(k('x')))).toBe('rw')
     expect(await anon.get(k('x'))).toBeUndefined()
-    // auth errors are not network failures
-    expect(anon.isDisabled).toBe(false)
+    // A rejected token will not start working during the run: one message, then off.
+    expect(anon.isDisabled).toBe(true)
+    expect(logs.filter((l) => l.includes('token rejected'))).toHaveLength(1)
 
     const st401 = await fetch(`${server.url}/v8/artifacts/${k('x')}`)
     expect(st401.status).toBe(401)
@@ -106,7 +107,31 @@ describe('TurboRemoteStore against CAS server', () => {
     await new TurboRemoteStore({ url: server.url }).put(k('u'), bytes('unsigned'))
     expect(await signed.get(k('u'))).toBeUndefined()
     expect(text(await new TurboRemoteStore({ url: server.url }).get(k('u')))).toBe('unsigned')
-    expect(logs.filter((l) => /tag/.test(l)).length).toBeGreaterThanOrEqual(4)
+    // Logged once per kind and store, not once per artifact.
+    expect(logs.filter((l) => l.includes('invalid x-artifact-tag')).length).toBe(2) // signed, otherKey
+    expect(logs.filter((l) => l.includes('missing x-artifact-tag')).length).toBe(1)
+  })
+
+  it('a read-only token: one 403 on PUT, then no more uploads; reads keep working', async () => {
+    server = await startCasServer({ dir, port: 0, token: 'rw', readOnlyToken: 'ro' })
+    let puts = 0
+    const logs: string[] = []
+    const ro = new TurboRemoteStore({ url: server.url, token: 'ro', log: (m) => logs.push(m) })
+    const countingFetch = globalThis.fetch
+    globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
+      if (init?.method === 'PUT') puts++
+      return countingFetch(input, init)
+    }) as typeof fetch
+    try {
+      for (let i = 0; i < 5; i++) await ro.put(k(`p${i}`), bytes('x'))
+    } finally {
+      globalThis.fetch = countingFetch
+    }
+    expect(puts).toBe(1)
+    expect(logs.filter((l) => l.includes('403'))).toHaveLength(1)
+    expect(ro.isDisabled).toBe(false)
+    await new TurboRemoteStore({ url: server.url, token: 'rw' }).put(k('r'), bytes('rw'))
+    expect(text(await ro.get(k('r')))).toBe('rw')
   })
 
   it('readOnly client: put is a no-op', async () => {
@@ -192,6 +217,96 @@ describe('TurboRemoteStore fail-open', () => {
       expect(await r.get(k('q'))).toBeUndefined()
       expect(hits).toBe(3)
       expect(logs.filter((l) => l.includes('disabled'))).toHaveLength(1)
+    } finally {
+      await s.close()
+    }
+  })
+
+  // Regression (bench/machines M6, blackholed network): workers that had already failed
+  // started their next request before the third failure disabled the store, and each of
+  // those waited for its own full timeout again (20s for a 10s timeout).
+  it('a remote that never answers: concurrent lookups give up after the first-contact timeout', async () => {
+    let requests = 0
+    const s = await rawServer(() => {
+      requests++ // never respond
+    })
+    try {
+      const r = new TurboRemoteStore({ url: s.url, timeoutMs: 10_000, firstContactTimeoutMs: 300 })
+      const keys = Array.from({ length: 200 }, (_, i) => k(`bh${i}`))
+      let next = 0
+      const t0 = Date.now()
+      await Promise.all(
+        Array.from({ length: 16 }, async () => {
+          while (next < keys.length) expect(await r.get(keys[next++]!)).toBeUndefined()
+        }),
+      )
+      const elapsed = Date.now() - t0
+      expect(r.isDisabled).toBe(true)
+      expect(elapsed).toBeLessThan(2_000)
+      expect(requests).toBeLessThan(32)
+    } finally {
+      await s.close()
+    }
+  })
+
+  it('a remote that never answers: one timeout before any response disables the store', async () => {
+    let requests = 0
+    const s = await rawServer(() => {
+      requests++ // never respond
+    })
+    try {
+      const logs: string[] = []
+      const r = new TurboRemoteStore({ url: s.url, firstContactTimeoutMs: 200, log: (m) => logs.push(m) })
+      const t0 = Date.now()
+      // One file's lookup: manifest, then result, one after the other.
+      for (let i = 0; i < 5; i++) expect(await r.get(k(`seq${i}`))).toBeUndefined()
+      expect(Date.now() - t0).toBeLessThan(600)
+      expect(requests).toBe(1)
+      expect(r.isDisabled).toBe(true)
+      expect(r.abandonedRequests).toBe(1)
+      expect(logs).toHaveLength(1)
+      expect(logs[0]).toContain('remote unreachable')
+    } finally {
+      await s.close()
+    }
+  })
+
+  it('disabling aborts the requests still in flight', async () => {
+    let n = 0
+    const s = await rawServer((_req, res) => {
+      if (n++ < 3) {
+        setTimeout(() => {
+          res.statusCode = 503
+          res.end()
+        }, 100)
+      } // the others never respond
+    })
+    try {
+      const r = new TurboRemoteStore({ url: s.url, timeoutMs: 30_000, firstContactTimeoutMs: 30_000 })
+      const t0 = Date.now()
+      const results = await Promise.all(Array.from({ length: 10 }, (_, i) => r.get(k(`inflight${i}`))))
+      expect(results.every((x) => x === undefined)).toBe(true)
+      expect(r.isDisabled).toBe(true)
+      expect(Date.now() - t0).toBeLessThan(3_000)
+    } finally {
+      await s.close()
+    }
+  })
+
+  it('once the remote has answered, the full timeout applies', async () => {
+    let n = 0
+    const s = await rawServer((_req, res) => {
+      if (n++ === 0) {
+        res.statusCode = 404
+        res.end()
+      } // then: never respond
+    })
+    try {
+      const r = new TurboRemoteStore({ url: s.url, timeoutMs: 800, firstContactTimeoutMs: 50 })
+      expect(await r.get(k('first'))).toBeUndefined()
+      const t0 = Date.now()
+      expect(await r.get(k('second'))).toBeUndefined()
+      expect(Date.now() - t0).toBeGreaterThanOrEqual(700)
     } finally {
       await s.close()
     }

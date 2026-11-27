@@ -40,9 +40,20 @@ export interface RunCachedResult {
   misses: string[]
   /** set when caching was bypassed entirely (all selected files ran) */
   bypassed?: string
+  /**
+   * Set when requests to the remote were abandoned (timeouts): their connection
+   * attempts can keep the process alive for a while after the run, so a CLI should
+   * exit explicitly.
+   */
+  remoteAbandoned?: boolean
 }
 
 const LOOKUP_CONCURRENCY = 16
+/**
+ * With a remote, a lookup is network bound (a miss in the local store costs two
+ * sequential round trips: manifest, then result), so more of them run at once.
+ */
+const REMOTE_LOOKUP_CONCURRENCY = 64
 const LIST_LIMIT = 20
 /** How often a process waiting on another process's lease re-checks the cache. */
 const WAIT_POLL_MS = 250
@@ -133,6 +144,7 @@ class RecordingStore implements CacheStore {
 interface Stores {
   local: LocalStore
   remote: RecordingStore | undefined
+  turbo: TurboRemoteStore | undefined
   store: TieredStore
 }
 
@@ -147,19 +159,18 @@ function createStores(cas: CasOptions, log: (msg: string) => void): Stores {
         'anyone who can write to the remote can make tests be skipped',
     )
   }
-  const remote = cas.remoteUrl
-    ? new RecordingStore(
-        new TurboRemoteStore({
-          url: cas.remoteUrl,
-          ...(cas.token !== undefined && { token: cas.token }),
-          ...(cas.team !== undefined && { team: cas.team }),
-          ...(cas.signatureKey !== undefined && { signatureKey: cas.signatureKey }),
-          readOnly: cas.remoteReadOnly,
-          log,
-        }),
-      )
+  const turbo = cas.remoteUrl
+    ? new TurboRemoteStore({
+        url: cas.remoteUrl,
+        ...(cas.token !== undefined && { token: cas.token }),
+        ...(cas.team !== undefined && { team: cas.team }),
+        ...(cas.signatureKey !== undefined && { signatureKey: cas.signatureKey }),
+        readOnly: cas.remoteReadOnly,
+        log,
+      })
     : undefined
-  return { local, remote, store: new TieredStore(local, remote, log) }
+  const remote = turbo ? new RecordingStore(turbo) : undefined
+  return { local, remote, turbo, store: new TieredStore(local, remote, log) }
 }
 
 function isFileSet(f: unknown): f is string {
@@ -352,7 +363,11 @@ class CasContext {
     this.ignore = listingIgnore(vitest, root, [cas.dir])
     this.hasher = this.newHasher()
     this.stores = createStores(cas, log)
+    this.concurrency = this.stores.remote ? REMOTE_LOOKUP_CONCURRENCY : LOOKUP_CONCURRENCY
   }
+
+  /** How many lookups / records run at once. */
+  readonly concurrency: number
 
   /** A FileHasher with this run's listing policy and an empty memo. */
   newHasher(): FileHasher {
@@ -457,6 +472,11 @@ class CasContext {
     // The test file is always an input: hash it before the run, so the record step
     // can tell whether it changed while running.
     await this.hasher.hashFile(c.file)
+    if (opts.stopAtFirstHit && !opts.localOnly && this.stores.remote) {
+      // Local first: a hit in the local store needs no round trip to the remote.
+      const local = await this.inspect(c, { ...opts, localOnly: true })
+      if (local.hit) return local
+    }
     const manifest = await this.readManifest(c.mKey!, opts.localOnly)
     c.manifest = manifest
     const out: Inspection = { manifest, entries: [], hit: false, remote: false }
@@ -610,7 +630,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     let remoteHits = 0
 
     // 1. Lookups.
-    await mapLimit(candidates, LOOKUP_CONCURRENCY, async (c) => {
+    await mapLimit(candidates, ctx.concurrency, async (c) => {
       try {
         await ctx.prepare(c)
         if (c.noLookup) return
@@ -765,6 +785,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
       exitCode,
       hits: candidates.filter((c) => hits.has(c)).map((c) => c.file),
       misses: ran.map((c) => c.file),
+      ...(ctx.stores.turbo?.abandonedRequests && { remoteAbandoned: true }),
     }
   } finally {
     stopWaiting = true
@@ -874,7 +895,7 @@ async function recordResults(
   const checks: ChangeChecks = { files: new Map(), dirs: new Map() }
   let written = 0
   const changed: string[] = []
-  await mapLimit(batch, LOOKUP_CONCURRENCY, async (c) => {
+  await mapLimit(batch, ctx.concurrency, async (c) => {
     try {
       const r = await recordOne(ctx, c, source, fresh, runStart, checks)
       if (r === true) written++

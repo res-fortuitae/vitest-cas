@@ -4,6 +4,8 @@
  * through the built CLI. Requires `pnpm build`.
  */
 import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import http from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
@@ -44,6 +46,27 @@ beforeAll(async () => {
     await linkNodeModules(d)
   }
 })
+
+/** An HTTP server that answers 404 to everything (or never answers) and counts requests. */
+async function countingServer(opts: { hang?: boolean } = {}): Promise<{ url: string; requests(): number; close(): Promise<void> }> {
+  let n = 0
+  const s = http.createServer((_req, res) => {
+    n++
+    if (opts.hang) return
+    res.statusCode = 404
+    res.end()
+  })
+  await new Promise<void>((r) => s.listen(0, '127.0.0.1', r))
+  return {
+    url: `http://127.0.0.1:${(s.address() as AddressInfo).port}`,
+    requests: () => n,
+    close: () =>
+      new Promise<void>((r) => {
+        s.close(() => r())
+        s.closeAllConnections()
+      }),
+  }
+}
 
 afterAll(async () => {
   await Promise.all(servers.map((s) => s.stop()))
@@ -95,6 +118,8 @@ describe('remote cache between machines', { timeout: 180_000 }, () => {
     expect(bad.ran).toEqual(ALL)
     expect(summary(bad)).toMatchObject({ hits: 0, remote: 0 })
     expect(bad.stderr).toContain('HTTP 401')
+    // One message, not one per request (bench/machines M5 printed 2000 lines for 500 files).
+    expect(bad.stderr.match(/HTTP 401/g)).toHaveLength(1)
 
     const good = await casRun(M2, { VITEST_CAS_DIR: freshDir('m2'), ...remote('good-token') }, ['--remote-readonly'])
     expect(good.ran).toEqual([])
@@ -113,10 +138,48 @@ describe('remote cache between machines', { timeout: 180_000 }, () => {
     expect(bad.ran).toEqual(ALL)
     expect(summary(bad)).toMatchObject({ hits: 0, remote: 0 })
     expect(bad.stderr).toContain('invalid x-artifact-tag signature')
+    expect(bad.stderr.match(/invalid x-artifact-tag signature/g)).toHaveLength(1)
 
     const good = await casRun(M2, { VITEST_CAS_DIR: freshDir('m2'), ...remote('ci-key') }, ['--remote-readonly'])
     expect(good.ran).toEqual([])
     expect(summary(good)).toMatchObject({ hits: 3, remote: 3 })
+  })
+
+  // Regression (bench/machines M8): with everything in the local store, each lookup still
+  // fetched the remote manifest, one round trip per test file (4.3s instead of 0.2s for
+  // 500 files at 100ms RTT).
+  test('10. a warm local store needs no round trips to the remote', async () => {
+    const server = await startServer()
+    const store = freshDir('m2')
+    const w = await casRun(M1, { VITEST_CAS_DIR: freshDir('m1'), VITEST_CAS_REMOTE_URL: server.url })
+    expect(w.code, w.stderr).toBe(0)
+    const pull = await casRun(M2, { VITEST_CAS_DIR: store, VITEST_CAS_REMOTE_URL: server.url })
+    expect(summary(pull)).toMatchObject({ hits: 3, remote: 3 })
+    const counter = await countingServer()
+    try {
+      const r = await casRun(M2, { VITEST_CAS_DIR: store, VITEST_CAS_REMOTE_URL: counter.url })
+      expect(r.code, r.stderr).toBe(0)
+      expect(summary(r)).toEqual({ hits: 3, total: 3, local: 3, remote: 0 })
+      expect(counter.requests()).toBe(0)
+    } finally {
+      await counter.close()
+    }
+  })
+
+  // Regression (bench/machines M6c, packets to the server dropped): the run waited 10s
+  // (warm local store) to 20s (cold) for timeouts before falling back.
+  test('11. a remote that never answers delays the run by the first-contact timeout only', async () => {
+    const hang = await countingServer({ hang: true })
+    try {
+      const t0 = Date.now()
+      const r = await casRun(M1, { VITEST_CAS_DIR: freshDir('m1'), VITEST_CAS_REMOTE_URL: hang.url })
+      expect(r.code, r.stderr).toBe(0)
+      expect(r.ran).toEqual(ALL)
+      expect(r.stderr).toContain('remote cache disabled for this process')
+      expect(Date.now() - t0).toBeLessThan(8_000)
+    } finally {
+      await hang.close()
+    }
   })
 
   test('9. server down: tests still run and pass, with a warning (fail-open)', async () => {

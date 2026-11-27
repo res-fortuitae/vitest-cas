@@ -249,21 +249,39 @@ The client speaks the Turborepo remote-cache artifacts API:
 It works with the bundled server or with any compatible server, for example
 [ducktors/turborepo-remote-cache](https://github.com/ducktors/turborepo-remote-cache).
 
-Result lookups go to the local store first, then the remote. A remote hit is
-copied into the local store, so later runs are local hits even offline. Manifests
-are read from **both** stores and merged (union, local entries first, at most 4),
-so a local manifest never hides dependency sets only the remote knows. The merged
-manifest is backfilled locally, and every manifest write merges with both stores
-first, so a developer's write never drops CI's entries. Writes go to both stores.
+Lookups go to the local store first. A file whose local manifest and result hit
+costs no request to the remote at all, so a warm local store is as fast with a
+remote configured (even a slow or unreachable one) as without. Only on a local
+miss are manifests read from **both** stores and merged (union, local entries
+first, at most 4), so a local manifest never hides dependency sets only the
+remote knows. A remote hit and the merged manifest are copied into the local
+store, so later runs are local hits even offline. Every manifest write merges with
+both stores first, so a developer's write never drops CI's entries. Writes go to
+both stores. With a remote, up to 64 lookups run at once (16 without): a remote
+hit costs two sequential round trips (manifest, then result).
 
 The remote **fails open**:
 
-- each request times out after 10 s;
-- 404 and 4xx responses (wrong token, for example) are logged and count as misses;
+- each request times out after 10 s, or after 3 s while the remote has not answered
+  any request yet in this process;
+- a timeout before any answer (packets dropped: VPN down, firewall) disables the
+  remote for the rest of the process at once, and requests still in flight are
+  aborted, so an unreachable remote delays a run by about 3 s;
+- 404 is a miss; 401/403 on a read (wrong token) disables the remote, 401/403 on a
+  write (read-only token) disables uploads, each with one message;
 - after 3 consecutive network errors or 5xx responses, the remote is disabled for
-  the rest of the process, with one warning.
+  the rest of the process, with one warning;
+- a rejected signature or a missing tag is a miss, logged once per run.
 
 Tests always run; a cache problem never fails a run.
+
+Results are shared only between machines with the same toolchain: the exact Node
+version (`process.version`, so 24.22.3 and 24.16.0 do not share), platform, arch,
+Vitest version and lockfile. Paths are root-relative, so checkouts at different
+absolute paths share. Hits never upload anything, and results recorded while the
+remote was unreachable stay local: they are not pushed later. This was validated
+end to end with Docker containers as machines; see
+[BENCHMARKS.md](BENCHMARKS.md#across-machines-validated-end-to-end).
 
 ### `vitest-cas serve`
 
@@ -492,7 +510,13 @@ are still **not** tracked:
   JSON or HTML report covers only the files that ran.
 - **No coverage merging.** Coverage runs bypass the cache entirely.
 - Dedupe works only on one machine, through the local store. Remote writers do not
-  coordinate.
+  coordinate: two machines running the same new code at the same moment both run
+  it (they write identical keys, so the remote stays consistent).
+- **A writer with the wrong `VITEST_CAS_SIGNATURE_KEY` evicts results.** Keys do not
+  depend on the signature key, so its uploads replace the correctly signed
+  artifacts under the same keys. Correct readers then reject them and rerun: never
+  a false pass, but cache misses until a correct writer runs again. Give writers
+  the key from one place (CI secrets).
 
 ## Programmatic API
 

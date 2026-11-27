@@ -524,6 +524,281 @@ the wall time of one of two concurrent plain runs.
   - Changes that invalidate everything cost the same as plain vitest, plus 2–5%:
     a config change (S12), a lockfile change (S13), a new `VITEST_CAS_ENV` value (S14).
 
+## Across machines (validated end to end)
+
+[`bench/machines/run.mjs`](bench/machines/run.mjs) (`pnpm bench:machines`) does for
+separate machines what `bench/worktrees.mjs` does for worktrees. The machines are
+Docker containers; the numbers below come from OrbStack 2.2.5 on the Apple M4 Pro
+(12 cores), linux/arm64. Raw data:
+[`bench/results/machines-2026-11-27.json`](bench/results/machines-2026-11-27.json)
+(tables: the matching `.md`). The same harness, run against the build before the
+fixes below (`--tgz`, scenarios M1/M6/M8, 3 reps), is in
+[`machines-2026-11-27-before-fix.json`](bench/results/machines-2026-11-27-before-fix.json).
+
+```sh
+pnpm build && pnpm bench:machines                 # all scenarios, 5 reps, ~25 min
+node bench/machines/run.mjs --only M2,M5 --reps 3
+node bench/machines/run.mjs --tgz old-vitest-cas.tgz --only M8   # measure another build
+node bench/machines/run.mjs --keep                # leave the containers up
+```
+
+**Topology.** One Docker network, nothing shared between containers but HTTP:
+
+| | image | hostname | project path | local store |
+|---|---|---|---|---|
+| server | node 24.22.3 | `cas-server` | – | `vitest-cas serve`, storage `/srv/cas-store`, write token + read-only token |
+| A | node 24.22.3 | `machine-a` | `/home/a/work/synth-500/proj` | `/home/a/.cache/vitest-cas` |
+| B | node 24.22.3 | `machine-b` | `/srv/b/checkout-synth-500` | `/var/tmp/b-cas` |
+| C | node 22.23.5 | `machine-c` | `/opt/c/src/synth-500` | `/root/.cache/c-cas` |
+| host | node 24.16.0, darwin | the Mac | `bench/.work/machines/host/…` | its own |
+
+- `package-lock.json` is generated once, in a node:24 Linux container. Every machine
+  runs its own `npm ci` from it, so native esbuild/rollup binaries are Linux ones.
+- vitest-cas is the same `npm pack` tarball everywhere, unpacked into
+  `node_modules/vitest-cas`; it is not in the lockfile.
+- The project is committed with fixed git dates, so A, B and C have the same commit.
+  Edits travel between machines as real commits (`git format-patch | git am`).
+- Runs use `VITEST_CAS_REMOTE_URL`, `VITEST_CAS_TOKEN`, `VITEST_CAS_SIGNATURE_KEY`,
+  `VITEST_CAS_DIR` and `VITEST_CAS_TIMING=1`. Read-only runs add the read-only
+  token and `VITEST_CAS_REMOTE_READONLY=1`.
+- Latency and loss: `tc netem` on B's interface (one direction, so the delay is the
+  added RTT). Blackhole: `iptables -A OUTPUT -d <server> -p tcp --dport 3939 -j DROP` on B.
+- Wall times are measured inside the container, without `docker exec` overhead.
+
+**Checks.** Every run is checked as in the worktree harness:
+
+- the exact set of test files that executed (the `bench-setup.ts` side channel),
+  against the set computed from the generator's dependency graph;
+- the exit code, and the exact set of failing files;
+- Vitest's JSON report listing exactly the same files;
+- vitest-cas's `N/M served from cache (local L, remote R), running K` line, **with
+  the local and remote counts checked** (for example "local 498, remote 2");
+- the passed-test count of every executed file, against a plain base run.
+
+Steps that change remote state also check the server's blob count or a content
+digest of its whole storage. Key steps run a plain `vitest run` oracle in the same
+state: same pass/fail and passed-test count per file, same exit code. Benchmarks
+repeat a run 5 times (cold runs 3) and check every repetition.
+
+### Result: 153/153 checks passed
+
+| | scenario | checks |
+|---|---|---:|
+| setup | plain base run per machine and project; A and B have the same commit, node, platform and lockfile at different paths | 8/8 |
+| M1 | A cold, uploads; B (empty local store) gets 100% remote hits; timings | 26/26 |
+| M2 | B edits; A applies the commit and is served B's uploads (leaf, widely imported module, new test file, deleted test file, deleted module) | 12/12 |
+| M3 | A and B make different edits at the same moment, then pull each other's | 5/5 |
+| M4 | read-only developer | 8/8 |
+| M5 | wrong token, wrong signature key (reader and writer), tampered blobs (signed and unsigned), failing tests | 12/12 |
+| M6 | server down before the run (refused, name not resolving), killed mid-run, blackholed | 17/17 |
+| M7 | node 22, the darwin host, a changed lockfile: no sharing | 10/10 |
+| M8 | latency 0–500 ms RTT and 2% loss, both project sizes | 36/36 |
+| M9 | A and B run the same code at the same moment against an empty server | 6/6 |
+| X1 | warm local store, remote wiped | 4/4 |
+| X2 | backfill from the remote, then offline | 5/5 |
+| X3 | stale local manifest: a test's dependency set changed on another machine | 4/4 |
+
+All of these scenarios also passed (85/85) on the build before the fixes: the old
+build was not wrong, only slow and noisy in the cases described under Findings.
+
+**What the steps showed** (synth-500 unless noted; N = 500):
+
+- **M1.** A's cold run uploaded exactly 1000 blobs (a result and a manifest per file).
+  B, at a different path with an empty store, executed 0 files with "local 0,
+  remote 500" and backfilled 1000 blobs. Its next run was local 500 / remote 0.
+  Hit-only runs left the server unchanged.
+- **M2.**
+  - B's leaf edit reran exactly its 2 dependents, and the server grew by exactly 2
+    blobs (manifests are updated in place). A applied the commit and executed 0, with
+    local 498 / remote 2.
+  - Core edit (202 dependents): B ran 202, then A got remote 202.
+  - New test file: B ran only it, then A got remote 1.
+  - Deleted test file: 0 executed on either machine.
+  - Deleted module (`src/features/f0/m16.ts`): B reran the 78 test files depending on
+    that directory. 9 failed, exit 1, and only the 69 that passed were uploaded. A then
+    executed exactly the 9 failing files and got the 69 as remote hits. The oracle agreed.
+- **M3.** A edited `c37` (93 dependents) while B edited `c38` (107; 19 depend on both),
+  started at the same moment. Each ran exactly its own set. A then pulled B's commit
+  and ran only the 19 files depending on both, with remote 88 (B's). B pulled A's
+  commit and ran 0, with remote 93. The oracle agreed both times.
+- **M4.** With the read-only token and `VITEST_CAS_REMOTE_READONLY=1`, B got 500
+  remote hits. Its edit's 2 dependents ran and were recorded locally only. The
+  server's content digest did not change, and A, with the same edit, ran the 2 files
+  itself. With the read-only token but *without* the flag, the run still passed, the
+  digest did not change, and there was exactly one 403 message.
+- **M5.**
+  - Wrong token: all 500 ran and passed, the server was unchanged, one 401 message.
+  - Wrong signature key, read-only: all 500 ran, one signature warning.
+  - Wrong key on a **writer**: its uploads replaced A's artifacts under the same
+    keys, so A with the right key and an empty store then ran all 500. A cache wipe,
+    never a false pass (see Findings).
+  - Tampering, signed: the server's result for `t11` was edited and still valid
+    JSON; `t12`'s manifest had a byte appended. B ran exactly those 2 and got 498
+    remote hits. B's re-upload healed the server: A then got remote 500.
+  - Tampering, unsigned: a garbage result for one file and another file's valid
+    record in a second file's slot. Exactly those 2 ran.
+  - Failing tests: A broke a module and its 15 dependents failed. Nothing was
+    uploaded (blob count unchanged). B, with the same commit, ran the 15 and they
+    failed. No failure ever became a hit.
+- **M6.**
+  - Server process stopped (connection refused), or container stopped (name does
+    not resolve): B ran everything, exit 0, with no measurable overhead (see table).
+  - Server killed while B ran the 202 dependents of a core edit (10 of them had
+    started): exit 0, the 202 were recorded locally, uploads failed open. The next run
+    was local 500 with the server still down. After the restart the server had not
+    gained a blob, and A with the same commit ran the 202 itself.
+  - Blackholed: see Findings.
+- **M7.**
+  - C (node 22): `explain` shows the fingerprints of A and C differ only in `node`.
+    C ran all 500 with 0 hits. The server then held 2000 blobs, both toolchains side
+    by side, and A was still 100% remote hits.
+  - The Mac host (darwin, node 24.16.0): its fingerprint differs from A's in
+    `platform` and `node`. After it uploaded to an empty server, B ran all 500 with
+    0 hits.
+  - A changed `package-lock.json` (one added newline): 0 hits, and `explain`
+    differs only in `lockfile`.
+- **M9.** A and B started cold at the same moment against an empty server. Both ran
+  all 500 (9.8 s each, both sharing the 12 cores; two plain runs side by side: 8.9 s).
+  The server ended with exactly 1000 blobs: identical keys, and a manifest with a
+  single dependency set. A third run on either machine with an empty local store was
+  remote 500.
+- **X1.** A warm local store against a wiped server: local 500, and the server stayed
+  empty. Hits never upload. A machine with an empty store then ran everything.
+- **X2.** After pulling, B was local 500 with the server down. An offline edit reran
+  its 2 dependents. Once the server was back, B stayed local 500, and A with the same
+  commit ran the 2 files. Offline results are never pushed later.
+- **X3.** A made `t19` import another module (`c49`) and committed. B, whose local
+  manifest for `t19` only had the old dependency set, got `t19` as a remote hit
+  through the merged manifest. B then edited `c49`: its 55 dependents plus `t19` ran.
+  The new dependency set was honored. The oracle agreed.
+
+### Timings
+
+Medians of 5 runs (cold runs: 3), synth-500 (plain `vitest run` on B: 5.25 s):
+
+| run on B | before fix | after fix | plain vitest |
+|---|---:|---:|---:|
+| all remote hits (empty local store) | 0.49 s | **0.43 s** | 5.25 s (12×) |
+| all local hits, remote configured | 0.40 s | **0.23 s** | |
+| all local hits, no remote | 0.24 s | 0.23 s | |
+| A: cold run + upload to an empty server | 6.17 s | 5.87 s | 5.53 s (on A) |
+| A: cold run, no remote | 5.75 s | 5.64 s | |
+| cold, server refusing connections | 5.67 s | 5.67 s | |
+| cold, server name not resolving | 5.59 s | 5.63 s | |
+| all local hits, server refusing / not resolving | 0.27 s | 0.22 s | |
+| **all local hits, server blackholed** | **10.77 s** | **0.23 s** | |
+| **cold, server blackholed** | **15.61 s** | **8.58 s** | (cold, no remote: 5.62 s) |
+| a 2-file edit, server blackholed | 10.75 s | 3.36 s | |
+
+synth-100: remote hits 0.21 s, local hits 0.15 s, plain 1.17 s (5.6×).
+
+**Network cost (M8).** B's all-hit runs with added RTT between B and the server
+(synth-500 / synth-100; plain vitest 5.25 s / 1.17 s):
+
+| added RTT | remote hits, before | remote hits, after | local hits with remote, before | after |
+|---|---:|---:|---:|---:|
+| 0 ms | 0.49 / 0.22 s | 0.43 / 0.21 s | 0.39 / 0.18 s | 0.22 / 0.14 s |
+| 10 ms | 1.17 / 0.40 s | 0.52 / 0.26 s | 0.72 / 0.29 s | 0.24 / 0.14 s |
+| 20 ms | 2.19 / 0.65 s | 0.70 / 0.32 s | 1.16 / 0.40 s | 0.23 / 0.14 s |
+| 50 ms | 4.34 / 1.19 s | 1.28 / 0.51 s | 2.50 / 0.70 s | 0.23 / 0.14 s |
+| 100 ms | 7.89 / 1.96 s | 2.33 / 0.84 s | 4.33 / 1.17 s | 0.23 / 0.14 s |
+| 200 ms | 14.19 / 3.50 s | 4.14 / 1.34 s | 7.69 / 1.98 s | 0.23 / 0.14 s |
+| 300 ms | 20.82 / 5.04 s | 5.86 / 1.83 s | 10.98 / 2.78 s | 0.22 / 0.14 s |
+| 500 ms | 33.94 / 8.03 s | 9.26 / 2.84 s | 17.60 / 4.38 s | 0.23 / 0.14 s |
+| 20 ms + 2% loss | 2.56 / 0.81 s | 1.00 / 1.27 s | 1.47 / 0.46 s | 0.22 / 0.14 s |
+
+- **Break-even (remote hits as slow as plain vitest).** Before the fixes: about 63 ms
+  RTT (synth-500) and 49 ms (synth-100). After: about 265 ms and 165 ms. A remote
+  across a continent (~100 ms) is now 2.3× faster than running on synth-500. It
+  used to be 1.5× slower.
+- **Throughput** of the lookup phase, all remote hits: 1650 files/s on the LAN
+  (before: 1370), and 227 files/s at 100 ms RTT (before: 65). Each remote hit is
+  two sequential round trips (manifest, then result), with 64 in flight (before: 16).
+- **Loss.** A lost SYN costs Linux's 1 s initial retransmission timeout, and a run waits
+  for its slowest lookup. With 64 connections opened at once instead of 16, at least
+  one of them loses its SYN in most runs at 2% loss: the synth-100 median rose from
+  0.81 s to 1.27 s, slightly above plain vitest's 1.17 s. On synth-500 the higher
+  concurrency still wins (2.56 s → 1.00 s). Not changed.
+- With a warm local store, latency no longer matters at all (0.23 s at any RTT),
+  where it used to cost one round trip per test file.
+
+### Findings
+
+No false hit, no false miss and no file executed twice in any of the 153 checks.
+Every oracle agreed. These cases deliberately do not share results:
+
+- **A different toolchain shares nothing**, by design: Node version (exact, patch
+  included), platform, arch, Vitest version and lockfile are part of every key
+  (M7). The darwin host and Linux machines never share. CI and developers share
+  only when they run the same Node build on the same OS and arch.
+- **No cross-machine dedupe** (M9). Dedupe works through the local store's leases.
+  Two machines running the same new code at the same moment both run it. They write
+  identical keys, so the server stays consistent and later runs hit.
+- **Hits and offline results are never uploaded later** (X1, X2). A remote that
+  lost data is refilled only by runs that execute the files.
+- **A writer with the wrong signature key wipes the cache for everyone else**
+  (M5). Keys do not depend on the signature key, so its correctly-keyed but
+  wrongly-tagged uploads replace the good artifacts. Readers reject them and rerun:
+  never a false pass, but misses until a correct writer runs again. Documented in
+  the README.
+
+Bugs found and fixed. Regression tests are in `test/store.remote.test.ts` and
+`test/e2e.remote.test.ts`. Nine of them fail on the old build. The tenth, "once the
+remote has answered, the full timeout applies", guards the new short timeout and
+passes on both builds. The early exit after abandoned connects is checked end to end
+by M6c only: a connection attempt that hangs needs dropped packets, which a portable
+unit test cannot produce.
+
+1. **A blackholed remote delayed runs by 10–20 s (M6c).** With packets to the server
+   dropped, connections hang until the 10 s request timeout, and four things
+   compounded:
+   - **Workers kept issuing requests after failing.** Up to 16 lookups were in
+     flight. A worker whose request had failed immediately started its next one,
+     while the "3 consecutive failures" rule had not tripped yet, so those requests
+     waited another full 10 s: 20 s of lookups on a cold run.
+   - **Disabling did not abort requests already in flight.**
+   - **A warm local store still waited 10 s**, because every lookup also fetched the
+     remote manifest (finding 2).
+   - **The process stayed alive afterwards.** Aborting a `fetch` does not cancel
+     undici's connection attempt, so the process lived on until undici's own 10 s
+     connect timeout. With the first fixes in place, a 2-file edit took 13.3 s although
+     its work was done after 6.4 s.
+
+   Fixes, all in `src/store/remote.ts` unless noted:
+   - until the remote has answered once in the process, a request times out after
+     3 s, and such a timeout disables the remote at once;
+   - disabling aborts every request in flight;
+   - the CLI exits as soon as its output is flushed when requests were abandoned
+     (`src/cli.ts`, `RunCachedResult.remoteAbandoned`).
+
+   Result: warm local store 10.77 s → 0.23 s; cold 15.61 s → 8.58 s (+3 s over no
+   remote); a 2-file edit 10.75 s → 3.36 s.
+   Connection refused and unresolvable names were already fast, and stay so.
+2. **Lookups were not local-first for manifests (M1, M8).** Every lookup read the
+   remote manifest too, even when the local store had a hit: one round trip per test
+   file on every warm run (4.3 s instead of 0.23 s at 100 ms RTT).
+   - **Fix.** `inspect` tries the local store alone first, and consults the remote
+     only on a local miss. Explain and recording still merge both tiers.
+   - **Also.** With a remote, lookups and records run 64 at a time instead of 16
+     (`src/runner.ts`).
+3. **Log floods.**
+   - A wrong token printed 2000 `HTTP 401` lines for 500 files. Now a 401/403 on a
+     read disables the remote with one message. A 401/403 on a write (read-only
+     token without `VITEST_CAS_REMOTE_READONLY`) disables uploads with one message,
+     and reads keep working.
+   - A wrong signature key printed 1000 warnings. Signature and missing-tag
+     warnings are now logged once per run.
+
+### Caveats
+
+- The machines are containers on one host. They have separate filesystems, node
+  installs and network stacks, but share the CPU, so the concurrent scenarios (M3,
+  M9) contend for the same 12 cores. "Latency" is netem on one interface of a
+  virtual network: no TLS, no real WAN jitter, and loss only in B's direction.
+- remeda was not run across machines; the synthetic projects have an exact
+  dependency graph to check against, which is what the oracle needs.
+- The local stores sit on the containers' overlay filesystems, not on a real disk.
+
 ## Instrumentation
 
 `VITEST_CAS_TIMING=1` makes `vitest-cas run` print one line at the end. Without the
@@ -568,7 +843,8 @@ It is implemented as `phaseTimer` in `src/runner.ts`.
 - **Peak RSS** is the largest single process that was reaped (`ru_maxrss`), not the sum
   over Vitest's workers.
 - **Remote** ran on localhost without TLS, auth or signatures. Real latency multiplies
-  roughly with 2 × files / 16 round trips.
+  roughly with 2 × files / 64 round trips (16 before the fix described in
+  [Across machines](#across-machines-validated-end-to-end)).
 - **The second worktree** shares the commit, the lockfile and the toolchain, which is
   the case vitest-cas is built for. Untracked files that differ between worktrees
   (with strict dirs on) or different installs reduce hits; this benchmark does not

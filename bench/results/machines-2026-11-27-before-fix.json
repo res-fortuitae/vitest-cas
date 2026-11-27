@@ -1,0 +1,5025 @@
+{
+  "startedAt": "2026-11-27T01:29:58.828Z",
+  "host": {
+    "cpu": "Apple M4 Pro",
+    "cores": 12,
+    "platform": "darwin 27.2.0",
+    "node": "v24.16.0"
+  },
+  "args": {
+    "tgz": "bench/.work/machines/vitest-cas-before-fix.tgz",
+    "only": "M1,M6,M8",
+    "reps": "3",
+    "out": "bench/results/machines-2026-11-27-before-fix",
+    "keep": false,
+    "rebuild": false,
+    "latencies": "0,10,20,50,100,200,300,500"
+  },
+  "machines": {
+    "A": {
+      "dir": "/home/a/work/synth-500/proj",
+      "realDir": "/home/a/work/synth-500/proj",
+      "head": "5e9d69127c3dab206df88eb1228560350415d023",
+      "node": "v24.22.3",
+      "platform": "linux-arm64",
+      "hostname": "machine-a",
+      "vitest": "5.1.2",
+      "lockfileSha": "03c63a2ea915205f3c3d29db072fe658c90efa06e8fb989bc6840d33135afa07",
+      "installMs": 373.009929
+    },
+    "B": {
+      "dir": "/srv/b/checkout-synth-500",
+      "realDir": "/srv/b/checkout-synth-500",
+      "head": "5e9d69127c3dab206df88eb1228560350415d023",
+      "node": "v24.22.3",
+      "platform": "linux-arm64",
+      "hostname": "machine-b",
+      "vitest": "5.1.2",
+      "lockfileSha": "03c63a2ea915205f3c3d29db072fe658c90efa06e8fb989bc6840d33135afa07",
+      "installMs": 392.44515
+    }
+  },
+  "rows": [
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-500) on A",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6054.028367,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "001-A-synth-500-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100) on A",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1363.620108,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "002-A-synth-100-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-500) on B",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6024.229200999999,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "003-B-synth-500-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100) on B",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1361.381901,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "004-B-synth-100-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "A and B: same base commit, different roots",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "A and B: same base commit, different roots",
+          "ok": true,
+          "detail": "5e9d6912 at /home/a/work/synth-500/proj vs /srv/b/checkout-synth-500"
+        }
+      ],
+      "fact": true,
+      "note": "5e9d6912 at /home/a/work/synth-500/proj vs /srv/b/checkout-synth-500"
+    },
+    {
+      "scenario": "setup",
+      "step": "A and B: same node, platform, lockfile",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "A and B: same node, platform, lockfile",
+          "ok": true,
+          "detail": "v24.22.3 linux-arm64"
+        }
+      ],
+      "fact": true,
+      "note": "v24.22.3 linux-arm64"
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, uploads (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6116.277489,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "005-A-synth-500-cold"
+    },
+    {
+      "scenario": "M1",
+      "step": "server holds 1000 blobs (result + manifest per file) after A (synth-500)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server holds 1000 blobs (result + manifest per file) after A (synth-500)",
+          "ok": true,
+          "detail": "count 1000"
+        }
+      ],
+      "fact": true,
+      "note": "count 1000"
+    },
+    {
+      "scenario": "M1",
+      "step": "B, empty local store, same commit (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 508.75568499999997,
+      "plainMs": 5536.090862999999,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "007-B-synth-500-remote-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "B backfilled its local store from the remote (synth-500)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "B backfilled its local store from the remote (synth-500)",
+          "ok": true,
+          "detail": "B local blobs 1000"
+        }
+      ],
+      "fact": true,
+      "note": "B local blobs 1000"
+    },
+    {
+      "scenario": "M1",
+      "step": "B again: all local hits (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 389.009004,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "008-B-synth-500-local-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "server unchanged by hit-only runs (synth-500)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged by hit-only runs (synth-500)",
+          "ok": true,
+          "detail": "count 1000"
+        }
+      ],
+      "fact": true,
+      "note": "count 1000"
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 5599.71061,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all remote hits (local store emptied each time) (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 490.55607299999997,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, remote configured (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 397.47091,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, no remote (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 240.733539,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run + upload (server and local emptied each time) (synth-500) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6172.975676,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, no remote (synth-500) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 5749.796507,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-500) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 5524.269888000001,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, uploads (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 100,
+        "local": 0,
+        "remote": 0,
+        "ran": 100,
+        "waiting": 0,
+        "recorded": 100
+      },
+      "casMs": 1340.733277,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 100 / 100, executed 100"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        }
+      ],
+      "log": "030-A-synth-100-cold"
+    },
+    {
+      "scenario": "M1",
+      "step": "server holds 200 blobs (result + manifest per file) after A (synth-100)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server holds 200 blobs (result + manifest per file) after A (synth-100)",
+          "ok": true,
+          "detail": "count 200"
+        }
+      ],
+      "fact": true,
+      "note": "count 200"
+    },
+    {
+      "scenario": "M1",
+      "step": "B, empty local store, same commit (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 228.067433,
+      "plainMs": 1183.052398,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 100 (local 0, remote 100) + ran 0 / 100, executed 0"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 100"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "032-B-synth-100-remote-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "B backfilled its local store from the remote (synth-100)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "B backfilled its local store from the remote (synth-100)",
+          "ok": true,
+          "detail": "B local blobs 200"
+        }
+      ],
+      "fact": true,
+      "note": "B local blobs 200"
+    },
+    {
+      "scenario": "M1",
+      "step": "B again: all local hits (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 192.447089,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 100 (local 100, remote 0) + ran 0 / 100, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "033-B-synth-100-local-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "server unchanged by hit-only runs (synth-100)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged by hit-only runs (synth-100)",
+          "ok": true,
+          "detail": "count 200"
+        }
+      ],
+      "fact": true,
+      "note": "count 200"
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1141.098751,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all remote hits (local store emptied each time) (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 225.254866,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, remote configured (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 197.11796199999998,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, no remote (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 146.391032,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run + upload (server and local emptied each time) (synth-100) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 100,
+        "local": 0,
+        "remote": 0,
+        "ran": 100,
+        "waiting": 0,
+        "recorded": 100
+      },
+      "casMs": 1310.363936,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, no remote (synth-100) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 100,
+        "local": 0,
+        "remote": 0,
+        "ran": 100,
+        "waiting": 0,
+        "recorded": 100
+      },
+      "casMs": 1210.14917,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-100) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1167.229681,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, no remote configured (reference) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 5642.950603,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, no remote configured (reference) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 229.849739,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "server process stopped (ECONNREFUSED): B runs everything, exit 0",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 5623.765759,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote disabled message",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "062-B-synth-500-M6a-refused"
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, server refusing connections (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 5669.991021,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, server refusing connections (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 273.153483,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "server container stopped (name does not resolve): B runs everything, exit 0",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 5723.361016,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "069-B-synth-500-M6a-dns"
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, server name not resolving (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 5586.249148,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, server name not resolving (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 272.83810700000004,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "server killed while B runs the 202 dependents of src/core/c43.ts",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 298,
+        "firstHits": 298,
+        "total": 500,
+        "local": 0,
+        "remote": 298,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "casMs": 2971.5454609999997,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 (local 0, remote 298) + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 298, got 298"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 202, got 202"
+        },
+        {
+          "what": "kill landed during the test run",
+          "ok": true,
+          "detail": "{\"killedAtMs\":670.1916250000068,\"linesAtKill\":11}"
+        },
+        {
+          "what": "uploads failed open (remote disabled)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "077-B-synth-500-M6b-killed"
+    },
+    {
+      "scenario": "M6",
+      "step": "B again, server still down: all local hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 273.052274,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "078-B-synth-500-M6b-offline"
+    },
+    {
+      "scenario": "M6",
+      "step": "server restarted with its storage; none of the killed run was uploaded",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server restarted with its storage; none of the killed run was uploaded",
+          "ok": true,
+          "detail": "count 1000 (before 1000)"
+        }
+      ],
+      "fact": true,
+      "note": "count 1000 (before 1000)"
+    },
+    {
+      "scenario": "M6",
+      "step": "A applies B's edit: the dependents run on A (B's results never reached the server)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 298,
+        "firstHits": 298,
+        "total": 500,
+        "local": 298,
+        "remote": 0,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "casMs": 3008.8408640000002,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 (local 298, remote 0) + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 298, got 298"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 202, got 202"
+        }
+      ],
+      "log": "079-A-synth-500-M6b-A"
+    },
+    {
+      "scenario": "M6",
+      "step": "B pulls the base results",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 485.231158,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "081-B-synth-500-M6-pull"
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, server blackholed (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 10769.732925,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, server blackholed (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "casMs": 15605.383935,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B pulls the base results",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 473.636559,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "088-B-synth-500-M6-pull"
+    },
+    {
+      "scenario": "M6",
+      "step": "server blackholed, B edited src/features/f12/m8.ts: dependents run, rest local hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 498,
+        "firstHits": 498,
+        "total": 500,
+        "local": 498,
+        "remote": 0,
+        "ran": 2,
+        "waiting": 0,
+        "recorded": 2
+      },
+      "casMs": 10751.906817,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 (local 498, remote 0) + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        }
+      ],
+      "note": "10.75s",
+      "log": "089-B-synth-500-M6c-edit"
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 0ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 489.659907,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 0ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 389.683482,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 10ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 1165.0801940000001,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 10ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 722.910538,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 20ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 2186.315797,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 20ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 1158.9768960000001,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 50ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 4344.4057760000005,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 50ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 2500.341876,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 100ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 7886.123815,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 100ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 4329.949304,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 200ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 14190.532372,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 200ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 7685.430192,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 300ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 20818.293725,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 300ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 10975.074278,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 500ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 33938.950243,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 500ms RTT (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 17595.342819,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 20ms RTT, 2% loss (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 2563.483248,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 20ms RTT, 2% loss (synth-500) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 1471.041336,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 0ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 216.123254,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 0ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 180.922074,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 10ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 402.27233600000005,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 10ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 291.244413,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 20ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 646.9143419999999,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 20ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 400.994667,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 50ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 1191.392223,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 50ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 701.623338,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 100ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 1963.303128,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 100ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 1171.202025,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 200ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 3504.526853,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 200ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 1981.775991,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 300ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 5037.560186,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 300ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 2780.696517,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 500ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 8025.303104,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 500ms RTT (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 4375.064197000001,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all remote hits, 20ms RTT, 2% loss (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 812.386342,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M8",
+      "step": "B all local hits, remote configured, 20ms RTT, 2% loss (synth-100) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "casMs": 462.69784200000004,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    }
+  ],
+  "benches": [
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "plain",
+      "reps": 3,
+      "medianMs": 5599.71061,
+      "minMs": 5591.894003,
+      "maxMs": 5636.8279250000005,
+      "samples": [
+        5636.8279250000005,
+        5599.71061,
+        5591.894003
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "B all remote hits (local store emptied each time) (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 490.55607299999997,
+      "minMs": 485.264403,
+      "maxMs": 518.791521,
+      "samples": [
+        485.264403,
+        518.791521,
+        490.55607299999997
+      ],
+      "timing": {
+        "boot": 87.4,
+        "load": 0,
+        "create": 25.3,
+        "specs": 5.3,
+        "lookup": 362.4,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 483.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, remote configured (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 397.47091,
+      "minMs": 396.11589799999996,
+      "maxMs": 397.81962,
+      "samples": [
+        397.47091,
+        397.81962,
+        396.11589799999996
+      ],
+      "timing": {
+        "boot": 88.2,
+        "load": 0,
+        "create": 25.1,
+        "specs": 6.3,
+        "lookup": 268.4,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 390.5
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, no remote (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 240.733539,
+      "minMs": 235.77249700000002,
+      "maxMs": 249.145402,
+      "samples": [
+        240.733539,
+        235.77249700000002,
+        249.145402
+      ],
+      "timing": {
+        "boot": 87.7,
+        "load": 0,
+        "create": 25.3,
+        "specs": 5.1,
+        "lookup": 114.6,
+        "leases": 0.2,
+        "run": 0.3,
+        "wait": 0,
+        "close": 0.8,
+        "total": 234.6
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run + upload (server and local emptied each time) (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 6172.975676,
+      "minMs": 6159.06885,
+      "maxMs": 6303.626366,
+      "samples": [
+        6172.975676,
+        6303.626366,
+        6159.06885
+      ],
+      "timing": {
+        "boot": 90,
+        "load": 0,
+        "create": 28.4,
+        "specs": 6.1,
+        "lookup": 121.5,
+        "leases": 16.7,
+        "record": 493.6,
+        "run": 5428.8,
+        "wait": 0.1,
+        "close": 1,
+        "total": 6161.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run, no remote (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 5749.796507,
+      "minMs": 5720.461134,
+      "maxMs": 5786.481443000001,
+      "samples": [
+        5720.461134,
+        5786.481443000001,
+        5749.796507
+      ],
+      "timing": {
+        "boot": 86,
+        "load": 0,
+        "create": 25.1,
+        "specs": 7,
+        "lookup": 28.2,
+        "leases": 17.4,
+        "record": 195.8,
+        "run": 5374.4,
+        "wait": 0.1,
+        "close": 1,
+        "total": 5741.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "mode": "plain",
+      "reps": 3,
+      "medianMs": 5524.269888000001,
+      "minMs": 5496.951074,
+      "maxMs": 5624.19636,
+      "samples": [
+        5624.19636,
+        5524.269888000001,
+        5496.951074
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "plain",
+      "reps": 3,
+      "medianMs": 1141.098751,
+      "minMs": 1138.515854,
+      "maxMs": 1167.659101,
+      "samples": [
+        1167.659101,
+        1138.515854,
+        1141.098751
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "B all remote hits (local store emptied each time) (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 225.254866,
+      "minMs": 223.75477,
+      "maxMs": 226.27208399999998,
+      "samples": [
+        223.75477,
+        225.254866,
+        226.27208399999998
+      ],
+      "timing": {
+        "boot": 87,
+        "load": 0,
+        "create": 26.1,
+        "specs": 2.8,
+        "lookup": 102.4,
+        "leases": 0.1,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.7,
+        "total": 219.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, remote configured (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 197.11796199999998,
+      "minMs": 193.736475,
+      "maxMs": 198.86531000000002,
+      "samples": [
+        198.86531000000002,
+        197.11796199999998,
+        193.736475
+      ],
+      "timing": {
+        "boot": 87.5,
+        "load": 0,
+        "create": 24.9,
+        "specs": 2.7,
+        "lookup": 75.1,
+        "leases": 0.1,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.7,
+        "total": 191.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, no remote (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 146.391032,
+      "minMs": 145.46569000000002,
+      "maxMs": 150.544692,
+      "samples": [
+        146.391032,
+        145.46569000000002,
+        150.544692
+      ],
+      "timing": {
+        "boot": 85.1,
+        "load": 0,
+        "create": 24.9,
+        "specs": 2.7,
+        "lookup": 26.3,
+        "leases": 0.1,
+        "run": 0.3,
+        "wait": 0,
+        "close": 0.7,
+        "total": 141.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run + upload (server and local emptied each time) (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1310.363936,
+      "minMs": 1307.002782,
+      "maxMs": 1330.479564,
+      "samples": [
+        1307.002782,
+        1310.363936,
+        1330.479564
+      ],
+      "timing": {
+        "boot": 86.2,
+        "load": 0,
+        "create": 24.9,
+        "specs": 2.7,
+        "lookup": 45.6,
+        "leases": 4.7,
+        "record": 98.7,
+        "run": 1040.7,
+        "wait": 0,
+        "close": 0.9,
+        "total": 1302.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run, no remote (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1210.14917,
+      "minMs": 1205.973551,
+      "maxMs": 1225.097505,
+      "samples": [
+        1210.14917,
+        1225.097505,
+        1205.973551
+      ],
+      "timing": {
+        "boot": 89.5,
+        "load": 0,
+        "create": 23.8,
+        "specs": 2.7,
+        "lookup": 9.4,
+        "leases": 4.5,
+        "record": 38.6,
+        "run": 1035.6,
+        "wait": 0,
+        "close": 0.9,
+        "total": 1204
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "mode": "plain",
+      "reps": 3,
+      "medianMs": 1167.229681,
+      "minMs": 1140.8892919999998,
+      "maxMs": 1177.231016,
+      "samples": [
+        1177.231016,
+        1140.8892919999998,
+        1167.229681
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, no remote configured (reference)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 5642.950603,
+      "minMs": 5558.380218,
+      "maxMs": 5652.403807,
+      "samples": [
+        5558.380218,
+        5642.950603,
+        5652.403807
+      ],
+      "timing": {
+        "boot": 87.2,
+        "load": 0,
+        "create": 24.8,
+        "specs": 5,
+        "lookup": 26.7,
+        "leases": 17.7,
+        "record": 193.4,
+        "run": 5287,
+        "wait": 0.1,
+        "close": 1,
+        "total": 5633.7
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, no remote configured (reference)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 229.849739,
+      "minMs": 229.599154,
+      "maxMs": 238.527355,
+      "samples": [
+        238.527355,
+        229.599154,
+        229.849739
+      ],
+      "timing": {
+        "boot": 86.1,
+        "load": 0,
+        "create": 25.3,
+        "specs": 6.6,
+        "lookup": 107,
+        "leases": 0.2,
+        "run": 0.3,
+        "wait": 0,
+        "close": 0.8,
+        "total": 223.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, server refusing connections",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 5669.991021,
+      "minMs": 5632.004742,
+      "maxMs": 5685.467026,
+      "samples": [
+        5669.991021,
+        5685.467026,
+        5632.004742
+      ],
+      "timing": {
+        "boot": 90.7,
+        "load": 0,
+        "create": 24.2,
+        "specs": 5.1,
+        "lookup": 45.8,
+        "leases": 16.9,
+        "record": 207.8,
+        "run": 5273.9,
+        "wait": 0.1,
+        "close": 1,
+        "total": 5660.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "refMs": 5642.950603
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, server refusing connections",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 273.153483,
+      "minMs": 273.10656600000004,
+      "maxMs": 283.103429,
+      "samples": [
+        273.153483,
+        283.103429,
+        273.10656600000004
+      ],
+      "timing": {
+        "boot": 87.7,
+        "load": 0,
+        "create": 26.4,
+        "specs": 6.4,
+        "lookup": 147.3,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 267
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "refMs": 229.849739
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, server name not resolving",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 5586.249148,
+      "minMs": 5581.982634999999,
+      "maxMs": 5593.722254,
+      "samples": [
+        5581.982634999999,
+        5586.249148,
+        5593.722254
+      ],
+      "timing": {
+        "boot": 87.5,
+        "load": 0,
+        "create": 24.2,
+        "specs": 6.1,
+        "lookup": 47.8,
+        "leases": 17.5,
+        "record": 198.2,
+        "run": 5188.6,
+        "wait": 0.1,
+        "close": 1.2,
+        "total": 5577.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "refMs": 5642.950603
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, server name not resolving",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 272.83810700000004,
+      "minMs": 256.97105999999997,
+      "maxMs": 277.364037,
+      "samples": [
+        272.83810700000004,
+        277.364037,
+        256.97105999999997
+      ],
+      "timing": {
+        "boot": 86,
+        "load": 0,
+        "create": 25.6,
+        "specs": 5.1,
+        "lookup": 148.5,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 266.6
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "refMs": 229.849739
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, server blackholed",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 10769.732925,
+      "minMs": 10755.793467,
+      "maxMs": 10787.541604,
+      "samples": [
+        10787.541604,
+        10755.793467,
+        10769.732925
+      ],
+      "timing": {
+        "boot": 88.3,
+        "load": 0,
+        "create": 25.9,
+        "specs": 5.4,
+        "lookup": 10184.6,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 10302
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "refMs": 229.849739
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, server blackholed",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 15605.383935,
+      "minMs": 15601.546943,
+      "maxMs": 15637.618872000001,
+      "samples": [
+        15601.546943,
+        15637.618872000001,
+        15605.383935
+      ],
+      "timing": {
+        "boot": 87.1,
+        "load": 0,
+        "create": 26.3,
+        "specs": 6,
+        "lookup": 10075.9,
+        "leases": 23.4,
+        "record": 209.3,
+        "run": 5184.2,
+        "wait": 0.1,
+        "close": 1,
+        "total": 15596.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "refMs": 5642.950603
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 0ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 489.659907,
+      "minMs": 470.96572299999997,
+      "maxMs": 496.932206,
+      "samples": [
+        489.659907,
+        496.932206,
+        470.96572299999997
+      ],
+      "timing": {
+        "boot": 85.9,
+        "load": 0,
+        "create": 25.4,
+        "specs": 5.8,
+        "lookup": 364.1,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 482.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 0,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 0ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 389.683482,
+      "minMs": 385.405229,
+      "maxMs": 395.40144599999996,
+      "samples": [
+        395.40144599999996,
+        385.405229,
+        389.683482
+      ],
+      "timing": {
+        "boot": 85.7,
+        "load": 0,
+        "create": 23.7,
+        "specs": 4.8,
+        "lookup": 266.8,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 383.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 0,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 10ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1165.0801940000001,
+      "minMs": 1150.842264,
+      "maxMs": 1194.015761,
+      "samples": [
+        1194.015761,
+        1150.842264,
+        1165.0801940000001
+      ],
+      "timing": {
+        "boot": 86.6,
+        "load": 0,
+        "create": 24.4,
+        "specs": 5,
+        "lookup": 1035.6,
+        "leases": 0.3,
+        "run": 0.3,
+        "wait": 0.1,
+        "close": 1.4,
+        "total": 1153.5
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 10,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 10ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 722.910538,
+      "minMs": 700.755226,
+      "maxMs": 725.816415,
+      "samples": [
+        722.910538,
+        725.816415,
+        700.755226
+      ],
+      "timing": {
+        "boot": 86.7,
+        "load": 0,
+        "create": 25,
+        "specs": 4.9,
+        "lookup": 592.6,
+        "leases": 0.2,
+        "run": 0.2,
+        "wait": 0.1,
+        "close": 1.1,
+        "total": 714
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 10,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 20ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 2186.315797,
+      "minMs": 2167.3967789999997,
+      "maxMs": 2302.893237,
+      "samples": [
+        2186.315797,
+        2167.3967789999997,
+        2302.893237
+      ],
+      "timing": {
+        "boot": 86.6,
+        "load": 0,
+        "create": 25,
+        "specs": 4.9,
+        "lookup": 2047,
+        "leases": 0.8,
+        "run": 0.6,
+        "wait": 0.2,
+        "close": 2.9,
+        "total": 2167.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 20,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 20ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1158.9768960000001,
+      "minMs": 1123.44753,
+      "maxMs": 1160.176564,
+      "samples": [
+        1158.9768960000001,
+        1160.176564,
+        1123.44753
+      ],
+      "timing": {
+        "boot": 89.5,
+        "load": 0,
+        "create": 22.7,
+        "specs": 6,
+        "lookup": 1024.7,
+        "leases": 0.6,
+        "run": 0.4,
+        "wait": 0.1,
+        "close": 2.2,
+        "total": 1145.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 20,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 50ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 4344.4057760000005,
+      "minMs": 4198.82035,
+      "maxMs": 4468.733389,
+      "samples": [
+        4468.733389,
+        4344.4057760000005,
+        4198.82035
+      ],
+      "timing": {
+        "boot": 84.7,
+        "load": 0,
+        "create": 23.1,
+        "specs": 5.1,
+        "lookup": 4202.3,
+        "leases": 0.9,
+        "run": 0.8,
+        "wait": 0.3,
+        "close": 3.8,
+        "total": 4321.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 50,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 50ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 2500.341876,
+      "minMs": 2498.8289990000003,
+      "maxMs": 2520.3381019999997,
+      "samples": [
+        2520.3381019999997,
+        2500.341876,
+        2498.8289990000003
+      ],
+      "timing": {
+        "boot": 88,
+        "load": 0,
+        "create": 24.6,
+        "specs": 5.3,
+        "lookup": 2355.7,
+        "leases": 0.9,
+        "run": 0.7,
+        "wait": 0.3,
+        "close": 3.8,
+        "total": 2478.4
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 50,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 100ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 7886.123815,
+      "minMs": 7733.920926,
+      "maxMs": 7903.160330000001,
+      "samples": [
+        7886.123815,
+        7903.160330000001,
+        7733.920926
+      ],
+      "timing": {
+        "boot": 85.1,
+        "load": 0,
+        "create": 23.1,
+        "specs": 5.2,
+        "lookup": 7744.8,
+        "leases": 0.9,
+        "run": 0.9,
+        "wait": 0.3,
+        "close": 4,
+        "total": 7864.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 100,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 100ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 4329.949304,
+      "minMs": 4322.850589000001,
+      "maxMs": 4345.610402,
+      "samples": [
+        4345.610402,
+        4329.949304,
+        4322.850589000001
+      ],
+      "timing": {
+        "boot": 85.8,
+        "load": 0,
+        "create": 23.7,
+        "specs": 4.9,
+        "lookup": 4191.7,
+        "leases": 1,
+        "run": 0.7,
+        "wait": 0.3,
+        "close": 3.5,
+        "total": 4309.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 100,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 200ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 14190.532372,
+      "minMs": 14189.157623000001,
+      "maxMs": 14244.530780000001,
+      "samples": [
+        14189.157623000001,
+        14244.530780000001,
+        14190.532372
+      ],
+      "timing": {
+        "boot": 83.3,
+        "load": 0,
+        "create": 23.2,
+        "specs": 4.7,
+        "lookup": 14051.5,
+        "leases": 1,
+        "run": 0.8,
+        "wait": 0.3,
+        "close": 3.5,
+        "total": 14167.6
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 200,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 200ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 7685.430192,
+      "minMs": 7579.604463000001,
+      "maxMs": 7713.412572,
+      "samples": [
+        7579.604463000001,
+        7713.412572,
+        7685.430192
+      ],
+      "timing": {
+        "boot": 88.2,
+        "load": 0,
+        "create": 22.8,
+        "specs": 5.1,
+        "lookup": 7547.6,
+        "leases": 1,
+        "run": 0.6,
+        "wait": 0.2,
+        "close": 2.9,
+        "total": 7668.5
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 200,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 300ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 20818.293725,
+      "minMs": 20532.526837,
+      "maxMs": 20911.51291,
+      "samples": [
+        20818.293725,
+        20911.51291,
+        20532.526837
+      ],
+      "timing": {
+        "boot": 84.3,
+        "load": 0,
+        "create": 25.1,
+        "specs": 6.8,
+        "lookup": 20675.7,
+        "leases": 0.9,
+        "run": 0.7,
+        "wait": 0.2,
+        "close": 3.1,
+        "total": 20797.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 300,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 300ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 10975.074278,
+      "minMs": 10934.395846000001,
+      "maxMs": 10979.522957,
+      "samples": [
+        10975.074278,
+        10979.522957,
+        10934.395846000001
+      ],
+      "timing": {
+        "boot": 89.2,
+        "load": 0,
+        "create": 23.6,
+        "specs": 5.3,
+        "lookup": 10834.6,
+        "leases": 0.9,
+        "run": 0.6,
+        "wait": 0.2,
+        "close": 2.9,
+        "total": 10959.6
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 300,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 500ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 33938.950243,
+      "minMs": 33880.333569,
+      "maxMs": 34000.16042,
+      "samples": [
+        34000.16042,
+        33938.950243,
+        33880.333569
+      ],
+      "timing": {
+        "boot": 85.2,
+        "load": 0,
+        "create": 24.7,
+        "specs": 4.8,
+        "lookup": 33797,
+        "leases": 0.8,
+        "run": 0.7,
+        "wait": 0.2,
+        "close": 3,
+        "total": 33912.9
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 500,
+      "loss": 0,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 500ms RTT (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 17595.342819,
+      "minMs": 17551.635876,
+      "maxMs": 17610.629468,
+      "samples": [
+        17595.342819,
+        17610.629468,
+        17551.635876
+      ],
+      "timing": {
+        "boot": 88.2,
+        "load": 0,
+        "create": 24.6,
+        "specs": 4.7,
+        "lookup": 17451.7,
+        "leases": 0.8,
+        "run": 0.8,
+        "wait": 0.2,
+        "close": 3.8,
+        "total": 17576.4
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 500,
+      "loss": 0,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 20ms RTT, 2% loss (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 2563.483248,
+      "minMs": 2433.813087,
+      "maxMs": 2617.915375,
+      "samples": [
+        2617.915375,
+        2563.483248,
+        2433.813087
+      ],
+      "timing": {
+        "boot": 82.8,
+        "load": 0,
+        "create": 23.5,
+        "specs": 4.9,
+        "lookup": 2422.1,
+        "leases": 1,
+        "run": 0.9,
+        "wait": 0.4,
+        "close": 3.2,
+        "total": 2541.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 20,
+      "loss": 2,
+      "kind": "remote",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 20ms RTT, 2% loss (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1471.041336,
+      "minMs": 1383.4188660000002,
+      "maxMs": 1547.028163,
+      "samples": [
+        1547.028163,
+        1383.4188660000002,
+        1471.041336
+      ],
+      "timing": {
+        "boot": 90.5,
+        "load": 0,
+        "create": 23.6,
+        "specs": 4.8,
+        "lookup": 1329,
+        "leases": 0.9,
+        "run": 0.6,
+        "wait": 0.3,
+        "close": 4,
+        "total": 1450.6
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5599.71061,
+      "rtt": 20,
+      "loss": 2,
+      "kind": "local",
+      "files": 500
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 0ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 216.123254,
+      "minMs": 208.03990800000003,
+      "maxMs": 255.888691,
+      "samples": [
+        208.03990800000003,
+        255.888691,
+        216.123254
+      ],
+      "timing": {
+        "boot": 85.1,
+        "load": 0,
+        "create": 22.4,
+        "specs": 2.5,
+        "lookup": 104.1,
+        "leases": 0.1,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.7,
+        "total": 210.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 0,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 0ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 180.922074,
+      "minMs": 177.51340199999999,
+      "maxMs": 184.200038,
+      "samples": [
+        184.200038,
+        177.51340199999999,
+        180.922074
+      ],
+      "timing": {
+        "boot": 79.5,
+        "load": 0,
+        "create": 21,
+        "specs": 2.5,
+        "lookup": 70,
+        "leases": 0.1,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.7,
+        "total": 175.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 0,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 10ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 402.27233600000005,
+      "minMs": 398.51908000000003,
+      "maxMs": 404.083755,
+      "samples": [
+        404.083755,
+        398.51908000000003,
+        402.27233600000005
+      ],
+      "timing": {
+        "boot": 81.2,
+        "load": 0,
+        "create": 23.8,
+        "specs": 2.5,
+        "lookup": 285.9,
+        "leases": 0.2,
+        "run": 0.2,
+        "wait": 0,
+        "close": 1.1,
+        "total": 394.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 10,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 10ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 291.244413,
+      "minMs": 290.584578,
+      "maxMs": 291.285996,
+      "samples": [
+        291.244413,
+        291.285996,
+        290.584578
+      ],
+      "timing": {
+        "boot": 87.3,
+        "load": 0,
+        "create": 24.5,
+        "specs": 2.6,
+        "lookup": 168.7,
+        "leases": 0.1,
+        "run": 0.1,
+        "wait": 0,
+        "close": 0.8,
+        "total": 284.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 10,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 20ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 646.9143419999999,
+      "minMs": 626.671645,
+      "maxMs": 651.662016,
+      "samples": [
+        651.662016,
+        646.9143419999999,
+        626.671645
+      ],
+      "timing": {
+        "boot": 83.7,
+        "load": 0,
+        "create": 22.5,
+        "specs": 2.5,
+        "lookup": 514.5,
+        "leases": 0.5,
+        "run": 0.5,
+        "wait": 0,
+        "close": 2.8,
+        "total": 627.9
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 20,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 20ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 400.994667,
+      "minMs": 391.706316,
+      "maxMs": 404.754794,
+      "samples": [
+        400.994667,
+        404.754794,
+        391.706316
+      ],
+      "timing": {
+        "boot": 87,
+        "load": 0,
+        "create": 23.2,
+        "specs": 2.4,
+        "lookup": 274.3,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0,
+        "close": 1.1,
+        "total": 393
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 20,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 50ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1191.392223,
+      "minMs": 1190.941472,
+      "maxMs": 1209.817001,
+      "samples": [
+        1190.941472,
+        1209.817001,
+        1191.392223
+      ],
+      "timing": {
+        "boot": 83.3,
+        "load": 0,
+        "create": 23.1,
+        "specs": 2.4,
+        "lookup": 1069.1,
+        "leases": 0.6,
+        "run": 0.6,
+        "wait": 0.1,
+        "close": 3.4,
+        "total": 1179.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 50,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 50ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 701.623338,
+      "minMs": 696.995165,
+      "maxMs": 712.252438,
+      "samples": [
+        701.623338,
+        696.995165,
+        712.252438
+      ],
+      "timing": {
+        "boot": 87.5,
+        "load": 0,
+        "create": 24.4,
+        "specs": 2.6,
+        "lookup": 568.5,
+        "leases": 0.6,
+        "run": 0.5,
+        "wait": 0.1,
+        "close": 3.6,
+        "total": 682.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 50,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 100ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1963.303128,
+      "minMs": 1924.88336,
+      "maxMs": 2004.3886499999999,
+      "samples": [
+        1924.88336,
+        2004.3886499999999,
+        1963.303128
+      ],
+      "timing": {
+        "boot": 84.2,
+        "load": 0,
+        "create": 24.1,
+        "specs": 2.5,
+        "lookup": 1830.9,
+        "leases": 0.7,
+        "run": 0.6,
+        "wait": 0.1,
+        "close": 4.1,
+        "total": 1944.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 100,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 100ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1171.202025,
+      "minMs": 1149.394199,
+      "maxMs": 1181.736834,
+      "samples": [
+        1149.394199,
+        1171.202025,
+        1181.736834
+      ],
+      "timing": {
+        "boot": 84.8,
+        "load": 0,
+        "create": 24.6,
+        "specs": 2.5,
+        "lookup": 1036.2,
+        "leases": 0.6,
+        "run": 0.6,
+        "wait": 0.1,
+        "close": 3.5,
+        "total": 1150.7
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 100,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 200ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 3504.526853,
+      "minMs": 3499.54522,
+      "maxMs": 3515.900579,
+      "samples": [
+        3504.526853,
+        3515.900579,
+        3499.54522
+      ],
+      "timing": {
+        "boot": 82.5,
+        "load": 0,
+        "create": 23.4,
+        "specs": 2.4,
+        "lookup": 3377,
+        "leases": 0.6,
+        "run": 0.6,
+        "wait": 0,
+        "close": 4,
+        "total": 3487.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 200,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 200ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1981.775991,
+      "minMs": 1951.739069,
+      "maxMs": 1991.473964,
+      "samples": [
+        1981.775991,
+        1991.473964,
+        1951.739069
+      ],
+      "timing": {
+        "boot": 86.9,
+        "load": 0,
+        "create": 22.7,
+        "specs": 2.7,
+        "lookup": 1848,
+        "leases": 0.7,
+        "run": 0.6,
+        "wait": 0.1,
+        "close": 3.2,
+        "total": 1963
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 200,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 300ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 5037.560186,
+      "minMs": 5016.859491,
+      "maxMs": 5047.707455,
+      "samples": [
+        5016.859491,
+        5047.707455,
+        5037.560186
+      ],
+      "timing": {
+        "boot": 85.3,
+        "load": 0,
+        "create": 22.9,
+        "specs": 2.6,
+        "lookup": 4906.9,
+        "leases": 0.7,
+        "run": 0.7,
+        "wait": 0.1,
+        "close": 3.9,
+        "total": 5021.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 300,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 300ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 2780.696517,
+      "minMs": 2758.0112329999997,
+      "maxMs": 2788.5274470000004,
+      "samples": [
+        2758.0112329999997,
+        2780.696517,
+        2788.5274470000004
+      ],
+      "timing": {
+        "boot": 89.6,
+        "load": 0,
+        "create": 22.1,
+        "specs": 2.5,
+        "lookup": 2648,
+        "leases": 0.6,
+        "run": 0.4,
+        "wait": 0.1,
+        "close": 3.1,
+        "total": 2762.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 300,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 500ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 8025.303104,
+      "minMs": 8019.396927,
+      "maxMs": 8043.520549,
+      "samples": [
+        8019.396927,
+        8043.520549,
+        8025.303104
+      ],
+      "timing": {
+        "boot": 83.1,
+        "load": 0,
+        "create": 23.1,
+        "specs": 2.4,
+        "lookup": 7895.7,
+        "leases": 0.6,
+        "run": 0.6,
+        "wait": 0,
+        "close": 3.2,
+        "total": 8006.9
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 500,
+      "loss": 0,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 500ms RTT (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 4375.064197000001,
+      "minMs": 4340.002226,
+      "maxMs": 4395.660562,
+      "samples": [
+        4340.002226,
+        4375.064197000001,
+        4395.660562
+      ],
+      "timing": {
+        "boot": 85.2,
+        "load": 0,
+        "create": 23.4,
+        "specs": 2.6,
+        "lookup": 4238.7,
+        "leases": 0.7,
+        "run": 0.5,
+        "wait": 0.1,
+        "close": 3.1,
+        "total": 4355.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 500,
+      "loss": 0,
+      "kind": "local",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all remote hits, 20ms RTT, 2% loss (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 812.386342,
+      "minMs": 728.910713,
+      "maxMs": 830.772412,
+      "samples": [
+        728.910713,
+        830.772412,
+        812.386342
+      ],
+      "timing": {
+        "boot": 84.4,
+        "load": 0,
+        "create": 23.1,
+        "specs": 2.7,
+        "lookup": 675.4,
+        "leases": 0.7,
+        "run": 0.7,
+        "wait": 0.1,
+        "close": 3.9,
+        "total": 792.1
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 20,
+      "loss": 2,
+      "kind": "remote",
+      "files": 100
+    },
+    {
+      "scenario": "M8",
+      "name": "B all local hits, remote configured, 20ms RTT, 2% loss (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 462.69784200000004,
+      "minMs": 402.820374,
+      "maxMs": 548.345642,
+      "samples": [
+        548.345642,
+        402.820374,
+        462.69784200000004
+      ],
+      "timing": {
+        "boot": 86.5,
+        "load": 0,
+        "create": 22.6,
+        "specs": 2.7,
+        "lookup": 340,
+        "leases": 0.2,
+        "run": 0.3,
+        "wait": 0,
+        "close": 1.8,
+        "total": 453
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1141.098751,
+      "rtt": 20,
+      "loss": 2,
+      "kind": "local",
+      "files": 100
+    }
+  ],
+  "finishedAt": "2026-11-27T01:44:00.983Z",
+  "failures": 0
+}

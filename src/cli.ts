@@ -167,7 +167,18 @@ async function cmdRun(args: string[]): Promise<void> {
     verbose: values['cas-verbose'] === true,
   })
   process.exitCode = result.exitCode
+  if (result.remoteAbandoned) {
+    // Connection attempts to an unreachable remote would keep the process alive until
+    // undici's connect timeout (10s) although the run is over: exit once output is out.
+    await flushStdio()
+    process.exit()
+  }
   exitSoon()
+}
+
+function flushStdio(): Promise<void> {
+  const flush = (s: NodeJS.WriteStream) => new Promise<void>((resolve) => (s.writableLength ? s.write('', () => resolve()) : resolve()))
+  return Promise.all([flush(process.stdout), flush(process.stderr)]).then(() => {})
 }
 
 async function cmdExplain(args: string[]): Promise<void> {
