@@ -4,6 +4,7 @@ import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { dirname } from 'node:path'
 import { atomicWrite, isValidKey, LocalStore } from './store/local.js'
+import { verifyTag } from './store/remote.js'
 
 export interface CasServerOptions {
   /** LocalStore directory backing the server. */
@@ -14,9 +15,128 @@ export interface CasServerOptions {
   readOnlyToken?: string
   /** Max artifact size in bytes (default 50 MiB) → 413. */
   maxBodyBytes?: number
+  /**
+   * HMAC key: every PUT must carry an `x-artifact-tag` that verifies with it, or
+   * gets 403 `invalid_signature`, so a writer with the wrong key cannot replace
+   * correctly signed artifacts.
+   */
+  signatureKey?: string
+  /**
+   * Serve the vitest-cas extensions (`POST /v8/cas/batch-get`, leases, the
+   * `vitestCas` capabilities in the status response). Default true; false makes the
+   * server behave like a plain Turborepo remote cache (404 on `/v8/cas/*`).
+   */
+  extensions?: boolean
 }
 
 const DEFAULT_MAX_BODY = 50 * 1024 * 1024
+/** Max keys per `POST /v8/cas/batch-get` / lease request. */
+const MAX_BATCH_KEYS = 1024
+/** Max JSON request body for the batch and lease endpoints. */
+const MAX_JSON_BODY = 1024 * 1024
+const DEFAULT_LEASE_TTL_MS = 120_000
+const MIN_LEASE_TTL_MS = 1_000
+const MAX_LEASE_TTL_MS = 10 * 60_000
+
+interface Lease {
+  id: string
+  host: string
+  pid: number
+  expires: number
+}
+
+/**
+ * In-memory leases for cross-machine in-flight dedupe: the first client to claim
+ * a key runs that test file; others wait for its result. A lease lives `ttlMs`
+ * (renewed by its holder's heartbeat), so a dead holder's leases expire.
+ */
+export class LeaseTable {
+  private readonly leases = new Map<string, Lease>()
+
+  private live(key: string, now: number): Lease | undefined {
+    const l = this.leases.get(key)
+    if (l && l.expires <= now) {
+      this.leases.delete(key)
+      return undefined
+    }
+    return l
+  }
+
+  claim(keys: string[], holder: { id: string; host: string; pid: number }, ttlMs: number, now = Date.now()) {
+    const granted: string[] = []
+    const held: Record<string, { host: string; pid: number; expiresInMs: number }> = {}
+    for (const k of keys) {
+      const l = this.live(k, now)
+      if (!l || l.id === holder.id) {
+        this.leases.set(k, { ...holder, expires: now + ttlMs })
+        granted.push(k)
+      } else held[k] = { host: l.host, pid: l.pid, expiresInMs: l.expires - now }
+    }
+    if (this.leases.size > 100_000) for (const k of [...this.leases.keys()]) this.live(k, now)
+    return { granted, held }
+  }
+
+  renew(keys: string[], id: string, ttlMs: number, now = Date.now()) {
+    const renewed: string[] = []
+    const lost: string[] = []
+    for (const k of keys) {
+      const l = this.live(k, now)
+      if (l && l.id === id) {
+        l.expires = now + ttlMs
+        renewed.push(k)
+      } else lost.push(k)
+    }
+    return { renewed, lost }
+  }
+
+  release(keys: string[], id: string, now = Date.now()): number {
+    let n = 0
+    for (const k of keys) {
+      const l = this.live(k, now)
+      if (l && l.id === id) {
+        this.leases.delete(k)
+        n++
+      }
+    }
+    return n
+  }
+}
+
+/** Reads a JSON body (bounded); undefined after sending an error response. */
+async function readJson(req: http.IncomingMessage, res: http.ServerResponse): Promise<Record<string, unknown> | undefined> {
+  const body = await readBody(req, res, MAX_JSON_BODY)
+  if (!body) return undefined
+  try {
+    const v = JSON.parse(body.toString('utf8')) as unknown
+    if (v && typeof v === 'object' && !Array.isArray(v)) return v as Record<string, unknown>
+  } catch {}
+  sendError(res, 400, 'bad_request', 'expected a JSON object body')
+  return undefined
+}
+
+/** `keys` of a batch / lease request, validated; undefined after sending 400. */
+function keysOf(body: Record<string, unknown>, res: http.ServerResponse): string[] | undefined {
+  const keys = body.keys
+  if (!Array.isArray(keys) || keys.length > MAX_BATCH_KEYS || !keys.every(isValidKey)) {
+    sendError(res, 400, 'bad_request', `keys must be an array of at most ${MAX_BATCH_KEYS} artifact hashes`)
+    return undefined
+  }
+  return keys as string[]
+}
+
+function holderOf(body: Record<string, unknown>, res: http.ServerResponse): { id: string; host: string; pid: number } | undefined {
+  const h = body.holder as Record<string, unknown> | undefined
+  if (!h || typeof h.id !== 'string' || !h.id || h.id.length > 200) {
+    sendError(res, 400, 'bad_request', 'holder.id is required')
+    return undefined
+  }
+  return { id: h.id, host: typeof h.host === 'string' ? h.host.slice(0, 200) : '?', pid: typeof h.pid === 'number' ? h.pid : 0 }
+}
+
+function ttlOf(body: Record<string, unknown>): number {
+  const t = Number(body.ttlMs)
+  return Number.isFinite(t) ? Math.min(MAX_LEASE_TTL_MS, Math.max(MIN_LEASE_TTL_MS, t)) : DEFAULT_LEASE_TTL_MS
+}
 const ARTIFACT_RE = /^\/v8\/artifacts\/([^/]+)$/
 
 function tokenEquals(a: string, b: string): boolean {
@@ -100,11 +220,14 @@ async function readTag(blobPath: string): Promise<string | undefined> {
  * LAN box / VM so several machines share test results.
  *
  * Routes: GET /v8/artifacts/status, GET|HEAD|PUT /v8/artifacts/:hash,
- * POST /v8/artifacts/events (accepted and ignored).
+ * POST /v8/artifacts/events (accepted and ignored), and vitest-cas extensions:
+ * POST /v8/cas/batch-get, POST /v8/cas/leases/{claim,renew,release}.
  */
 export function createCasServer(opts: CasServerOptions): http.Server {
   const store = new LocalStore(opts.dir)
   const limit = opts.maxBodyBytes ?? DEFAULT_MAX_BODY
+  const leases = new LeaseTable()
+  const extensions = opts.extensions !== false
 
   const handle = async (req: http.IncomingMessage, res: http.ServerResponse): Promise<void> => {
     const method = req.method ?? 'GET'
@@ -118,7 +241,46 @@ export function createCasServer(opts: CasServerOptions): http.Server {
 
     if (pathname === '/v8/artifacts/status') {
       if (method !== 'GET' && method !== 'HEAD') return sendError(res, 405, 'method_not_allowed', 'method not allowed', head)
-      return sendJson(res, 200, { status: 'enabled' }, head)
+      if (!extensions) return sendJson(res, 200, { status: 'enabled' }, head)
+      return sendJson(res, 200, { status: 'enabled', vitestCas: { batchGet: true, leases: true, signatureRequired: !!opts.signatureKey } }, head)
+    }
+    if (!extensions && pathname.startsWith('/v8/cas/')) {
+      req.resume()
+      return sendError(res, 404, 'not_found', 'not found', head)
+    }
+    if (pathname === '/v8/cas/batch-get') {
+      if (method !== 'POST') return sendError(res, 405, 'method_not_allowed', 'method not allowed', head)
+      const body = await readJson(req, res)
+      if (!body) return
+      const keys = keysOf(body, res)
+      if (!keys) return
+      const blobs: Record<string, { data: string; tag?: string }> = {}
+      await Promise.all(
+        keys.map(async (k) => {
+          const data = await store.get(k)
+          if (!data) return
+          const tag = await readTag(store.pathFor(k))
+          blobs[k] = { data: Buffer.from(data).toString('base64'), ...(tag && { tag }) }
+        }),
+      )
+      return sendJson(res, 200, { blobs })
+    }
+    const lease = /^\/v8\/cas\/leases\/(claim|renew|release)$/.exec(pathname)
+    if (lease) {
+      if (method !== 'POST') return sendError(res, 405, 'method_not_allowed', 'method not allowed', head)
+      if (acc !== 'write') {
+        req.resume()
+        return sendError(res, 403, 'forbidden', 'token is read-only')
+      }
+      const body = await readJson(req, res)
+      if (!body) return
+      const keys = keysOf(body, res)
+      if (!keys) return
+      const holder = holderOf(body, res)
+      if (!holder) return
+      if (lease[1] === 'claim') return sendJson(res, 200, leases.claim(keys, holder, ttlOf(body)))
+      if (lease[1] === 'renew') return sendJson(res, 200, leases.renew(keys, holder.id, ttlOf(body)))
+      return sendJson(res, 200, { released: leases.release(keys, holder.id) })
     }
     if (pathname === '/v8/artifacts/events') {
       if (method !== 'POST') return sendError(res, 405, 'method_not_allowed', 'method not allowed', head)
@@ -174,6 +336,16 @@ export function createCasServer(opts: CasServerOptions): http.Server {
       if (!body) return
       const tagHeader = req.headers['x-artifact-tag']
       const tag = (Array.isArray(tagHeader) ? tagHeader[0] : tagHeader)?.trim()
+      if (opts.signatureKey && (!tag || !verifyTag(opts.signatureKey, hash, body, tag))) {
+        return sendError(
+          res,
+          403,
+          'invalid_signature',
+          tag
+            ? 'x-artifact-tag does not verify with the server signature key (the client VITEST_CAS_SIGNATURE_KEY differs from --signature-key)'
+            : 'x-artifact-tag is required: the server verifies signatures (set VITEST_CAS_SIGNATURE_KEY on the client)',
+        )
+      }
       await store.put(hash, body)
       if (tag) await atomicWrite(dirname(blobPath), blobPath + '.tag', tag)
       else await unlink(blobPath + '.tag').catch(() => {})

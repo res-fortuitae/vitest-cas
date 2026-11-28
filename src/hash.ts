@@ -129,6 +129,8 @@ export class FileHasher {
   readonly root: string
   readonly #memo = new Map<string, Promise<string>>()
   readonly #dirs = new Map<string, Promise<readonly DirEntry[] | undefined>>()
+  readonly #data = new Map<string, Promise<Buffer | undefined>>()
+  readonly #derived = new Map<string, Promise<unknown>>()
   readonly #ignore: ((absPath: string) => boolean) | undefined
   /** input path -> absolute path (resolving is a hot spot: every key resolves every dep) */
   readonly #absMemo = new Map<string, string>()
@@ -163,6 +165,57 @@ export class FileHasher {
   /** The memoized hash of `path`, if this instance has hashed it; never reads. */
   peekFile(path: string): Promise<string> | undefined {
     return this.#memo.get(this.#abs(path))
+  }
+
+  /**
+   * Contents of `path` (undefined if missing), memoized, and always the bytes whose
+   * hash `hashFile` returns for this instance: the first read seeds the hash memo,
+   * and a file hashed earlier that changed since rejects instead of disagreeing.
+   */
+  read(path: string): Promise<Buffer | undefined> {
+    const abs = this.#abs(path)
+    let p = this.#data.get(abs)
+    if (!p) {
+      const earlier = this.#memo.get(abs)
+      p = (async () => {
+        let buf: Buffer | undefined
+        try {
+          buf = await readFile(abs)
+        } catch (err) {
+          const code = (err as NodeJS.ErrnoException | undefined)?.code
+          if (code !== 'ENOENT' && code !== 'ENOTDIR') throw err
+        }
+        const hash = buf ? createHash('sha256').update(buf).digest('hex') : MISSING
+        if (earlier && (await earlier) !== hash) throw new Error(`${abs} changed while it was being hashed`)
+        return buf
+      })()
+      this.#data.set(abs, p)
+      if (!earlier) {
+        const h = p.then((buf) => (buf ? createHash('sha256').update(buf).digest('hex') : MISSING))
+        this.#memo.set(abs, h)
+        h.catch(() => {
+          if (this.#memo.get(abs) === h) this.#memo.delete(abs)
+        })
+      }
+      p.catch(() => {
+        if (this.#data.get(abs) === p) this.#data.delete(abs)
+      })
+    }
+    return p
+  }
+
+  /** A value derived from `path`'s contents (as `read` returns them), memoized per `tag`. */
+  derive<T>(path: string, tag: string, fn: (data: Buffer | undefined) => T): Promise<T> {
+    const key = `${tag}\0${this.#abs(path)}`
+    let p = this.#derived.get(key) as Promise<T> | undefined
+    if (!p) {
+      p = this.read(path).then(fn)
+      this.#derived.set(key, p)
+      p.catch(() => {
+        if (this.#derived.get(key) === p) this.#derived.delete(key)
+      })
+    }
+    return p
   }
 
   /**

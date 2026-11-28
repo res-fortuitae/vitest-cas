@@ -188,7 +188,7 @@ describe('remote cache between machines', { timeout: 180_000 }, () => {
     const r = await casRun(M1, { VITEST_CAS_DIR: freshDir('m1'), VITEST_CAS_REMOTE_URL: server.url })
     expect(r.code, r.stderr).toBe(0)
     expect(r.ran).toEqual(ALL)
-    expect(r.stderr).toMatch(/vitest-cas remote:\S+: GET \w+ failed/)
+    expect(r.stderr).toMatch(/vitest-cas remote:\S+: (batch )?GET .*failed/)
     expect(r.stderr).toContain('remote cache disabled for this process')
   })
 })

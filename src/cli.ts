@@ -3,7 +3,8 @@ import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import type { ParseArgsConfig } from 'node:util'
-import { resolveCasOptions, splitList } from './config.js'
+import { LOCKFILE_MODES, NODE_GRANULARITIES, resolveCasOptions, splitList } from './config.js'
+import { isPackageEntry, PKG_PREFIX } from './fingerprint.js'
 import { startCasServer } from './server.js'
 import { LocalStore } from './store/local.js'
 import type { CasOptions } from './types.js'
@@ -13,7 +14,8 @@ const HELP = `vitest-cas — content-addressed, shareable test result cache for 
 Usage:
   vitest-cas run [cas options] [vitest args/filters...] [-- vitest args...]
   vitest-cas explain <testfile> [cas options] [vitest args...]
-  vitest-cas serve [--cas-dir D] [--port 3939] [--host 127.0.0.1] [--token T] [--readonly-token T]
+  vitest-cas serve [--cas-dir D] [--port 3939] [--host 127.0.0.1] [--token T] [--readonly-token T] [--signature-key K] [--no-extensions]
+  vitest-cas sync [--cas-dir D] [--remote-url U]   upload results queued while the remote was unavailable
   vitest-cas stats [--cas-dir D]
   vitest-cas clean [--cas-dir D] [--older-than 7d]
 
@@ -29,13 +31,19 @@ Cache options (run / explain):
   --cas-inputs <g1,g2>    extra input globs that are part of the key ($VITEST_CAS_INPUTS)
   --no-cache-glob <glob>  test files never served from cache (repeatable)
   --no-cas-strict-dirs    do not key on directory listings around dependencies ($VITEST_CAS_STRICT_DIRS=0)
+  --cas-lockfile <m>      packages (default): per-test lock entries; whole: any lockfile change misses ($VITEST_CAS_LOCKFILE)
+  --cas-node <g>          node version in the key: major | minor (default) | exact ($VITEST_CAS_NODE)
+  --cas-remote-dedupe     wait for other machines running the same files (vitest-cas serve only) ($VITEST_CAS_REMOTE_DEDUPE=1)
   --cas-verbose           list every file served from cache
-Also: $VITEST_CAS_TOKEN, $VITEST_CAS_TEAM, $VITEST_CAS_SIGNATURE_KEY, $VITEST_CAS_DEDUPE_TIMEOUT_MS.
+Also: $VITEST_CAS_TOKEN, $VITEST_CAS_TEAM, $VITEST_CAS_SIGNATURE_KEY, $VITEST_CAS_DEDUPE_TIMEOUT_MS,
+$VITEST_CAS_REMOTE_CONNECTIONS, $VITEST_CAS_REMOTE_LEASE_TTL_MS.
 
 Every other argument is passed to Vitest (as for \`vitest run\`).
 `
 
 type OptionsConfig = NonNullable<ParseArgsConfig['options']>
+
+class UsageError extends Error {}
 
 const CAS_RUN_OPTIONS = {
   'cas-dir': { type: 'string' },
@@ -49,6 +57,9 @@ const CAS_RUN_OPTIONS = {
   'cas-inputs': { type: 'string', multiple: true },
   'no-cache-glob': { type: 'string', multiple: true },
   'no-cas-strict-dirs': { type: 'boolean' },
+  'cas-lockfile': { type: 'string' },
+  'cas-node': { type: 'string' },
+  'cas-remote-dedupe': { type: 'boolean' },
   'cas-verbose': { type: 'boolean' },
 } satisfies OptionsConfig
 
@@ -100,6 +111,17 @@ export function casFlagsFromValues(values: Record<string, unknown>): Partial<Cas
   if (values['no-write'] === true) flags.write = false
   if (values['no-dedupe'] === true) flags.dedupe = false
   if (values['no-cas-strict-dirs'] === true) flags.strictDirs = false
+  if (values['cas-remote-dedupe'] === true) flags.remoteDedupe = true
+  if (typeof values['cas-lockfile'] === 'string') {
+    const v = values['cas-lockfile']
+    if (!(LOCKFILE_MODES as readonly string[]).includes(v)) throw new UsageError(`invalid --cas-lockfile ${JSON.stringify(v)} (whole|packages)`)
+    flags.lockfile = v as CasOptions['lockfile']
+  }
+  if (typeof values['cas-node'] === 'string') {
+    const v = values['cas-node']
+    if (!(NODE_GRANULARITIES as readonly string[]).includes(v)) throw new UsageError(`invalid --cas-node ${JSON.stringify(v)} (major|minor|exact)`)
+    flags.node = v as CasOptions['node']
+  }
   if (typeof values.salt === 'string') flags.salt = values.salt
   const env = listFlag(values['cas-env'])
   if (env) flags.env = env
@@ -204,6 +226,7 @@ async function cmdExplain(args: string[]): Promise<void> {
     out.push(`  options: ${f.options}`)
     out.push(`  config files: ${f.configFiles.join(', ') || '(none)'}`)
     out.push(`  manifest key: ${f.manifestKey}`)
+    out.push(`  lease key: ${f.leaseKey}`)
     if (f.noCache) out.push(`  never served from cache (${f.noCacheReason ?? 'no-cache glob or reads disabled'})`)
     if (!f.manifest) out.push(`  manifest: missing — no passing run recorded for this fingerprint`)
     else out.push(`  manifest: ${f.manifest.entries.length} dependency set(s)`)
@@ -214,7 +237,7 @@ async function cmdExplain(args: string[]): Promise<void> {
           `      ${e.record.tests} tests, ${Math.round(e.record.duration)}ms, by ${e.record.host} at ${new Date(e.record.createdAt).toISOString()}`,
         )
       }
-      for (const d of e.deps) out.push(`      ${d}`)
+      for (const d of e.deps) out.push(isPackageEntry(d) ? `      (package) ${d.slice(PKG_PREFIX.length)}` : `      ${d}`)
     })
     out.push(`  => ${f.hit ? 'HIT (would be served from cache)' : 'MISS (would run)'}`)
   }
@@ -231,6 +254,8 @@ async function cmdServe(args: string[]): Promise<void> {
       host: { type: 'string' },
       token: { type: 'string' },
       'readonly-token': { type: 'string' },
+      'signature-key': { type: 'string' },
+      'no-extensions': { type: 'boolean' },
     },
     strict: true,
   })
@@ -239,20 +264,40 @@ async function cmdServe(args: string[]): Promise<void> {
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new UsageError(`invalid --port ${values.port}`)
   const token = values.token ?? process.env.VITEST_CAS_SERVER_TOKEN
   const readOnlyToken = values['readonly-token'] ?? process.env.VITEST_CAS_SERVER_READONLY_TOKEN
+  const signatureKey = values['signature-key'] ?? (process.env.VITEST_CAS_SIGNATURE_KEY || undefined)
   const server = await startCasServer({
     dir: cas.dir,
     port,
     ...(values.host !== undefined && { host: values.host }),
     ...(token !== undefined && { token }),
     ...(readOnlyToken !== undefined && { readOnlyToken }),
+    ...(signatureKey !== undefined && { signatureKey }),
+    ...(values['no-extensions'] && { extensions: false }),
   })
   process.stdout.write(`vitest-cas: serving ${cas.dir} at ${server.url}\n`)
+  if (signatureKey) process.stdout.write('vitest-cas: uploads must carry a valid x-artifact-tag signature\n')
   if (!token && !readOnlyToken) process.stdout.write('vitest-cas: warning: no --token set, anyone who can reach it can read and write\n')
   const stop = () => {
     void server.close().finally(() => process.exit(0))
   }
   process.once('SIGINT', stop)
   process.once('SIGTERM', stop)
+}
+
+async function cmdSync(args: string[]): Promise<void> {
+  const { values } = parseArgs({ args, options: { 'cas-dir': { type: 'string' }, 'remote-url': { type: 'string' } }, strict: true })
+  const cas = resolveCasOptions({
+    ...(values['cas-dir'] && { dir: values['cas-dir'] }),
+    ...(values['remote-url'] && { remoteUrl: values['remote-url'] }),
+  })
+  if (!cas.remoteUrl) throw new UsageError('sync: no remote (set --remote-url or VITEST_CAS_REMOTE_URL)')
+  if (cas.remoteReadOnly) throw new UsageError('sync: the remote is read-only (VITEST_CAS_REMOTE_READONLY)')
+  const { syncPending } = await import('./runner.js')
+  const r = await syncPending(cas, (m) => process.stderr.write(`${m}\n`))
+  const present = r.present ?? 0
+  process.stdout.write(`vitest-cas: uploaded ${r.uploaded}, already on the remote ${present}, dropped ${r.dropped - present} (expired or gone), ${r.remaining} still queued\n`)
+  if (r.remaining) process.exitCode = 1
+  exitSoon()
 }
 
 async function cmdStats(args: string[]): Promise<void> {
@@ -280,7 +325,6 @@ async function cmdClean(args: string[]): Promise<void> {
   }
 }
 
-class UsageError extends Error {}
 
 export async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
   const [cmd, ...args] = argv
@@ -292,6 +336,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
         return await cmdExplain(args)
       case 'serve':
         return await cmdServe(args)
+      case 'sync':
+        return await cmdSync(args)
       case 'stats':
         return await cmdStats(args)
       case 'clean':

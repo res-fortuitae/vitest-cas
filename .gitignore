@@ -7,3 +7,4 @@ matrix/envs
 node_modules/.vite
 .DS_Store
 bench/.work
+.claude/

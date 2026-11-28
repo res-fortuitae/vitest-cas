@@ -1,0 +1,5907 @@
+{
+  "startedAt": "2026-11-27T07:17:57.024Z",
+  "host": {
+    "cpu": "Apple M4 Pro",
+    "cores": 12,
+    "platform": "darwin 27.2.0",
+    "node": "v24.16.0"
+  },
+  "args": {
+    "out": "bench/results/machines-2026-11-27-v2",
+    "reps": "5",
+    "keep": false,
+    "rebuild": false,
+    "latencies": "0,10,20,50,100,200,300,500",
+    "losses": "1,2,5",
+    "perkey-latencies": "0,20,50,100,300"
+  },
+  "machines": {
+    "A": {
+      "dir": "/home/a/work/synth-500/proj",
+      "realDir": "/home/a/work/synth-500/proj",
+      "head": "5e9d69127c3dab206df88eb1228560350415d023",
+      "node": "v24.22.3",
+      "platform": "linux-arm64",
+      "hostname": "machine-a",
+      "vitest": "5.1.2",
+      "lockfileSha": "03c63a2ea915205f3c3d29db072fe658c90efa06e8fb989bc6840d33135afa07",
+      "installMs": 418.03105800000003
+    },
+    "B": {
+      "dir": "/srv/b/checkout-synth-500",
+      "realDir": "/srv/b/checkout-synth-500",
+      "head": "5e9d69127c3dab206df88eb1228560350415d023",
+      "node": "v24.22.3",
+      "platform": "linux-arm64",
+      "hostname": "machine-b",
+      "vitest": "5.1.2",
+      "lockfileSha": "03c63a2ea915205f3c3d29db072fe658c90efa06e8fb989bc6840d33135afa07",
+      "installMs": 368.054752
+    },
+    "C": {
+      "dir": "/opt/c/src/synth-500",
+      "realDir": "/opt/c/src/synth-500",
+      "head": "5e9d69127c3dab206df88eb1228560350415d023",
+      "node": "v22.23.5",
+      "platform": "linux-arm64",
+      "hostname": "machine-c",
+      "vitest": "5.1.2",
+      "lockfileSha": "03c63a2ea915205f3c3d29db072fe658c90efa06e8fb989bc6840d33135afa07",
+      "installMs": 439.520011
+    },
+    "D": {
+      "dir": "/work/d/synth-100",
+      "realDir": "/work/d/synth-100",
+      "head": "f139b6350b16cce429c27d6d26c9efdfb2da64dd",
+      "node": "v24.22.2",
+      "platform": "linux-arm64",
+      "hostname": "machine-d",
+      "vitest": "5.1.2",
+      "lockfileSha": "29d8c2badba95bd5a0e6fde2b37839d979f51924a5b12f4b41b96823eb0d7adb",
+      "installMs": 360.129723
+    },
+    "E": {
+      "dir": "/work/e/p-synth-100",
+      "realDir": "/work/e/p-synth-100",
+      "head": "f139b6350b16cce429c27d6d26c9efdfb2da64dd",
+      "node": "v24.21.0",
+      "platform": "linux-arm64",
+      "hostname": "machine-e",
+      "vitest": "5.1.2",
+      "lockfileSha": "29d8c2badba95bd5a0e6fde2b37839d979f51924a5b12f4b41b96823eb0d7adb",
+      "installMs": 362.65689899999995
+    }
+  },
+  "rows": [
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-500) on A",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6746.133847,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "001-A-synth-500-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100) on A",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1502.877536,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "002-A-synth-100-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100d) on A",
+      "machine": "A",
+      "project": "synth-100d",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1477.238317,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "003-A-synth-100d-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-500) on B",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6575.603062,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "004-B-synth-500-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100) on B",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1515.221622,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "005-B-synth-100-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100d) on B",
+      "machine": "B",
+      "project": "synth-100d",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1612.625517,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "006-B-synth-100d-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-500) on C",
+      "machine": "C",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6634.812901,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "007-C-synth-500-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100) on C",
+      "machine": "C",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1493.278542,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "008-C-synth-100-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100) on D",
+      "machine": "D",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1414.996758,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "009-D-synth-100-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "plain base run (synth-100) on E",
+      "machine": "E",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1395.723522,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "010-E-synth-100-warmup"
+    },
+    {
+      "scenario": "setup",
+      "step": "A and B: same base commit, different roots",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "A and B: same base commit, different roots",
+          "ok": true,
+          "detail": "5e9d6912 at /home/a/work/synth-500/proj vs /srv/b/checkout-synth-500"
+        }
+      ],
+      "fact": true,
+      "note": "5e9d6912 at /home/a/work/synth-500/proj vs /srv/b/checkout-synth-500"
+    },
+    {
+      "scenario": "setup",
+      "step": "A and B: same node, platform, lockfile",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "A and B: same node, platform, lockfile",
+          "ok": true,
+          "detail": "v24.22.3 linux-arm64"
+        }
+      ],
+      "fact": true,
+      "note": "v24.22.3 linux-arm64"
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, uploads (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6374.7581660000005,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "011-A-synth-500-cold"
+    },
+    {
+      "scenario": "M1",
+      "step": "server holds 1000 blobs (result + manifest per file) after A (synth-500)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server holds 1000 blobs (result + manifest per file) after A (synth-500)",
+          "ok": true,
+          "detail": "count 1000"
+        }
+      ],
+      "fact": true,
+      "note": "count 1000"
+    },
+    {
+      "scenario": "M1",
+      "step": "B, empty local store, same commit (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 359.81593,
+      "plainMs": 6079.369136,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "013-B-synth-500-remote-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "B backfilled its local store from the remote (synth-500)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "B backfilled its local store from the remote (synth-500)",
+          "ok": true,
+          "detail": "B local blobs 1000"
+        }
+      ],
+      "fact": true,
+      "note": "B local blobs 1000"
+    },
+    {
+      "scenario": "M1",
+      "step": "B again: all local hits (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 270.44068899999996,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "014-B-synth-500-local-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "server unchanged by hit-only runs (synth-500)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged by hit-only runs (synth-500)",
+          "ok": true,
+          "detail": "count 1000"
+        }
+      ],
+      "fact": true,
+      "note": "count 1000"
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-500) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 5858.064834,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all remote hits (local store emptied each time) (synth-500) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 322.495837,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, remote configured (synth-500) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 241.792294,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, no remote (synth-500) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 253.94813,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run + upload (server and local emptied each time) (synth-500) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6191.551502,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, no remote (synth-500) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6428.090776999999,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-500) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6006.975375,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, uploads (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 100,
+        "local": 0,
+        "remote": 0,
+        "ran": 100,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 100
+      },
+      "casMs": 1418.952996,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 100, runs.log 100"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 100 / 100, executed 100"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        }
+      ],
+      "log": "044-A-synth-100-cold"
+    },
+    {
+      "scenario": "M1",
+      "step": "server holds 200 blobs (result + manifest per file) after A (synth-100)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server holds 200 blobs (result + manifest per file) after A (synth-100)",
+          "ok": true,
+          "detail": "count 200"
+        }
+      ],
+      "fact": true,
+      "note": "count 200"
+    },
+    {
+      "scenario": "M1",
+      "step": "B, empty local store, same commit (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 195.20174,
+      "plainMs": 1283.982695,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 100 (local 0, remote 100) + ran 0 / 100, executed 0"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 100"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "046-B-synth-100-remote-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "B backfilled its local store from the remote (synth-100)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "B backfilled its local store from the remote (synth-100)",
+          "ok": true,
+          "detail": "B local blobs 200"
+        }
+      ],
+      "fact": true,
+      "note": "B local blobs 200"
+    },
+    {
+      "scenario": "M1",
+      "step": "B again: all local hits (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 162.888354,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 100 (local 100, remote 0) + ran 0 / 100, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 100, got 100"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "047-B-synth-100-local-hits"
+    },
+    {
+      "scenario": "M1",
+      "step": "server unchanged by hit-only runs (synth-100)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged by hit-only runs (synth-100)",
+          "ok": true,
+          "detail": "count 200"
+        }
+      ],
+      "fact": true,
+      "note": "count 200"
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-100) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1333.1181720000002,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all remote hits (local store emptied each time) (synth-100) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 0,
+        "remote": 100,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 198.246995,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, remote configured (synth-100) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 173.312913,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "B all local hits, no remote (synth-100) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-100",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 100,
+        "firstHits": 100,
+        "total": 100,
+        "local": 100,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 174.405666,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run + upload (server and local emptied each time) (synth-100) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 100,
+        "local": 0,
+        "remote": 0,
+        "ran": 100,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 100
+      },
+      "casMs": 1425.467848,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "A cold run, no remote (synth-100) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 100,
+        "local": 0,
+        "remote": 0,
+        "ran": 100,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 100
+      },
+      "casMs": 1407.02837,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M1",
+      "step": "plain vitest run (synth-100) (x3, benchmark)",
+      "machine": "A",
+      "project": "synth-100",
+      "expectedExecuted": 100,
+      "actualExecuted": 100,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1200.1872620000001,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M2",
+      "step": "B edits leaf src/features/f12/m8.ts (2 dependents), empty local store",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 498,
+        "firstHits": 498,
+        "total": 500,
+        "local": 0,
+        "remote": 498,
+        "ran": 2,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 2
+      },
+      "casMs": 489.391343,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 (local 0, remote 498) + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        }
+      ],
+      "log": "078-B-synth-500-M2a"
+    },
+    {
+      "scenario": "M2",
+      "step": "server gained exactly 2 result blobs (manifests updated in place)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server gained exactly 2 result blobs (manifests updated in place)",
+          "ok": true,
+          "detail": "count 1002"
+        }
+      ],
+      "fact": true,
+      "note": "count 1002"
+    },
+    {
+      "scenario": "M2",
+      "step": "A applies the commit (git am): 100% hits, the rerun files from B",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 498,
+        "remote": 2,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 253.55872300000001,
+      "plainMs": 5890.75573,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 498, remote 2) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "080-A-synth-500-M2a"
+    },
+    {
+      "scenario": "M2",
+      "step": "B edits core src/core/c43.ts (202 dependents)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 298,
+        "firstHits": 298,
+        "total": 500,
+        "local": 298,
+        "remote": 0,
+        "ran": 202,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 202
+      },
+      "casMs": 2961.3028969999996,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 (local 298, remote 0) + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 298, got 298"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 202, got 202"
+        }
+      ],
+      "log": "081-B-synth-500-M2b"
+    },
+    {
+      "scenario": "M2",
+      "step": "A applies it: 100% hits",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 298,
+        "remote": 202,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 374.928045,
+      "plainMs": 5884.7992509999995,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 298, remote 202) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 298, got 298"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 202, got 202"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "083-A-synth-500-M2b"
+    },
+    {
+      "scenario": "M2",
+      "step": "B adds test/f0/t_new.test.ts",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 1,
+      "actualExecuted": 1,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 501,
+        "local": 500,
+        "remote": 0,
+        "ran": 1,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 1
+      },
+      "casMs": 395.69561400000003,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 1, runs.log 1"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 1 / 501, executed 1"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 501, got 501"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        }
+      ],
+      "log": "084-B-synth-500-M2c"
+    },
+    {
+      "scenario": "M2",
+      "step": "A applies it: the new file is a remote hit",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 501,
+        "firstHits": 501,
+        "total": 501,
+        "local": 500,
+        "remote": 1,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 270.55248700000004,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 501 (local 500, remote 1) + ran 0 / 501, executed 0"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 501, got 501"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        }
+      ],
+      "log": "085-A-synth-500-M2c"
+    },
+    {
+      "scenario": "M2",
+      "step": "B deletes test file test/f0/t15.test.ts",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 256.715441,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "086-B-synth-500-M2d"
+    },
+    {
+      "scenario": "M2",
+      "step": "A applies it",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 272.29470200000003,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "087-A-synth-500-M2d"
+    },
+    {
+      "scenario": "M2",
+      "step": "B deletes module src/features/f0/m16.ts (9 dependents fail, 78 depend on src/features/f0/)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 78,
+      "actualExecuted": 78,
+      "expectedExit": 1,
+      "exit": 1,
+      "served": {
+        "hits": 422,
+        "firstHits": 422,
+        "total": 500,
+        "local": 422,
+        "remote": 0,
+        "ran": 78,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 69
+      },
+      "casMs": 1486.11955,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 9 failing, got 9"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 78, runs.log 78"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 422 (local 422, remote 0) + ran 78 / 500, executed 78"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 422, got 422"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 69, got 69"
+        }
+      ],
+      "log": "088-B-synth-500-M2e"
+    },
+    {
+      "scenario": "M2",
+      "step": "server gained only the passing files",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server gained only the passing files",
+          "ok": true,
+          "detail": "count 1275, expected 1275"
+        }
+      ],
+      "fact": true,
+      "note": "count 1275, expected 1275"
+    },
+    {
+      "scenario": "M2",
+      "step": "A applies it: only the failing files run; the passing reruns are remote hits",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 9,
+      "actualExecuted": 9,
+      "expectedExit": 1,
+      "exit": 1,
+      "served": {
+        "hits": 491,
+        "firstHits": 491,
+        "total": 500,
+        "local": 422,
+        "remote": 69,
+        "ran": 9,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 463.23584,
+      "plainMs": 5573.541211,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 9 failing, got 9"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 9, runs.log 9"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 491 (local 422, remote 69) + ran 9 / 500, executed 9"
+        },
+        {
+          "what": "total test files",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 422, got 422"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 69, got 69"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 1, cas 1"
+        }
+      ],
+      "log": "090-A-synth-500-M2e"
+    },
+    {
+      "scenario": "M3",
+      "step": "B pulls the base results",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 312.505961,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "092-B-synth-500-M3-pull"
+    },
+    {
+      "scenario": "M3",
+      "step": "A edits src/core/c37.ts (93 dependents), concurrently with B",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 93,
+      "actualExecuted": 93,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 407,
+        "firstHits": 407,
+        "total": 500,
+        "local": 407,
+        "remote": 0,
+        "ran": 93,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 93
+      },
+      "casMs": 2355.94854,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 93, runs.log 93"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 407 (local 407, remote 0) + ran 93 / 500, executed 93"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 407, got 407"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 93, got 93"
+        }
+      ],
+      "note": "both done in 2.55s",
+      "log": "093-A-synth-500-M3-X"
+    },
+    {
+      "scenario": "M3",
+      "step": "B edits src/core/c38.ts (107 dependents, 19 shared), concurrently with A",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 107,
+      "actualExecuted": 107,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 393,
+        "firstHits": 393,
+        "total": 500,
+        "local": 393,
+        "remote": 0,
+        "ran": 107,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 107
+      },
+      "casMs": 2504.9624129999997,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 107, runs.log 107"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 393 (local 393, remote 0) + ran 107 / 500, executed 107"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 393, got 393"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 107, got 107"
+        }
+      ],
+      "log": "094-B-synth-500-M3-Y"
+    },
+    {
+      "scenario": "M3",
+      "step": "A pulls B's edit: only the 19 files depending on both run",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 19,
+      "actualExecuted": 19,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 481,
+        "firstHits": 481,
+        "total": 500,
+        "local": 393,
+        "remote": 88,
+        "ran": 19,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 19
+      },
+      "casMs": 737.674591,
+      "plainMs": 5752.989394,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 19, runs.log 19"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 481 (local 393, remote 88) + ran 19 / 500, executed 19"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 393, got 393"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 88, got 88"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 19, got 19"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "096-A-synth-500-M3-XY"
+    },
+    {
+      "scenario": "M3",
+      "step": "B pulls A's edit: 100% hits (A's uploads)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 407,
+        "remote": 93,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 331.13852399999996,
+      "plainMs": 6162.885139,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 407, remote 93) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 407, got 407"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 93, got 93"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "098-B-synth-500-M3-YX"
+    },
+    {
+      "scenario": "M4",
+      "step": "B (read-only token, VITEST_CAS_REMOTE_READONLY=1): all remote hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 319.321276,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "100-B-synth-500-M4-ro"
+    },
+    {
+      "scenario": "M4",
+      "step": "server unchanged (content digest)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged (content digest)",
+          "ok": true,
+          "detail": "763bc25cba499d15"
+        }
+      ],
+      "fact": true,
+      "note": "763bc25cba499d15"
+    },
+    {
+      "scenario": "M4",
+      "step": "B edits src/features/f12/m8.ts: its dependents run, recorded locally only",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 498,
+        "firstHits": 498,
+        "total": 500,
+        "local": 498,
+        "remote": 0,
+        "ran": 2,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 2
+      },
+      "casMs": 436.634168,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 (local 498, remote 0) + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        }
+      ],
+      "log": "101-B-synth-500-M4-edit"
+    },
+    {
+      "scenario": "M4",
+      "step": "server still unchanged",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server still unchanged",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "fact": true,
+      "note": ""
+    },
+    {
+      "scenario": "M4",
+      "step": "B again: all local hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 250.766254,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "102-B-synth-500-M4-again"
+    },
+    {
+      "scenario": "M4",
+      "step": "A applies the same edit: B's results are not visible, the dependents run",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 498,
+        "firstHits": 498,
+        "total": 500,
+        "local": 498,
+        "remote": 0,
+        "ran": 2,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 2
+      },
+      "casMs": 401.032132,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 (local 498, remote 0) + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        }
+      ],
+      "log": "103-A-synth-500-M4-A"
+    },
+    {
+      "scenario": "M4",
+      "step": "B with the read-only token but without the READONLY flag edits src/features/f0/m11.ts",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 5,
+      "actualExecuted": 5,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 495,
+        "firstHits": 495,
+        "total": 500,
+        "local": 495,
+        "remote": 0,
+        "ran": 5,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 5
+      },
+      "casMs": 432.808529,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 5, runs.log 5"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 495 (local 495, remote 0) + ran 5 / 500, executed 5"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 5, got 5"
+        },
+        {
+          "what": "exactly one 403 message",
+          "ok": true,
+          "detail": "1 lines"
+        }
+      ],
+      "log": "104-B-synth-500-M4-ro-token-only"
+    },
+    {
+      "scenario": "M4",
+      "step": "server unchanged (403 on PUT)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged (403 on PUT)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "fact": true,
+      "note": ""
+    },
+    {
+      "scenario": "M5",
+      "step": "B with a wrong token: no remote hits, everything runs and passes",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 7476.344071,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "one 401 message (not one per request)",
+          "ok": true,
+          "detail": "1 lines"
+        }
+      ],
+      "log": "106-B-synth-500-M5-token"
+    },
+    {
+      "scenario": "M5",
+      "step": "server unchanged after the wrong-token run",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged after the wrong-token run",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "fact": true,
+      "note": ""
+    },
+    {
+      "scenario": "M5",
+      "step": "B with another signature key (read-only): every artifact rejected, everything runs",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6783.618296000001,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "one signature warning",
+          "ok": true,
+          "detail": "1 lines"
+        }
+      ],
+      "log": "107-B-synth-500-M5-sig"
+    },
+    {
+      "scenario": "M5",
+      "step": "B with another signature key, writing: the self-check disables its uploads",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6151.140324999999,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "one self-check warning",
+          "ok": true,
+          "detail": "1 lines"
+        }
+      ],
+      "log": "108-B-synth-500-M5-sig-writer"
+    },
+    {
+      "scenario": "M5",
+      "step": "server unchanged by the wrong-key writer (content digest)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server unchanged by the wrong-key writer (content digest)",
+          "ok": true,
+          "detail": "c065b2d364f96164"
+        }
+      ],
+      "fact": true,
+      "note": "c065b2d364f96164"
+    },
+    {
+      "scenario": "M5",
+      "step": "A (right key, empty local store) after B: still 100% remote hits (no cache wipe)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 317.55393200000003,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "109-A-synth-500-M5-after-wrong-writer"
+    },
+    {
+      "scenario": "M5",
+      "step": "B: tampered result of test/f0/t11.test.ts and manifest of test/f0/t12.test.ts are misses; they run",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 498,
+        "firstHits": 498,
+        "total": 500,
+        "local": 0,
+        "remote": 498,
+        "ran": 2,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 2
+      },
+      "casMs": 515.555029,
+      "plainMs": 6020.125903,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 (local 0, remote 498) + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "112-B-synth-500-M5-tampered"
+    },
+    {
+      "scenario": "M5",
+      "step": "A (empty local store) after B's run: 100% remote hits (B re-uploaded both)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 339.123265,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "113-A-synth-500-M5-healed"
+    },
+    {
+      "scenario": "M5",
+      "step": "A, unsigned, cold upload",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6910.03204,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "unsigned warning",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "114-A-synth-500-M5-unsigned-prime"
+    },
+    {
+      "scenario": "M5",
+      "step": "B, unsigned: garbage record of test/f0/t11.test.ts and test/f0/t13.test.ts's record in test/f0/t12.test.ts's slot are misses",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 498,
+        "firstHits": 498,
+        "total": 500,
+        "local": 0,
+        "remote": 498,
+        "ran": 2,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 2
+      },
+      "casMs": 465.50104300000004,
+      "plainMs": 5752.299204,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 (local 0, remote 498) + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "log": "116-B-synth-500-M5-unsigned-tampered"
+    },
+    {
+      "scenario": "M5",
+      "step": "A breaks src/features/f10/m1.ts: 15 dependents fail",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 15,
+      "actualExecuted": 15,
+      "expectedExit": 1,
+      "exit": 1,
+      "served": {
+        "hits": 485,
+        "firstHits": 485,
+        "total": 500,
+        "local": 485,
+        "remote": 0,
+        "ran": 15,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 542.531715,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 15 failing, got 15"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 15, runs.log 15"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 485 (local 485, remote 0) + ran 15 / 500, executed 15"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 485, got 485"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "118-A-synth-500-M5-broken"
+    },
+    {
+      "scenario": "M5",
+      "step": "nothing uploaded for failing files",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "nothing uploaded for failing files",
+          "ok": true,
+          "detail": "count 1000"
+        }
+      ],
+      "fact": true,
+      "note": "count 1000"
+    },
+    {
+      "scenario": "M5",
+      "step": "B applies the broken commit: the failing files run and fail",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 15,
+      "actualExecuted": 15,
+      "expectedExit": 1,
+      "exit": 1,
+      "served": {
+        "hits": 485,
+        "firstHits": 485,
+        "total": 500,
+        "local": 0,
+        "remote": 485,
+        "ran": 15,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 592.048489,
+      "plainMs": 6366.0930690000005,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 15 failing, got 15"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 15, runs.log 15"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 485 (local 0, remote 485) + ran 15 / 500, executed 15"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 485, got 485"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": "plain ran 500"
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 1, cas 1"
+        }
+      ],
+      "log": "120-B-synth-500-M5-broken"
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, no remote configured (reference) (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6426.9726789999995,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, no remote configured (reference) (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 260.14133599999997,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "server process stopped (ECONNREFUSED): B runs everything, exit 0",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6371.8633,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote disabled message",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "130-B-synth-500-M6a-refused"
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, server refusing connections (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6346.162409,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, server refusing connections (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 357.743212,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "server container stopped (name does not resolve): B runs everything, exit 0",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 5856.533106000001,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "139-B-synth-500-M6a-dns"
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, server name not resolving (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6560.536562,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, server name not resolving (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 379.91713599999997,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "server killed while B runs the 202 dependents of src/core/c43.ts",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 298,
+        "firstHits": 298,
+        "total": 500,
+        "local": 0,
+        "remote": 298,
+        "ran": 202,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 202
+      },
+      "casMs": 3424.011705,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 (local 0, remote 298) + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 298, got 298"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 202, got 202"
+        },
+        {
+          "what": "kill landed during the test run",
+          "ok": true,
+          "detail": "{\"killedAtMs\":504.44270799995866,\"linesAtKill\":10}"
+        },
+        {
+          "what": "uploads failed open (remote disabled)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "log": "149-B-synth-500-M6b-killed"
+    },
+    {
+      "scenario": "M6",
+      "step": "B again, server still down: all local hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 305.942934,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 500, remote 0) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        }
+      ],
+      "log": "150-B-synth-500-M6b-offline"
+    },
+    {
+      "scenario": "M6",
+      "step": "server restarted with its storage; none of the killed run was uploaded",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server restarted with its storage; none of the killed run was uploaded",
+          "ok": true,
+          "detail": "count 1000 (before 1000)"
+        }
+      ],
+      "fact": true,
+      "note": "count 1000 (before 1000)"
+    },
+    {
+      "scenario": "M6",
+      "step": "A applies B's edit: the dependents run on A (B's results never reached the server)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 298,
+        "firstHits": 298,
+        "total": 500,
+        "local": 298,
+        "remote": 0,
+        "ran": 202,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 202
+      },
+      "casMs": 3337.888583,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 (local 298, remote 0) + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 298, got 298"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 202, got 202"
+        }
+      ],
+      "log": "151-A-synth-500-M6b-A"
+    },
+    {
+      "scenario": "M6",
+      "step": "B pulls the base results",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 347.81543,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "153-B-synth-500-M6-pull"
+    },
+    {
+      "scenario": "M6",
+      "step": "B all local hits, server blackholed (x5, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 500,
+        "remote": 0,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 259.397629,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 5 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B cold, server blackholed (x3, benchmark)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 9124.004889999998,
+      "ok": true,
+      "checks": [
+        {
+          "what": "all 3 repetitions",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "bench": true
+    },
+    {
+      "scenario": "M6",
+      "step": "B pulls the base results",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 344.338246,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "162-B-synth-500-M6-pull"
+    },
+    {
+      "scenario": "M6",
+      "step": "server blackholed, B edited src/features/f12/m8.ts: dependents run, rest local hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 498,
+        "firstHits": 498,
+        "total": 500,
+        "local": 498,
+        "remote": 0,
+        "ran": 2,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 2
+      },
+      "casMs": 3345.056493,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 (local 498, remote 0) + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 498, got 498"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 2, got 2"
+        }
+      ],
+      "note": "3.35s",
+      "log": "163-B-synth-500-M6c-edit"
+    },
+    {
+      "scenario": "M7",
+      "step": "C (node v22.23.5) with the server holding node v24.22.3 results: 0 hits",
+      "machine": "C",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6882.18856,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "165-C-synth-500-M7-node22"
+    },
+    {
+      "scenario": "M7",
+      "step": "server now holds both toolchains (2 x 2N blobs)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "server now holds both toolchains (2 x 2N blobs)",
+          "ok": true,
+          "detail": "count 2000"
+        }
+      ],
+      "fact": true,
+      "note": "count 2000"
+    },
+    {
+      "scenario": "M7",
+      "step": "explain: A and B have the same fingerprint (different roots)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "explain: A and B have the same fingerprint (different roots)",
+          "ok": true,
+          "detail": "5c2f3db317c06834"
+        }
+      ],
+      "fact": true,
+      "note": "5c2f3db317c06834"
+    },
+    {
+      "scenario": "M7",
+      "step": "explain: C differs from A only in the node part",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "explain: C differs from A only in the node part",
+          "ok": true,
+          "detail": "differs in node: v24.22 vs v22.23"
+        }
+      ],
+      "fact": true,
+      "note": "differs in node: v24.22 vs v22.23"
+    },
+    {
+      "scenario": "M7",
+      "step": "A (empty local store) after C: still 100% hits, C's results did not interfere",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 333.971539,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "166-A-synth-500-M7-A"
+    },
+    {
+      "scenario": "M7",
+      "step": "explain on the Mac host: platform differs (and node patch version)",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "explain on the Mac host: platform differs (and node patch version)",
+          "ok": true,
+          "detail": "differs in node,platform: darwin/v24.16 vs linux/v24.22"
+        }
+      ],
+      "fact": true,
+      "note": "differs in node,platform: darwin/v24.16 vs linux/v24.22"
+    },
+    {
+      "scenario": "M7",
+      "step": "Mac host (darwin-arm64, node v24.16.0) cold, uploads",
+      "machine": "H",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 7477.694459,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "167-H-synth-500-M7-host"
+    },
+    {
+      "scenario": "M7",
+      "step": "B (linux) after the Mac host's uploads: 0 hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6938.703445,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "168-B-synth-500-M7-after-host"
+    },
+    {
+      "scenario": "M7",
+      "step": "B with a newline added to package-lock.json: 100% remote hits (no lock entry changed)",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 500,
+        "firstHits": 500,
+        "total": 500,
+        "local": 0,
+        "remote": 500,
+        "ran": 0,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 0
+      },
+      "casMs": 327.03501200000005,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 (local 0, remote 500) + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "170-B-synth-500-M7-lockfile"
+    },
+    {
+      "scenario": "M7",
+      "step": "explain: same fingerprint as A",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "explain: same fingerprint as A",
+          "ok": true,
+          "detail": "no part differs"
+        }
+      ],
+      "fact": true,
+      "note": "no part differs"
+    },
+    {
+      "scenario": "M7",
+      "step": "A, --cas-lockfile=whole (separate key space: cold)",
+      "machine": "A",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6579.742393,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "171-A-synth-500-M7-whole-prime"
+    },
+    {
+      "scenario": "M7",
+      "step": "B, --cas-lockfile=whole, the same newline: 0 hits",
+      "machine": "B",
+      "project": "synth-500",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "served": {
+        "hits": 0,
+        "firstHits": 0,
+        "total": 500,
+        "local": 0,
+        "remote": 0,
+        "ran": 500,
+        "waiting": 0,
+        "remoteWaiting": 0,
+        "recorded": 500
+      },
+      "casMs": 6728.168925,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "passed-test counts = plain base run",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 (local 0, remote 0) + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "local hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "remote hits",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "recorded",
+          "ok": true,
+          "detail": "expected 500, got 500"
+        }
+      ],
+      "log": "172-B-synth-500-M7-lockfile-whole"
+    },
+    {
+      "scenario": "M7",
+      "step": "explain (whole): only the lockfile part differs",
+      "machine": "-",
+      "ok": true,
+      "checks": [
+        {
+          "what": "explain (whole): only the lockfile part differs",
+          "ok": true,
+          "detail": "lockfile"
+        }
+      ],
+      "fact": true,
+      "note": "lockfile"
+    }
+  ],
+  "benches": [
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "plain",
+      "reps": 5,
+      "medianMs": 5858.064834,
+      "minMs": 5612.974778,
+      "maxMs": 6016.334824,
+      "samples": [
+        5919.554932,
+        5612.974778,
+        5779.948217,
+        6016.334824,
+        5858.064834
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "B all remote hits (local store emptied each time) (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 322.495837,
+      "minMs": 311.221629,
+      "maxMs": 329.537779,
+      "samples": [
+        325.195346,
+        311.221629,
+        322.495837,
+        329.537779,
+        314.14938900000004
+      ],
+      "timing": {
+        "boot": 94.6,
+        "load": 0,
+        "create": 25.8,
+        "specs": 5.5,
+        "lookup": 187,
+        "leases": 0.3,
+        "run": 0.1,
+        "wait": 0.1,
+        "close": 1.1,
+        "total": 315.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, remote configured (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 241.792294,
+      "minMs": 237.800738,
+      "maxMs": 253.50308699999997,
+      "samples": [
+        241.751168,
+        237.800738,
+        253.50308699999997,
+        246.134809,
+        241.792294
+      ],
+      "timing": {
+        "boot": 91.6,
+        "load": 0,
+        "create": 24.3,
+        "specs": 5.6,
+        "lookup": 114.3,
+        "leases": 0.3,
+        "run": 0.1,
+        "wait": 0.1,
+        "close": 1.1,
+        "total": 235.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, no remote (synth-500)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 253.94813,
+      "minMs": 244.326886,
+      "maxMs": 266.00613200000004,
+      "samples": [
+        244.326886,
+        253.94813,
+        246.99231300000002,
+        254.95755000000003,
+        266.00613200000004
+      ],
+      "timing": {
+        "boot": 91.5,
+        "load": 0,
+        "create": 23.6,
+        "specs": 5.6,
+        "lookup": 123.7,
+        "leases": 0.2,
+        "run": 0.3,
+        "wait": 0.1,
+        "close": 0.9,
+        "total": 247.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run + upload (server and local emptied each time) (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 6191.551502,
+      "minMs": 5969.784239,
+      "maxMs": 6320.011426,
+      "samples": [
+        6320.011426,
+        6191.551502,
+        5969.784239
+      ],
+      "timing": {
+        "boot": 95.5,
+        "load": 0,
+        "create": 27.2,
+        "specs": 5.4,
+        "lookup": 56,
+        "leases": 17.9,
+        "record": 227.3,
+        "run": 5636.4,
+        "wait": 112.1,
+        "close": 1.6,
+        "total": 6180.7
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run, no remote (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 6428.090776999999,
+      "minMs": 6095.181194,
+      "maxMs": 6497.494153000001,
+      "samples": [
+        6095.181194,
+        6497.494153000001,
+        6428.090776999999
+      ],
+      "timing": {
+        "boot": 89.8,
+        "load": 0,
+        "create": 24.2,
+        "specs": 5.8,
+        "lookup": 37,
+        "leases": 16.8,
+        "record": 302,
+        "run": 5933.4,
+        "wait": 0.2,
+        "close": 1.2,
+        "total": 6418.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-500)",
+      "machine": "A",
+      "project": "synth-500",
+      "mode": "plain",
+      "reps": 3,
+      "medianMs": 6006.975375,
+      "minMs": 5872.236558,
+      "maxMs": 6282.559964,
+      "samples": [
+        6006.975375,
+        5872.236558,
+        6282.559964
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "plain",
+      "reps": 5,
+      "medianMs": 1333.1181720000002,
+      "minMs": 1226.088423,
+      "maxMs": 1421.408497,
+      "samples": [
+        1387.829609,
+        1421.408497,
+        1333.1181720000002,
+        1247.766015,
+        1226.088423
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "B all remote hits (local store emptied each time) (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 198.246995,
+      "minMs": 190.929514,
+      "maxMs": 206.18489799999998,
+      "samples": [
+        193.918741,
+        200.91143399999999,
+        190.929514,
+        206.18489799999998,
+        198.246995
+      ],
+      "timing": {
+        "boot": 94.5,
+        "load": 0,
+        "create": 25.4,
+        "specs": 2.7,
+        "lookup": 67.6,
+        "leases": 0.3,
+        "run": 0.1,
+        "wait": 0.1,
+        "close": 1,
+        "total": 192.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1333.1181720000002
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, remote configured (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 173.312913,
+      "minMs": 163.830589,
+      "maxMs": 176.511424,
+      "samples": [
+        176.511424,
+        174.61833399999998,
+        163.830589,
+        173.312913,
+        172.865703
+      ],
+      "timing": {
+        "boot": 97.1,
+        "load": 0,
+        "create": 25.8,
+        "specs": 2.8,
+        "lookup": 39.1,
+        "leases": 0.2,
+        "run": 0.1,
+        "wait": 0.1,
+        "close": 1.1,
+        "total": 167.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1333.1181720000002
+    },
+    {
+      "scenario": "M1",
+      "name": "B all local hits, no remote (synth-100)",
+      "machine": "B",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 174.405666,
+      "minMs": 164.479008,
+      "maxMs": 176.840299,
+      "samples": [
+        169.70923399999998,
+        176.03463,
+        174.405666,
+        164.479008,
+        176.840299
+      ],
+      "timing": {
+        "boot": 98.6,
+        "load": 0,
+        "create": 28.6,
+        "specs": 3.1,
+        "lookup": 34.3,
+        "leases": 0.1,
+        "run": 0.3,
+        "wait": 0.1,
+        "close": 0.8,
+        "total": 168
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 1333.1181720000002
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run + upload (server and local emptied each time) (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1425.467848,
+      "minMs": 1382.62258,
+      "maxMs": 1479.45407,
+      "samples": [
+        1425.467848,
+        1382.62258,
+        1479.45407
+      ],
+      "timing": {
+        "boot": 102.4,
+        "load": 0,
+        "create": 26.3,
+        "specs": 2.7,
+        "lookup": 29.6,
+        "leases": 4.5,
+        "record": 52.3,
+        "run": 1156.1,
+        "wait": 40.3,
+        "close": 1.7,
+        "total": 1417.9
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "A cold run, no remote (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 1407.02837,
+      "minMs": 1362.1658029999999,
+      "maxMs": 1409.863004,
+      "samples": [
+        1407.02837,
+        1409.863004,
+        1362.1658029999999
+      ],
+      "timing": {
+        "boot": 98.6,
+        "load": 0,
+        "create": 26.5,
+        "specs": 2.9,
+        "lookup": 12.6,
+        "leases": 5.7,
+        "record": 68.7,
+        "run": 1176.8,
+        "wait": 0.1,
+        "close": 0.9,
+        "total": 1399.9
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M1",
+      "name": "plain vitest run (synth-100)",
+      "machine": "A",
+      "project": "synth-100",
+      "mode": "plain",
+      "reps": 3,
+      "medianMs": 1200.1872620000001,
+      "minMs": 1188.361097,
+      "maxMs": 1201.990476,
+      "samples": [
+        1200.1872620000001,
+        1188.361097,
+        1201.990476
+      ],
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, no remote configured (reference)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 6426.9726789999995,
+      "minMs": 6365.125024,
+      "maxMs": 7189.512242,
+      "samples": [
+        7189.512242,
+        6426.9726789999995,
+        6365.125024
+      ],
+      "timing": {
+        "boot": 95.6,
+        "load": 0,
+        "create": 25.8,
+        "specs": 5.9,
+        "lookup": 33.1,
+        "leases": 20.3,
+        "record": 315.6,
+        "run": 5928,
+        "wait": 0.2,
+        "close": 1.1,
+        "total": 6416.7
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, no remote configured (reference)",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 260.14133599999997,
+      "minMs": 253.54206099999996,
+      "maxMs": 284.577888,
+      "samples": [
+        253.54206099999996,
+        256.518155,
+        284.577888,
+        260.14133599999997,
+        275.22056000000003
+      ],
+      "timing": {
+        "boot": 94.4,
+        "load": 0,
+        "create": 25.4,
+        "specs": 5.4,
+        "lookup": 125.1,
+        "leases": 0.2,
+        "run": 0.3,
+        "wait": 0.2,
+        "close": 0.9,
+        "total": 254.2
+      },
+      "checked": true,
+      "ok": true,
+      "fails": []
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, server refusing connections",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 6346.162409,
+      "minMs": 6339.764635,
+      "maxMs": 6986.304167,
+      "samples": [
+        6986.304167,
+        6346.162409,
+        6339.764635
+      ],
+      "timing": {
+        "boot": 95.5,
+        "load": 0,
+        "create": 27.6,
+        "specs": 5.3,
+        "lookup": 51.7,
+        "leases": 18.2,
+        "record": 257.8,
+        "run": 5850.3,
+        "wait": 23.2,
+        "close": 2.8,
+        "total": 6325.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834,
+      "refMs": 6426.9726789999995
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, server refusing connections",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 357.743212,
+      "minMs": 347.935424,
+      "maxMs": 387.050616,
+      "samples": [
+        347.935424,
+        354.860201,
+        387.050616,
+        370.027176,
+        357.743212
+      ],
+      "timing": {
+        "boot": 91.7,
+        "load": 0,
+        "create": 25.2,
+        "specs": 6.3,
+        "lookup": 117.1,
+        "leases": 0.3,
+        "run": 0.1,
+        "wait": 0.2,
+        "close": 113.2,
+        "total": 352.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834,
+      "refMs": 260.14133599999997
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, server name not resolving",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 6560.536562,
+      "minMs": 6310.513371,
+      "maxMs": 6656.608481,
+      "samples": [
+        6656.608481,
+        6560.536562,
+        6310.513371
+      ],
+      "timing": {
+        "boot": 95.3,
+        "load": 0,
+        "create": 27.3,
+        "specs": 5,
+        "lookup": 56.3,
+        "leases": 19.5,
+        "record": 269.6,
+        "run": 6062.4,
+        "wait": 14,
+        "close": 1.2,
+        "total": 6548.8
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834,
+      "refMs": 6426.9726789999995
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, server name not resolving",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 379.91713599999997,
+      "minMs": 341.438613,
+      "maxMs": 391.456681,
+      "samples": [
+        354.355579,
+        341.438613,
+        389.451006,
+        379.91713599999997,
+        391.456681
+      ],
+      "timing": {
+        "boot": 92.1,
+        "load": 0,
+        "create": 24.9,
+        "specs": 5.4,
+        "lookup": 118.7,
+        "leases": 0.3,
+        "run": 0.1,
+        "wait": 0.2,
+        "close": 120.6,
+        "total": 373.3
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834,
+      "refMs": 260.14133599999997
+    },
+    {
+      "scenario": "M6",
+      "name": "B all local hits, server blackholed",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 5,
+      "medianMs": 259.397629,
+      "minMs": 248.431795,
+      "maxMs": 261.568554,
+      "samples": [
+        259.397629,
+        248.431795,
+        261.568554,
+        259.907339,
+        254.238317
+      ],
+      "timing": {
+        "boot": 98.7,
+        "load": 0,
+        "create": 26.4,
+        "specs": 5.3,
+        "lookup": 116.8,
+        "leases": 0.3,
+        "run": 0.2,
+        "wait": 0.2,
+        "close": 1.2,
+        "total": 251.4
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834,
+      "refMs": 260.14133599999997
+    },
+    {
+      "scenario": "M6",
+      "name": "B cold, server blackholed",
+      "machine": "B",
+      "project": "synth-500",
+      "mode": "cas",
+      "reps": 3,
+      "medianMs": 9124.004889999998,
+      "minMs": 9060.598672,
+      "maxMs": 9175.291046,
+      "samples": [
+        9124.004889999998,
+        9175.291046,
+        9060.598672
+      ],
+      "timing": {
+        "boot": 98.4,
+        "load": 0,
+        "create": 27.6,
+        "specs": 5.2,
+        "lookup": 3024.2,
+        "leases": 40,
+        "record": 238.9,
+        "run": 5654.5,
+        "wait": 21.3,
+        "close": 1.3,
+        "total": 9116.4
+      },
+      "checked": true,
+      "ok": true,
+      "fails": [],
+      "plainMs": 5858.064834,
+      "refMs": 6426.9726789999995
+    }
+  ],
+  "finishedAt": "2026-11-27T07:26:45.487Z",
+  "failures": 0
+}

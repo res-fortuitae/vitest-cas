@@ -42,7 +42,7 @@ const WORK = path.join(REPO, 'bench', '.work', 'machines')
 const CTX = path.join(WORK, 'ctx')
 const LOGS = path.join(WORK, 'logs')
 
-const ALL = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'X1', 'X2', 'X3']
+const ALL = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'X1', 'X2', 'X3', 'M10', 'M11', 'M12', 'M13']
 const { values: args } = parseArgs({
   options: {
     only: { type: 'string' },
@@ -51,6 +51,10 @@ const { values: args } = parseArgs({
     rebuild: { type: 'boolean', default: false },
     out: { type: 'string' },
     latencies: { type: 'string', default: '0,10,20,50,100,200,300,500' },
+    // packet loss cases (percent, at 20 ms RTT) of M8
+    losses: { type: 'string', default: '1,2,5' },
+    // latencies of M8's per-key pass (server without the batch endpoint, like a third-party Turbo remote)
+    'perkey-latencies': { type: 'string', default: '0,20,50,100,300' },
     // measure another build: a `npm pack` tarball of vitest-cas (e.g. an older commit)
     tgz: { type: 'string' },
   },
@@ -69,6 +73,13 @@ const SIGKEY = 'bench-signature-key-2c55'
 const SERVER_DIR = '/srv/cas-store'
 const PROJECTS = ['synth-500', 'synth-100']
 const MAIN = 'synth-500'
+// synth-100 plus two npm dependencies (M10): `ms`, imported by the test files of group
+// f0, and `left-pad`, imported by nothing. Lockfile variants bump one package each.
+const DEPS_PROJECT = 'synth-100d'
+const DEPS = { ms: '2.1.2', 'left-pad': '1.2.0' }
+const VARIANTS = { 'left-pad': { 'left-pad': '1.3.0' }, ms: { ms: '2.1.3' }, vitest: { vitest: '5.1.1' } }
+const ALL_PROJECTS = [...PROJECTS, DEPS_PROJECT]
+const CANARY_KEY = '9e4a7bab4bce5d69f91fe5927389ca14cf8024feaa93f3d9a397846bbc0f4653' // SIGNATURE_CANARY_KEY
 
 // ---- helpers ------------------------------------------------------------------------------
 
@@ -129,7 +140,41 @@ function prepare() {
       sh('docker', ['run', '--rm', '-v', `${proj}:/p`, '-w', '/p', 'node:24-bookworm-slim', 'npm', 'install', '--package-lock-only', '--no-audit', '--no-fund', '--loglevel=error'])
     }
   }
-  for (const node of ['24', '22']) {
+  // M10: synth-100 + npm dependencies, and one lockfile variant per bumped package.
+  const dgen = path.join(WORK, 'gen', DEPS_PROJECT)
+  const dproj = path.join(CTX, 'projects', DEPS_PROJECT)
+  const variantsDir = path.join(CTX, 'variants')
+  if (args.rebuild || !existsSync(`${dgen}.graph.json`) || !existsSync(path.join(dproj, 'package-lock.json')) || !existsSync(path.join(variantsDir, `${DEPS_PROJECT}-vitest`, 'package-lock.json'))) {
+    log(`generating ${DEPS_PROJECT} (synth-100 + ${Object.keys(DEPS).join(', ')}) and its lockfile variants`)
+    rmSync(dgen, { recursive: true, force: true })
+    sh(process.execPath, [path.join(REPO, 'bench', 'gen.mjs'), '--files', '100', '--out', dgen, '--runs-log'])
+    const pj = JSON.parse(readFileSync(path.join(dgen, 'package.json'), 'utf8'))
+    pj.dependencies = { ...DEPS }
+    writeFileSync(path.join(dgen, 'package.json'), JSON.stringify(pj, null, 2) + '\n')
+    for (const t of readdirSync(path.join(dgen, 'test', 'f0'))) {
+      const f = path.join(dgen, 'test', 'f0', t)
+      writeFileSync(f, readFileSync(f, 'utf8') + `\nimport ms from 'ms'\nit('uses ms', () => {\n  expect(ms('1s')).toBe(1000)\n})\n`)
+    }
+    rmSync(dproj, { recursive: true, force: true })
+    cpSync(dgen, dproj, { recursive: true })
+    const lock = (dir) => sh('docker', ['run', '--rm', '-v', `${dir}:/p`, '-w', '/p', 'node:24-bookworm-slim', 'npm', 'install', '--package-lock-only', '--no-audit', '--no-fund', '--loglevel=error'])
+    lock(dproj)
+    rmSync(variantsDir, { recursive: true, force: true })
+    for (const [v, bump] of Object.entries(VARIANTS)) {
+      const vd = path.join(variantsDir, `${DEPS_PROJECT}-${v}`)
+      mkdirSync(vd, { recursive: true })
+      const vp = JSON.parse(readFileSync(path.join(dproj, 'package.json'), 'utf8'))
+      for (const [name, ver] of Object.entries(bump)) {
+        if (vp.dependencies?.[name]) vp.dependencies[name] = ver
+        else vp.devDependencies[name] = ver
+      }
+      writeFileSync(path.join(vd, 'package.json'), JSON.stringify(vp, null, 2) + '\n')
+      cpSync(path.join(dproj, 'package-lock.json'), path.join(vd, 'package-lock.json'))
+      lock(vd)
+    }
+  }
+  mkdirSync(variantsDir, { recursive: true })
+  for (const node of ['24', '22', ...(want('M11') ? ['24.22.2', '24.21.0'] : [])]) {
     log(`docker build vcas-bench:node${node}`)
     sh('docker', ['build', '-q', '-t', `vcas-bench:node${node}`, '--build-arg', `NODE=${node}`, '-f', path.join(HERE, 'Dockerfile'), CTX])
   }
@@ -174,9 +219,12 @@ const MACHINES = {
   A: { name: 'A', container: 'vcas-a', hostname: 'machine-a', image: 'vcas-bench:node24', root: '/home/a/work', store: '/home/a/.cache/vitest-cas' },
   B: { name: 'B', container: 'vcas-b', hostname: 'machine-b', image: 'vcas-bench:node24', root: '/srv/b', store: '/var/tmp/b-cas' },
   C: { name: 'C', container: 'vcas-c', hostname: 'machine-c', image: 'vcas-bench:node22', root: '/opt/c/src', store: '/root/.cache/c-cas' },
+  // M11: same major and minor as A (24.22.3) but another patch; another minor.
+  D: { name: 'D', container: 'vcas-d', hostname: 'machine-d', image: 'vcas-bench:node24.22.2', root: '/work/d', store: '/work/d-cas', only: ['synth-100'] },
+  E: { name: 'E', container: 'vcas-e', hostname: 'machine-e', image: 'vcas-bench:node24.21.0', root: '/work/e', store: '/work/e-cas', only: ['synth-100'] },
 }
 // Per machine, a different path layout for each project.
-const projDir = (m, project) => ({ A: `${m.root}/${project}/proj`, B: `${m.root}/checkout-${project}`, C: `${m.root}/${project}` })[m.name]
+const projDir = (m, project) => ({ A: `${m.root}/${project}/proj`, B: `${m.root}/checkout-${project}`, C: `${m.root}/${project}`, D: `${m.root}/${project}`, E: `${m.root}/p-${project}` })[m.name]
 
 function teardown() {
   for (const c of ['vcas-server', ...Object.values(MACHINES).map((m) => m.container)]) dockerQuiet('rm', '-f', c)
@@ -190,8 +238,11 @@ const server = {
     docker('run', '-d', '--name', this.container, '--hostname', 'cas-server', '--network', NET, '--network-alias', 'cas-server', '-p', `127.0.0.1:${HOST_PORT}:${PORT}`, 'vcas-bench:node24')
     this.ip = docker('inspect', '-f', `{{(index .NetworkSettings.Networks "${NET}").IPAddress}}`, this.container)
   },
-  async start() {
-    dsh(this.container, `nohup node /opt/vitest-cas/dist/cli.js serve --host 0.0.0.0 --port ${PORT} --cas-dir ${SERVER_DIR} --token ${WRITE_TOKEN} --readonly-token ${READ_TOKEN} >/var/log/cas-serve.log 2>&1 &`)
+  /** Server flags of the next start (e.g. `--signature-key K`, `--no-extensions`); kept across restarts. */
+  flags: [],
+  async start(flags = this.flags) {
+    this.flags = flags
+    dsh(this.container, `nohup node /opt/vitest-cas/dist/cli.js serve --host 0.0.0.0 --port ${PORT} --cas-dir ${SERVER_DIR} --token ${WRITE_TOKEN} --readonly-token ${READ_TOKEN} ${flags.map(q).join(' ')} >/var/log/cas-serve.log 2>&1 &`)
     for (let i = 0; i < 100; i++) {
       try {
         const res = await fetch(`http://127.0.0.1:${HOST_PORT}/v8/artifacts/status`, { headers: { Authorization: `Bearer ${READ_TOKEN}` } })
@@ -213,14 +264,22 @@ const server = {
   kill() {
     dsh(this.container, `pkill -KILL -f '[c]li.js serve' || true; while pgrep -f '[c]li.js serve' >/dev/null; do sleep 0.05; done`)
   },
-  async wipe() {
+  async wipe(flags = this.flags) {
     this.kill()
     dsh(this.container, `rm -rf ${SERVER_DIR}`)
-    await this.start()
+    await this.start(flags)
   },
-  /** Number of blobs (results + manifests; not .tag sidecars). */
+  /** Restarts the server process with other flags (storage kept). */
+  async restart(flags = []) {
+    this.kill()
+    await this.start(flags)
+  },
+  /** Number of blobs (results + manifests; not .tag sidecars, not the signature canary). */
   count() {
-    return Number(dsh(this.container, `mkdir -p ${SERVER_DIR} && find ${SERVER_DIR} -type f -path '*/v1/blobs/*' ! -name '*.tag' ! -name '*.tmp' | wc -l`))
+    return Number(dsh(this.container, `mkdir -p ${SERVER_DIR} && find ${SERVER_DIR} -type f -path '*/v1/blobs/*' ! -name '*.tag' ! -name '*.tmp' ! -name ${CANARY_KEY} | wc -l`))
+  },
+  hasCanary() {
+    return dsh(this.container, `test -f ${SERVER_DIR}/v1/blobs/${CANARY_KEY.slice(0, 2)}/${CANARY_KEY} && echo yes || echo no`) === 'yes'
   },
   /** Digest over every blob path + content (sidecars included): detects any write. */
   digest() {
@@ -234,13 +293,13 @@ let seq = 0
 function bootMachine(m) {
   docker('run', '-d', '--name', m.container, '--hostname', m.hostname, '--network', NET, '--cap-add', 'NET_ADMIN', ...gitEnvArgs, m.image)
   m.projects = {}
-  for (const project of PROJECTS) {
+  for (const project of m.only ?? (m.name === 'C' ? PROJECTS : ALL_PROJECTS)) {
     const dir = projDir(m, project)
     const info = JSON.parse(sh('docker', ['exec', m.container, 'node', '/opt/bench/agent.mjs', 'setup', b64({ project, dir })]))
     m.projects[project] = { dir, info }
     log(`${m.name} (${info.hostname}, node ${info.node}, ${info.platform}) ${project} at ${dir}: head ${info.head.slice(0, 8)}, lockfile ${info.lockfileSha.slice(0, 12)}, npm ci+setup ${(info.installMs / 1000).toFixed(1)}s`)
   }
-  m.info = m.projects[MAIN].info
+  m.info = (m.projects[MAIN] ?? Object.values(m.projects)[0]).info
 }
 
 /** Runs vitest-cas (mode 'cas') or plain vitest (mode 'plain') on machine `m`. */
@@ -267,9 +326,9 @@ function run(m, { mode = 'cas', project = MAIN, env = {}, extra = [], reporter =
     child.stdout.on('data', (d) => (stdout += d))
     child.stderr.on('data', (d) => (stderr += d))
     child.on('error', reject)
-    const during = onSpawn ? onSpawn({ id, runsLog: m.host ? path.join(os.tmpdir(), `runs-${id}.log`) : `/tmp/runs-${id}.log` }) : Promise.resolve()
+    const during = (onSpawn ? Promise.resolve().then(() => onSpawn({ id, runsLog: m.host ? path.join(os.tmpdir(), `runs-${id}.log`) : `/tmp/runs-${id}.log` })) : Promise.resolve()).catch((e) => ({ error: String(e?.stack ?? e) }))
     child.on('close', async (code) => {
-      const duringResult = await during.catch((e) => ({ error: String(e) }))
+      const duringResult = await during
       let r
       try {
         r = JSON.parse(stdout.trim().split('\n').pop())
@@ -282,7 +341,7 @@ function run(m, { mode = 'cas', project = MAIN, env = {}, extra = [], reporter =
       const executed = new Set(executedLines)
       const dupes = executedLines.filter((l, i) => executedLines.indexOf(l) !== i)
       const report = new Map(Object.entries(r.report))
-      resolve({ kind: mode, machine: m.name, project, id, exit: r.exit, wallMs: r.wallMs, stderr: r.stderr, executed, dupes, report, served: parseServed(r.stderr), timing: parseTiming(r.stderr), duringResult })
+      resolve({ kind: mode, machine: m.name, project, id, exit: r.exit, signal: r.signal, wallMs: r.wallMs, stderr: r.stderr, executed, dupes, report, noReport: reporter !== 'json', served: parseServed(r.stderr), timing: parseTiming(r.stderr), duringResult })
     })
   })
 }
@@ -290,7 +349,13 @@ function run(m, { mode = 'cas', project = MAIN, env = {}, extra = [], reporter =
 function parseServed(stderr) {
   const m = /vitest-cas: (\d+)\/(\d+) test files served from cache \(local (\d+), remote (\d+)\), running (\d+)(?:, waiting on (\d+) running elsewhere)?/.exec(stderr)
   if (!m) return undefined
-  const r = { hits: +m[1], firstHits: +m[1], total: +m[2], local: +m[3], remote: +m[4], ran: +m[5], waiting: +(m[6] ?? 0) }
+  const r = { hits: +m[1], firstHits: +m[1], total: +m[2], local: +m[3], remote: +m[4], ran: +m[5], waiting: +(m[6] ?? 0), remoteWaiting: 0 }
+  // remote dedupe: of the files it meant to run, these were claimed by other machines
+  const other = /vitest-cas: (\d+) of them were running on other machines/.exec(stderr)
+  if (other) {
+    r.remoteWaiting = +other[1]
+    r.ran -= r.remoteWaiting
+  }
   const late = /vitest-cas: (\d+)\/(\d+) files run elsewhere were cached, running (\d+)/.exec(stderr)
   if (late) {
     r.hits += +late[1]
@@ -329,9 +394,14 @@ function check(scenario, name, r, expect, { oracle, extraChecks = [], note, reco
   add('exit code', r.exit === expect.exit, `expected ${expect.exit}, got ${r.exit}`)
   const failed = new Set([...r.report].filter(([, s]) => s.status === 'failed').map(([f]) => f))
   const expFailed = expect.failed ?? new Set()
-  add('failed set', setEq(failed, expFailed), `expected ${expFailed.size} failing, got ${failed.size}`)
-  const rep = new Set(r.report.keys())
-  add('JSON report = runs.log', setEq(rep, act), `report ${rep.size}, runs.log ${act.size}`)
+  if (r.noReport) {
+    // Terminal reporter (dedupe waits only without report-writing reporters): exit 0 = nothing failed.
+    if (expFailed.size && expect.exit === 0) add('failed set', false, 'needs the JSON report')
+  } else {
+    add('failed set', setEq(failed, expFailed), `expected ${expFailed.size} failing, got ${failed.size}`)
+    const rep = new Set(r.report.keys())
+    add('JSON report = runs.log', setEq(rep, act), `report ${rep.size}, runs.log ${act.size}`)
+  }
   // Passed-test counts of executed passing files = plain base run on this machine.
   const base = baseCounts.get(`${r.machine}:${r.project}`)
   if (base) {
@@ -514,7 +584,7 @@ function markdown(res) {
 }
 
 // Scenario bodies are in scenarios.mjs (same directory) to keep this file about plumbing.
-const ctx = { setupHost, rmSync, args, REPS, want, MAIN, PROJECTS, WRITE_TOKEN, READ_TOKEN, SIGKEY, REMOTE, HOST_PORT, PORT, MACHINES, server, run, check, fact, bench, resetProject, resetAll, clearLocal, localCount, appendEdit, breakFile, commit, transfer, netem, blackhole, explain, parseExplainOut, gitIn, dsh, q, sh, log, sleep, now, median, union, minus, inter, setEq, sorted, baseCounts, WORK, REPO, CTX, loadGraph, benches, rows }
+const ctx = { setupHost, rmSync, args, DEPS_PROJECT, DEPS, VARIANTS, CANARY_KEY, SERVER_DIR, ALL_PROJECTS, REPS, want, MAIN, PROJECTS, WRITE_TOKEN, READ_TOKEN, SIGKEY, REMOTE, HOST_PORT, PORT, MACHINES, server, run, check, fact, bench, resetProject, resetAll, clearLocal, localCount, appendEdit, breakFile, commit, transfer, netem, blackhole, explain, parseExplainOut, gitIn, dsh, q, sh, log, sleep, now, median, union, minus, inter, setEq, sorted, baseCounts, WORK, REPO, CTX, loadGraph, benches, rows }
 
 let exitCode = 0
 try {
@@ -523,10 +593,10 @@ try {
   docker('network', 'create', NET)
   server.boot()
   await server.start()
-  const needC = want('M7')
-  for (const m of Object.values(MACHINES)) if (m.name !== 'C' || needC) bootMachine(m)
-  for (const m of Object.values(MACHINES)) if (m.info) results.machines[m.name] = { ...m.info, dir: m.projects[MAIN].dir }
-  ctx.projects = Object.fromEntries(PROJECTS.map((p) => [p, loadGraph(p)]))
+  const needed = { C: want('M7'), D: want('M11'), E: want('M11') }
+  for (const m of Object.values(MACHINES)) if (needed[m.name] ?? true) bootMachine(m)
+  for (const m of Object.values(MACHINES)) if (m.info) results.machines[m.name] = { ...m.info, dir: (m.projects[MAIN] ?? Object.values(m.projects)[0]).dir }
+  ctx.projects = Object.fromEntries(ALL_PROJECTS.map((p) => [p, loadGraph(p)]))
   const { runScenarios } = await import('./scenarios.mjs')
   await runScenarios(ctx, save)
 } catch (err) {

@@ -1,10 +1,30 @@
 # vitest-cas benchmarks
 
-Wall-clock cost and benefit of `vitest-cas run` compared with plain `vitest run`. The
-projects are three generated ones and one real one. Raw data:
-[`bench/results/2026-11-26-apple-m4-pro.json`](bench/results/2026-11-26-apple-m4-pro.json)
-(each run's wall time, peak RSS, hit and run counts, and phase timings). The tables
-alone are in the matching `.md` file.
+Wall-clock cost and benefit of `vitest-cas run` compared with plain `vitest run`, plus
+end-to-end validation across worktrees, across machines (containers, and real GitHub VMs
+over a WAN) and a mutation oracle on three real projects. Raw data for the tables below:
+
+| harness | results (2026-11-27 / 28) | previous run |
+|---|---|---|
+| `pnpm bench` (single machine) | [`2026-11-27-apple-m4-pro.json`](bench/results/2026-11-27-apple-m4-pro.json) / [`.md`](bench/results/2026-11-27-apple-m4-pro.md) | [`2026-11-26-apple-m4-pro`](bench/results/2026-11-26-apple-m4-pro.md) |
+| `pnpm bench:worktrees` | [`2026-11-28-worktrees.json`](bench/results/2026-11-28-worktrees.json) / [`.md`](bench/results/2026-11-28-worktrees.md) | [`2026-11-26-worktrees`](bench/results/2026-11-26-worktrees.md) |
+| `pnpm bench:machines` (containers) | [`machines-2026-11-28.json`](bench/results/machines-2026-11-28.json) / [`.md`](bench/results/machines-2026-11-28.md) | [`machines-2026-11-27`](bench/results/machines-2026-11-27.md) |
+| `pnpm bench:mutation` | [`mutation-2026-11-27-v2.json`](bench/results/mutation-2026-11-27-v2.json) / [`.md`](bench/results/mutation-2026-11-27-v2.md), negative control [`-negative-control-v2`](bench/results/mutation-2026-11-27-negative-control-v2.md) | [`mutation-2026-11-27`](bench/results/mutation-2026-11-27.md) |
+| `bench/real/` (GitHub VMs, WAN) | [`real-machines-2026-11-27.json`](bench/results/real-machines-2026-11-27.json) / [`.md`](bench/results/real-machines-2026-11-27.md) | – |
+
+This round re-ran every harness against the code with per-package lockfile keys, Node
+`major|minor|exact` keys, the offline upload queue, server-side signature verification,
+pooled connections with batched lookups, cross-machine dedupe and per-content local
+leases. It found and fixed seven bugs (see [Bugs found in this round](#bugs-found-in-this-round)).
+
+**Which build each harness measured.** `bench/run.mjs` and the mutation harness ran on the
+build before the remote-store fixes of this round (the mutation oracle runs without a
+remote, and the code it exercises did not change). The `remote only` scenario was
+re-measured with the final build: 0.19 / 0.33 / 0.79 / 0.26 s for synth-100 / 500 / 2000
+/ remeda, against 0.19 / 0.32 / 0.72 / 0.25 s in the table; the extra ~70 ms at 2000
+files is the batch coalescing window (bug 4), which saves requests on a real network.
+The worktree and machine harnesses ran on the final build. The GitHub run predates the
+fixes.
 
 ```sh
 pnpm build
@@ -59,149 +79,151 @@ the internal SSD, on AC power, otherwise idle.
 ## Results
 
 Medians, with p90 in its own column. Ratios are to the baseline median of the same
-project. Files run and hits are per run.
+project. Files run and hits are per run. synth-500's baseline, cold and warm rows were
+re-measured alone after the first pass overlapped with a short unit-test run (p90 7.7 s);
+see `rerun` in the JSON.
 
 ### synth-100 (vitest 5.1.2, vite 8.3.8, 5 reps)
 
 | scenario | median | p90 | vs baseline | files run | hits | lookup phase | to "served" line | peak RSS MB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline `vitest run` | 1.36s | 1.36s | 1.00× | 100 | – | – | – | 146 |
-| cas cold (empty store) | 1.43s | 1.45s | 1.05× | 100 | 0/100 | 8ms | 146ms | 153 |
-| cas warm (all hits) | 0.17s | 0.17s | 0.12× | 0 | 100/100 | 24ms | 163ms | 125 |
-| leaf edit | 0.28s | 0.30s | 0.21× | 3 | 97/100 | 23ms | 157ms | 135 |
-| core edit (hub) | 1.44s | 1.53s | 1.06× | 100 | 0/100 | 21ms | 158ms | 154 |
-| core edit (mid) | 0.97s | 1.01s | 0.71× | 58 | 42/100 | 22ms | 155ms | 152 |
-| second worktree (shared store) | 0.51s | 0.54s | 0.37× | 0 | 100/100 | 23ms | 503ms | 123 |
-| plain vitest, first run in a new worktree | 1.86s | 1.92s | 1.37× | 100 | – | – | – | 178 |
-| remote only (empty local) | 0.20s | 0.20s | 0.15× | 0 | 100/100 | 65ms | 194ms | 165 |
-| strict dirs off, cold | 1.38s | 1.39s | 1.01× | 100 | 0/100 | 7ms | 139ms | 151 |
-| strict dirs off, warm | 0.15s | 0.15s | 0.11× | 0 | 100/100 | 16ms | 144ms | 122 |
-| 2 worktrees in parallel: plain vitest | 2.46s | 2.47s | 1.80× of 1 run | 200 | – | – | – | – |
-| 2 worktrees in parallel: cas cold (dedupe) | 1.48s | 1.65s | 1.09× of 1 run | 100 | – | – | – | – |
-| 2 worktrees in parallel: cas cold, --no-dedupe | 2.52s | 2.55s | 1.85× of 1 run | 200 | – | – | – | – |
+| baseline `vitest run` | 1.26s | 1.28s | 1.00× | 100 | – | – | – | 142 |
+| cas cold (empty store) | 1.34s | 1.35s | 1.06× | 100 | 0/100 | 12ms | 143ms | 153 |
+| cas warm (all hits) | 0.16s | 0.16s | 0.13× | 0 | 100/100 | 26ms | 153ms | 130 |
+| leaf edit | 0.28s | 0.28s | 0.22× | 3 | 97/100 | 26ms | 155ms | 142 |
+| core edit (hub) | 1.36s | 1.37s | 1.08× | 100 | 0/100 | 25ms | 157ms | 154 |
+| core edit (mid) | 0.89s | 0.90s | 0.70× | 58 | 42/100 | 26ms | 156ms | 151 |
+| second worktree (shared store) | 0.50s | 0.53s | 0.40× | 0 | 100/100 | 28ms | 497ms | 129 |
+| plain vitest, first run in a new worktree | 1.73s | 1.74s | 1.37× | 100 | – | – | – | 169 |
+| remote only (empty local) | 0.19s | 0.19s | 0.15× | 0 | 100/100 | 53ms | 182ms | 132 |
+| strict dirs off, cold | 1.34s | 1.37s | 1.06× | 100 | 0/100 | 12ms | 144ms | 152 |
+| strict dirs off, warm | 0.16s | 0.16s | 0.12× | 0 | 100/100 | 22ms | 152ms | 126 |
+| 2 worktrees in parallel: plain vitest | 2.33s | 2.37s | 1.85× of 1 run | 200 | – | – | – | – |
+| 2 worktrees in parallel: cas cold (dedupe) | 1.48s | 1.52s | 1.17× of 1 run | 100 | – | – | – | – |
+| 2 worktrees in parallel: cas cold, --no-dedupe | 2.69s | 3.72s | 2.13× of 1 run | 200 | – | – | – | – |
 
-Worktree setup (not in the measured time): `git worktree add` 37 ms, `pnpm install` 0.11 s.
-Local store: 1005 blobs, 218 KiB of data (4 MB on disk).
+Worktree setup (not in the measured time): `git worktree add` 33ms, install 0.10s (medians).
+
+Local store after the main scenarios (`vitest-cas stats`): blobs: 1005, size: 199.6 KiB; on disk (du): 4 MB.
 
 ### synth-500 (vitest 5.1.2, vite 8.3.8, 5 reps)
 
 | scenario | median | p90 | vs baseline | files run | hits | lookup phase | to "served" line | peak RSS MB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline `vitest run` | 6.38s | 6.39s | 1.00× | 500 | – | – | – | 204 |
-| cas cold (empty store) | 6.51s | 6.61s | 1.02× | 500 | 0/500 | 22ms | 174ms | 272 |
-| cas warm (all hits) | 0.22s | 0.23s | 0.04× | 0 | 500/500 | 85ms | 219ms | 137 |
-| leaf edit | 0.36s | 0.36s | 0.06× | 2 | 498/500 | 85ms | 218ms | 146 |
-| core edit (hub) | 6.71s | 6.72s | 1.05× | 500 | 0/500 | 82ms | 233ms | 279 |
-| core edit (mid) | 2.94s | 2.95s | 0.46× | 202 | 298/500 | 86ms | 240ms | 203 |
-| second worktree (shared store) | 0.56s | 0.61s | 0.09× | 0 | 500/500 | 86ms | 556ms | 137 |
-| plain vitest, first run in a new worktree | 6.99s | 7.03s | 1.10× | 500 | – | – | – | 293 |
-| remote only (empty local) | 0.36s | 0.36s | 0.06× | 0 | 500/500 | 215ms | 349ms | 214 |
-| strict dirs off, cold | 6.55s | 6.57s | 1.03× | 500 | 0/500 | 22ms | 175ms | 271 |
-| strict dirs off, warm | 0.20s | 0.21s | 0.03× | 0 | 500/500 | 63ms | 198ms | 136 |
-| 2 worktrees in parallel: plain vitest | 11.98s | 12.27s | 1.88× of 1 run | 1000 | – | – | – | – |
-| 2 worktrees in parallel: cas cold (dedupe) | 6.76s | 6.85s | 1.06× of 1 run | 500 | – | – | – | – |
-| 2 worktrees in parallel: cas cold, --no-dedupe | 12.01s | 12.13s | 1.88× of 1 run | 1000 | – | – | – | – |
+| baseline `vitest run` | 5.98s | 6.04s | 1.00× | 500 | – | – | – | 211 |
+| cas cold (empty store) | 6.35s | 6.40s | 1.06× | 500 | 0/500 | 26ms | 174ms | 281 |
+| cas warm (all hits) | 0.22s | 0.22s | 0.04× | 0 | 500/500 | 86ms | 216ms | 138 |
+| leaf edit | 0.36s | 0.37s | 0.06× | 2 | 498/500 | 86ms | 216ms | 147 |
+| core edit (hub) | 6.47s | 6.60s | 1.08× | 500 | 0/500 | 84ms | 234ms | 286 |
+| core edit (mid) | 2.87s | 2.88s | 0.48× | 202 | 298/500 | 87ms | 224ms | 204 |
+| second worktree (shared store) | 0.55s | 0.55s | 0.09× | 0 | 500/500 | 87ms | 544ms | 138 |
+| plain vitest, first run in a new worktree | 6.65s | 6.72s | 1.11× | 500 | – | – | – | 296 |
+| remote only (empty local) | 0.32s | 0.32s | 0.05× | 0 | 500/500 | 178ms | 311ms | 158 |
+| strict dirs off, cold | 6.30s | 6.34s | 1.05× | 500 | 0/500 | 26ms | 174ms | 280 |
+| strict dirs off, warm | 0.20s | 0.20s | 0.03× | 0 | 500/500 | 65ms | 196ms | 137 |
+| 2 worktrees in parallel: plain vitest | 11.43s | 11.50s | 1.91× of 1 run | 1000 | – | – | – | – |
+| 2 worktrees in parallel: cas cold (dedupe) | 6.61s | 7.37s | 1.10× of 1 run | 500 | – | – | – | – |
+| 2 worktrees in parallel: cas cold, --no-dedupe | 11.86s | 11.90s | 1.98× of 1 run | 1000 | – | – | – | – |
 
-Worktree setup: `git worktree add` 78 ms, `pnpm install` 0.11 s. Local store: 4520 blobs,
-1.2 MiB of data (18 MB on disk).
+Worktree setup (not in the measured time): `git worktree add` 78ms, install 0.10s (medians).
+
+Local store after the main scenarios (`vitest-cas stats`): blobs: 4520, size: 1.1 MiB; on disk (du): 18 MB.
 
 ### synth-2000 (vitest 5.1.2, vite 8.3.8, 3 reps)
 
 | scenario | median | p90 | vs baseline | files run | hits | lookup phase | to "served" line | peak RSS MB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline `vitest run` | 24.59s | 24.64s | 1.00× | 2000 | – | – | – | 368 |
-| cas cold (empty store) | 25.51s | 25.67s | 1.04× | 2000 | 0/2000 | 63ms | 270ms | 427 |
-| cas warm (all hits) | 0.45s | 0.46s | 0.02× | 0 | 2000/2000 | 311ms | 448ms | 172 |
-| leaf edit | 0.61s | 0.63s | 0.02× | 3 | 1997/2000 | 310ms | 448ms | 190 |
-| core edit (hub) | 25.59s | 25.82s | 1.04× | 2000 | 0/2000 | 297ms | 505ms | 411 |
-| core edit (mid) | 10.96s | 10.98s | 0.45× | 800 | 1200/2000 | 310ms | 479ms | 338 |
-| second worktree (shared store) | 0.80s | 0.83s | 0.03× | 0 | 2000/2000 | 310ms | 794ms | 173 |
-| plain vitest, first run in a new worktree | 26.11s | 26.24s | 1.06× | 2000 | – | – | – | 470 |
-| remote only (empty local) | 0.86s | 0.86s | 0.03× | 0 | 2000/2000 | 708ms | 847ms | 307 |
-| strict dirs off, cold | 25.25s | 25.37s | 1.03× | 2000 | 0/2000 | 62ms | 270ms | 410 |
-| strict dirs off, warm | 0.38s | 0.38s | 0.02× | 0 | 2000/2000 | 233ms | 375ms | 157 |
-| 2 worktrees in parallel: plain vitest | 47.06s | 47.09s | 1.91× of 1 run | 4000 | – | – | – | – |
-| 2 worktrees in parallel: cas cold (dedupe) | 26.96s | 27.22s | 1.10× of 1 run | 2000 | – | – | – | – |
-| 2 worktrees in parallel: cas cold, --no-dedupe | 48.66s | 49.04s | 1.98× of 1 run | 4000 | – | – | – | – |
+| baseline `vitest run` | 24.58s | 24.58s | 1.00× | 2000 | – | – | – | 370 |
+| cas cold (empty store) | 25.65s | 25.70s | 1.04× | 2000 | 0/2000 | 70ms | 276ms | 432 |
+| cas warm (all hits) | 0.47s | 0.47s | 0.02× | 0 | 2000/2000 | 326ms | 464ms | 176 |
+| leaf edit | 0.62s | 0.62s | 0.03× | 3 | 1997/2000 | 313ms | 451ms | 193 |
+| core edit (hub) | 25.79s | 25.80s | 1.05× | 2000 | 0/2000 | 309ms | 517ms | 427 |
+| core edit (mid) | 11.06s | 11.06s | 0.45× | 800 | 1200/2000 | 319ms | 485ms | 348 |
+| second worktree (shared store) | 0.81s | 0.85s | 0.03× | 0 | 2000/2000 | 321ms | 801ms | 175 |
+| plain vitest, first run in a new worktree | 26.49s | 26.55s | 1.08× | 2000 | – | – | – | 492 |
+| remote only (empty local) | 0.72s | 0.74s | 0.03× | 0 | 2000/2000 | 564ms | 707ms | 251 |
+| strict dirs off, cold | 25.63s | 25.91s | 1.04× | 2000 | 0/2000 | 70ms | 280ms | 422 |
+| strict dirs off, warm | 0.38s | 0.38s | 0.02× | 0 | 2000/2000 | 238ms | 375ms | 161 |
+| 2 worktrees in parallel: plain vitest | 47.36s | 47.88s | 1.93× of 1 run | 4000 | – | – | – | – |
+| 2 worktrees in parallel: cas cold (dedupe) | 27.10s | 27.34s | 1.10× of 1 run | 2000 | – | – | – | – |
+| 2 worktrees in parallel: cas cold, --no-dedupe | 48.26s | 48.34s | 1.96× of 1 run | 4000 | – | – | – | – |
 
-Worktree setup: `git worktree add` 281 ms, `pnpm install` 0.10 s. Local store: 12409
-blobs, 4.3 MiB of data (48 MB on disk).
+Worktree setup (not in the measured time): `git worktree add` 273ms, install 0.10s (medians).
+
+Local store after the main scenarios (`vitest-cas stats`): blobs: 12409, size: 4.1 MiB; on disk (du): 48 MB.
 
 ### remeda (real world: vitest 5.0.5, vite 7.3.7, 5 reps)
 
 | scenario | median | p90 | vs baseline | files run | hits | lookup phase | to "served" line | peak RSS MB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| baseline `vitest run` | 3.42s | 3.44s | 1.00× | 195 | – | – | – | 241 |
-| cas cold (empty store) | 3.54s | 3.58s | 1.04× | 195 | 0/195 | 19ms | 171ms | 239 |
-| cas warm (all hits) | 0.19s | 0.20s | 0.06× | 0 | 195/195 | 44ms | 185ms | 111 |
-| leaf edit (`src/capitalize.ts`) | 3.16s | 3.17s | 0.92× | 7 | 188/195 | 43ms | 189ms | 136 |
-| core edit (`src/internal/purryByArity.ts`) | 3.28s | 3.28s | 0.96× | 98 | 97/195 | 42ms | 187ms | 171 |
-| core edit (`src/pipe.ts`) | 3.49s | 3.50s | 1.02× | 135 | 60/195 | 41ms | 186ms | 237 |
-| second worktree (shared store) | 0.51s | 0.51s | 0.15× | 0 | 195/195 | 46ms | 505ms | 111 |
-| plain vitest, first run in a new worktree | 3.96s | 4.01s | 1.16× | 195 | – | – | – | 239 |
-| remote only (empty local) | 0.26s | 0.26s | 0.07× | 0 | 195/195 | 109ms | 250ms | 157 |
-| strict dirs off, cold | 3.50s | 3.51s | 1.02× | 195 | 0/195 | 19ms | 167ms | 238 |
-| strict dirs off, warm | 0.18s | 0.18s | 0.05× | 0 | 195/195 | 31ms | 172ms | 108 |
-| 2 worktrees in parallel: plain vitest | 3.89s | 3.90s | 1.14× of 1 run | 390 | – | – | – | – |
-| 2 worktrees in parallel: cas cold (dedupe) | 3.73s | 3.86s | 1.09× of 1 run | 195 | – | – | – | – |
-| 2 worktrees in parallel: cas cold, --no-dedupe | 4.02s | 4.02s | 1.18× of 1 run | 390 | – | – | – | – |
+| baseline `vitest run` | 3.40s | 3.43s | 1.00× | 195 | – | – | – | 238 |
+| cas cold (empty store) | 3.61s | 3.62s | 1.06× | 195 | 0/195 | 34ms | 194ms | 228 |
+| cas warm (all hits) | 0.21s | 0.21s | 0.06× | 0 | 195/195 | 58ms | 203ms | 120 |
+| leaf edit | 3.19s | 3.19s | 0.94× | 7 | 188/195 | 58ms | 204ms | 144 |
+| core edit (hub) | 3.31s | 3.32s | 0.97× | 98 | 97/195 | 57ms | 203ms | 178 |
+| core edit (mid) | 3.55s | 3.55s | 1.04× | 135 | 60/195 | 57ms | 202ms | 237 |
+| second worktree (shared store) | 0.53s | 0.57s | 0.16× | 0 | 195/195 | 62ms | 526ms | 122 |
+| plain vitest, first run in a new worktree | 3.97s | 4.00s | 1.17× | 195 | – | – | – | 242 |
+| remote only (empty local) | 0.25s | 0.25s | 0.07× | 0 | 195/195 | 103ms | 247ms | 131 |
+| strict dirs off, cold | 3.55s | 3.57s | 1.04× | 195 | 0/195 | 33ms | 181ms | 241 |
+| strict dirs off, warm | 0.19s | 0.19s | 0.06× | 0 | 195/195 | 45ms | 186ms | 119 |
+| 2 worktrees in parallel: plain vitest | 3.87s | 3.88s | 1.14× of 1 run | 390 | – | – | – | – |
+| 2 worktrees in parallel: cas cold (dedupe) | 3.62s | 3.78s | 1.06× of 1 run | 195 | – | – | – | – |
+| 2 worktrees in parallel: cas cold, --no-dedupe | 4.05s | 4.05s | 1.19× of 1 run | 390 | – | – | – | – |
 
-Worktree setup: `git worktree add` 97 ms, `npm ci -w packages/remeda` 2.05 s. Local
-store: 1590 blobs, 342 KiB of data (6 MB on disk).
+Worktree setup (not in the measured time): `git worktree add` 91ms, install 2.04s (medians).
+
+Local store after the main scenarios (`vitest-cas stats`): blobs: 1590, size: 314.0 KiB; on disk (du): 6 MB.
 
 **Hit rates.** Every all-hits scenario got 100% hits in every repetition: warm, second
 worktree, remote only and strict-off warm. The edit scenarios reran exactly the
 dependents that `gen.mjs` computed. No file was "not cached" in any run.
 
 **Dedupe split.** With dedupe on, the two processes together ran each file exactly once
-in every repetition (2000 runs in total for `synth-2000`, not 4000). Lease claiming is
-a race, so the split is uneven: at 2000 files it was 50/1950, 2000/0 and 21/1979. The process that loses the race waits for the other's results instead of
-running anything.
+in every repetition. Local lease claiming is a race, so the split is uneven (the worktree
+harness saw 0/500 and 1916/84): the process that loses the race waits for the other's
+results instead of running anything. That is fine on one machine, where one Vitest
+already uses every core. (Across machines leases are now claimed in chunks, see M13.)
 
 ## Takeaways
 
-- **All hits: 8–55× faster.** The speedup grows with suite size because the cost of a
-  hit is nearly flat. 2000 files go from 24.6 s to 0.45 s, 500 files from 6.4 s to
-  0.22 s, remeda from 3.4 s to 0.19 s. What is left is Node startup plus Vitest config
+Compared with the 2026-11-26 run, every single-machine number is within noise (±5%):
+the new features did not cost anything measurable here.
+
+- **All hits: 7–52× faster.** The speedup grows with suite size because the cost of a
+  hit is nearly flat. 2000 files go from 24.6 s to 0.47 s, 500 files from 6.0 s to
+  0.22 s, remeda from 3.4 s to 0.21 s. What is left is Node startup plus Vitest config
   loading (~140 ms) and the lookup: about 0.16 ms per test file locally, with strict
   dirs on.
 - **A new worktree costs almost nothing extra.** The first run in a brand-new worktree
-  is all hits: 0.80 s for 2000 files, against 26.1 s for plain vitest in the same
+  is all hits: 0.81 s for 2000 files, against 26.5 s for plain vitest in the same
   situation. The extra ~350 ms over a warm run is the first process start from a new
-  path (`boot` goes from 90 ms to 460 ms). Plain vitest pays this too, and more:
-  +0.5–1.5 s over its own warm-path baseline.
-- **Remote is close to local.** Remote-only with an empty local store took 0.86 s for
-  2000 files, about 2 HTTP GETs per file at 16 in flight on localhost. A real network
-  adds round-trip time × ~2N / 16.
-- **Cold overhead is 2–5%.** At 2000 files it is +0.9 s. Recording takes 0.65 s
-  (re-hashing every input after the run and writing 4000 blobs), leases 66 ms, lookups
-  63 ms. Peak RSS of the largest process rises by 0–70 MB because the main process
-  holds the dependency records.
-- **Edits: the gain is proportional to fan-out.** A leaf edit reran 2–3 files (0.6 s
+  path.
+- **Remote is close to local.** Remote-only with an empty local store took 0.72 s for
+  2000 files on localhost (0.86 s on 2026-11-26): batched reads, 1024 lookups in flight.
+- **Cold overhead is 4–6%.** At 2000 files it is +1.1 s: re-hashing every input after
+  the run and writing 4000 blobs, plus leases. Peak RSS of the largest process rises by
+  0–75 MB because the main process holds the dependency records.
+- **Edits: the gain is proportional to fan-out.** A leaf edit reran 2–3 files (0.62 s
   instead of 24.6 s at 2000). A module reaching 40% of the files costs about 45% of a
   full run. A true hub that every file depends on (`core/c0`) is a full cold run plus
-  ~4%, so caching does not help there.
+  ~5%, so caching does not help there.
 - **Where it doesn't help: remeda's edits.** Rerunning 7 of 195 files still took
-  3.16 s (0.92×). The wall time is the slowest file that reruns, not the number of
-  files. The leaf `capitalize.ts` is re-exported by the `remeda` barrel. Six test
-  files import that barrel, among them the lodash-compat `funnel` debounce and
-  throttle suites, which wait on real timers for about 2.9 s. Large barrels plus a few
-  slow files cap the gain. Fan-out edits (98 or 135 of 195 files) were 0.96–1.02×.
+  3.19 s (0.94×). The wall time is the slowest file that reruns, not the number of
+  files: the leaf `capitalize.ts` is re-exported by the `remeda` barrel, and six test
+  files importing that barrel include the lodash-compat `funnel` suites, which wait on
+  real timers for about 2.9 s.
 - **Concurrent worktrees: dedupe nearly halves the total.** Two cold worktrees at once
-  took 1.06–1.10× one run, against 1.80–1.91× for two plain runs. Without dedupe,
-  vitest-cas is as slow as two plain runs, plus its overhead. The win comes from never
-  running a file twice. The work is not shared out: one process runs nearly everything
-  and the other waits. That is fine on one machine, where a single Vitest already uses
-  every core.
-- **Strict dirs cost ~20% of the lookup and nothing measurable when cold.** Warm lookup
-  for 2000 files takes 311 ms with strict dirs and 233 ms without (0.45 s against
-  0.38 s wall). The cold difference is within noise (1–3%).
-- **Store size.** About 4.5 blobs per test file after these runs: one manifest and one
-  result per file, plus one result per edit repetition. Data is 0.2–0.4 KB per blob,
-  but every blob takes at least one 4 KB filesystem block. 2000 files after 9 edit
-  repetitions: 12409 blobs, 4.3 MiB of data, 48 MB on disk.
+  took 1.05–1.17× one run, against 1.82–1.93× for two plain runs. Without dedupe,
+  vitest-cas is as slow as two plain runs, plus its overhead.
+- **Strict dirs cost ~25% of the lookup and nothing measurable when cold.** Warm lookup
+  for 2000 files takes 326 ms with strict dirs and 238 ms without (0.47 s against
+  0.38 s wall).
+- **Store size.** About 4.5 blobs per test file after these runs; 0.2–0.4 KB of data per
+  blob, but every blob takes at least one 4 KB filesystem block (2000 files: 12409
+  blobs, 4.1 MiB of data, 48 MB on disk).
 
-## Performance fixes found by this benchmark
+## Performance fixes found by this benchmark (2026-11-26)
 
 Profiling (`node --cpu-prof`, main process) of `synth-2000` showed two places where
 vitest-cas grew worse than linear:
@@ -288,12 +310,12 @@ worktrees of the same commit share one `VITEST_CAS_DIR`. Every step asserts:
 - that Vitest's JSON report lists exactly the same files (synthetic projects).
 
 The script prints a PASS/FAIL table and exits 1 if any check fails. Raw data:
-[`bench/results/2026-11-26-worktrees.json`](bench/results/2026-11-26-worktrees.json).
+[`bench/results/2026-11-28-worktrees.json`](bench/results/2026-11-28-worktrees.json).
 
 ```sh
 pnpm build
-pnpm bench:worktrees                                   # synth-500 (all), synth-2000 (S1–S3, C1–C3), remeda (subset), ~15 min once generated
-node bench/worktrees.mjs --project synth --size 500 --only S9,C4
+pnpm bench:worktrees                                   # synth-500 (all), synth-2000 (S1–S3, C1–C3), remeda (subset), ~25 min once generated
+node bench/worktrees.mjs --project synth --size 500 --only S15,C4
 node bench/worktrees.mjs --project remeda
 node bench/worktrees.mjs --oracle required             # plain-vitest oracle only after S2/S3/S5/S9/S10/S11/C4
 node bench/worktrees.mjs --cas-cli <other build>/cli.js   # validate another build
@@ -302,37 +324,27 @@ node bench/worktrees.mjs --cas-cli <other build>/cli.js   # validate another bui
 **Ground truth.**
 
 - **Synthetic projects** are generated with `gen.mjs --runs-log`. Each generated test
-  file executes `bench-setup.ts`, which appends the file's path to `$BENCH_RUNS_LOG`.
-  This happens even when the test file's own imports fail. Files served from the
-  cache never execute, so they never append. Expected sets come from the generator's
-  dependency graph (`<project>.graph.json`): an edited module's transitive dependents,
-  or, for new or deleted files under strict dirs, every test that depends on a module
-  in that directory.
+  file executes `bench-setup.ts`, which appends the file's path to `$BENCH_RUNS_LOG`,
+  even when the test file's own imports fail. Files served from the cache never
+  execute. Expected sets come from the generator's dependency graph.
 - **remeda** has no generator graph. The expected dependents of an edited file are
-  the test files whose recorded dependency list contains it. The lists are read with
-  `vitest-cas explain src`, from the hit entry of each file after the warm run, so
-  they are what Vitest 5.0.5 itself recorded. As a cross-check, `vitest related <file>`
-  returns exactly the same sets (7 files for `src/capitalize.ts`, 98 for
-  `src/internal/purryByArity.ts`). "Executed" for remeda comes from Vitest's JSON
-  report, or from the verbose reporter in the dedupe scenario.
+  the test files whose recorded dependency list contains it (`vitest-cas explain src`);
+  `vitest related <file>` returns the same sets.
 
 **Oracle.** After a step, a plain `vitest run` (the project's own Vitest) runs in the
 same worktree state. Its pass/fail for every file must equal vitest-cas's, with files
-served from the cache counting as passed, and the exit codes must be equal. With the
-default `--oracle all`, every step that does not change the set of test files gets
-an oracle run, not only S2, S3, S5, S9, S10, S11 and C4.
+served from the cache counting as passed, and the exit codes must be equal.
 
 **Negative control.** A copy of `dist/` patched so that content keys ignore file
-contents fails exactly where it should (`bench/.work/cas-broken`, run with `--cas-cli`):
+contents fails exactly where it should (S2, S3, S5 execute 0 files; S10 exits 0 and the
+oracle disagrees; C4 executes 0 files; the script exits 1).
 
-- S2, S3 and S5 execute 0 files instead of 3 / 58 / 58;
-- S10 reports exit 0 with no failures, and the oracle disagrees;
-- C4 executes 0 files instead of 58 per worktree;
-- the script exits 1.
+### Result: 89/89 steps passed
 
-### Result: 79/79 steps passed
-
-synth-500: 53/53. synth-2000: 9/9. remeda: 17/17. The scenarios:
+synth-500: 63/63. synth-2000: 9/9. remeda: 17/17. New this round: S13 now checks that a
+lockfile change outside every lock entry reruns nothing (and everything with
+`--cas-lockfile=whole`), S15 bumps real packages with `pnpm install`, and C4 asserts that
+neither worktree waits on the other.
 
 | | scenario |
 |---|---|
@@ -348,181 +360,153 @@ synth-500: 53/53. synth-2000: 9/9. remeda: 17/17. The scenarios:
 | S10 | breaking edit |
 | S11 | diverged branch |
 | S12 | vitest config change |
-| S13 | lockfile change |
+| S13 | lockfile change outside every lock entry (a comment), default and `--cas-lockfile=whole` |
 | S14 | `VITEST_CAS_ENV` value differs |
+| S15 | real dependency bumps: `left-pad` (imported by nothing), `ms` (20 test files), `vitest` |
 | C1 / C2 | 2 / 4 worktrees cold at once |
 | C3 | warm run during another worktree's edited run |
 | C4 | different edits of the same file in two worktrees at once |
 | C5 | a dependency rewritten mid-run |
 
-#### synth-500: 53/53 steps passed
+#### synth-500: 63/63 steps passed
 
 | | scenario | step | expected run | actual run | exit (exp/act) | vitest-cas | plain vitest | speedup | oracle |
 |---|---|---|---:|---:|:---:|---:|---:|---:|:---:|
-| PASS | S1 | WT1 cold run [WT1] | 500 | 500 | 0/0 | 6.28s | 6.08s | 1.0× |  |
-| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.21s | 6.12s | 28.5× | yes |
-| PASS | S2 | WT2 edits leaf src/features/f12/m8.ts [WT2] | 2 | 2 | 0/0 | 0.35s | 6.13s | 17.7× | yes |
-| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.21s | 6.17s | 28.9× | yes |
-| PASS | S3 | WT2 edits core src/core/c43.ts (202 dependents) [WT2] | 202 | 202 | 0/0 | 2.88s | 6.25s | 2.2× | yes |
-| PASS | S4 | WT1 applies the identical edits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.21s | 28.8× | yes |
-| PASS | S5 | WT1 applies a different edit to the core file [WT1] | 202 | 202 | 0/0 | 2.96s | 6.19s | 2.1× | yes |
-| PASS | S6 | WT2 reverts its edits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.26s | 29.0× | yes |
-| PASS | S6 | WT1 (reverted) run [WT1] | 0 | 0 | 0/0 | 0.22s | 6.23s | 28.1× | yes |
-| PASS | S7 | WT2 edits test file test/f0/t15.test.ts [WT2] | 1 | 1 | 0/0 | 0.34s | 6.26s | 18.2× | yes |
-| PASS | S7 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.22s | 6.21s | 28.0× | yes |
-| PASS | S7 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.22s | 6.21s | 28.5× | yes |
-| PASS | S8 | WT2 adds test file test/f0/t_new.test.ts [WT2] | 1 | 1 | 0/0 | 0.29s | 6.08s | 20.6× |  |
-| PASS | S8 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.9× |  |
-| PASS | S8 | WT2 removes the new test file [WT2] | 0 | 0 | 0/0 | 0.22s | 6.19s | 28.6× | yes |
-| PASS | S8 | WT2 prime --no-cas-strict-dirs (all run) [WT2] | 500 | 500 | 0/0 | 6.49s | 6.08s | 0.9× |  |
-| PASS | S8 | WT2 adds src/features/f12/bench_extra.ts, strict dirs: dependents of src/features/f12/ rerun [WT2] | 99 | 99 | 0/0 | 1.55s | 6.18s | 4.0× | yes |
-| PASS | S8 | same, --no-cas-strict-dirs: nothing reruns [WT2] | 0 | 0 | 0/0 | 0.20s | 6.08s | 30.9× |  |
-| PASS | S8 | WT2 removes it: all hits [WT2] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
-| PASS | S9 | WT2 deletes src/features/f0/m16.ts (10 dependents, 79 of its dir) [WT2] | 79 | 79 | 1/1 | 1.26s | 5.99s | 4.8× | yes |
-| PASS | S9 | WT2 re-run: failures were not cached [WT2] | 10 | 10 | 1/1 | 0.36s | 6.08s | 16.9× |  |
-| PASS | S9 | WT1 unaffected [WT1] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
-| PASS | S9 | WT2 restores the file [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.6× |  |
-| PASS | S10 | WT2 breaks src/features/f10/m1.ts (15 dependents) [WT2] | 15 | 15 | 1/1 | 0.40s | 5.99s | 15.0× | yes |
-| PASS | S10 | WT2 re-run: still executed (never cached) [WT2] | 15 | 15 | 1/1 | 0.41s | 6.08s | 14.7× |  |
-| PASS | S10 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.2× |  |
-| PASS | S10 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
-| PASS | S11 | WT2 on a diverged branch (src/features/f12/m8.ts, src/features/f1/m15.ts) [WT2] | 7 | 7 | 0/0 | 0.37s | 6.00s | 16.4× | yes |
-| PASS | S11 | WT2 back on the base commit [WT2] | 0 | 0 | 0/0 | 0.21s | 6.05s | 28.3× | yes |
-| PASS | S11 | WT1 run [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.8× |  |
-| PASS | S12 | WT2 changes vitest.config.ts [WT2] | 500 | 500 | 0/0 | 6.36s | 6.09s | 1.0× | yes |
-| PASS | S12 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.9× |  |
-| PASS | S12 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.21s | 6.08s | 28.6× |  |
-| PASS | S13 | WT2 changes the lockfile [WT2] | 500 | 500 | 0/0 | 6.38s | 6.08s | 1.0× |  |
-| PASS | S13 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.0× |  |
-| PASS | S13 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.1× |  |
-| PASS | S14 | WT1 with VITEST_CAS_ENV=BENCH_FLAG, BENCH_FLAG=a (new key: all run) [WT1] | 500 | 500 | 0/0 | 6.23s | 6.08s | 1.0× |  |
-| PASS | S14 | WT2 with BENCH_FLAG=b: full miss [WT2] | 500 | 500 | 0/0 | 6.32s | 6.08s | 1.0× |  |
-| PASS | S14 | WT2 with BENCH_FLAG=a: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.1× |  |
-| PASS | S14 | WT2 with BENCH_FLAG unlisted: base results hit [WT2] | 0 | 0 | 0/0 | 0.23s | 6.08s | 26.9× |  |
-| PASS | C1 | 2 worktrees cold at once (split 50/450) [WT1+WT2] | 500 | 500 | 0/0 | 6.35s | 11.48s¹ | 1.8× |  |
-| PASS | C2 | 4 worktrees cold at once (split 478/0/0/22) [WT1+WT2+WT3+WT4] | 500 | 500 | 0/0 | 6.81s | 22.66s¹ | 3.3× |  |
-| PASS | C3 | WT1 warm run, concurrently with WT2 [WT1] | 0 | 0 | 0/0 | 0.23s | 11.50s | 49.6× | yes |
-| PASS | C3 | WT2 edited src/core/c43.ts, concurrently with WT1 [WT2] | 202 | 202 | 0/0 | 2.80s | 11.57s | 4.1× | yes |
-| PASS | C4 | WT1 edit A of src/core/c43.ts, concurrently [WT1] | 202 | 202 | 0/0 | 5.96s | 11.62s | 1.9× | yes |
-| PASS | C4 | WT2 edit B of src/core/c43.ts, concurrently [WT2] | 202 | 202 | 0/0 | 3.10s | 11.63s | 3.8× | yes |
-| PASS | C4 | WT1 re-run alone (edit A) [WT1] | 0 | 0 | 0/0 | 0.22s | 6.08s | 27.3× |  |
-| PASS | C4 | WT2 re-run alone (edit B) [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.0× |  |
-| PASS | C4 | WT1 again with --reporter=json (complete report) [WT1] | 202 | 202 | 0/0 | 5.11s | 6.08s | 1.2× |  |
-| PASS | C4 | WT2 again with --reporter=json (complete report) [WT2] | 202 | 202 | 0/0 | 5.03s | 6.08s | 1.2× |  |
-| PASS | C5 | WT2 run; src/core/c43.ts rewritten while it runs [WT2] | 202 | 202 | 0/0 | 2.76s | 6.08s | 2.2× |  |
-| PASS | C5 | WT2 next run: those files execute again [WT2] | 202 | 202 | 0/0 | 2.80s | 6.08s | 2.2× |  |
-| PASS | C5 | WT2 run after that: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.08s | 28.0× |  |
+| PASS | S1 | WT1 cold run [WT1] | 500 | 500 | 0/0 | 6.39s | 6.12s | 1.0× |  |
+| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.22s | 6.15s | 27.7× | yes |
+| PASS | S2 | WT2 edits leaf src/features/f12/m8.ts [WT2] | 2 | 2 | 0/0 | 0.38s | 6.26s | 16.4× | yes |
+| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.22s | 6.24s | 28.2× | yes |
+| PASS | S3 | WT2 edits core src/core/c43.ts (202 dependents) [WT2] | 202 | 202 | 0/0 | 2.95s | 6.26s | 2.1× | yes |
+| PASS | S4 | WT1 applies the identical edits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.25s | 27.9× | yes |
+| PASS | S5 | WT1 applies a different edit to the core file [WT1] | 202 | 202 | 0/0 | 2.96s | 6.25s | 2.1× | yes |
+| PASS | S6 | WT2 reverts its edits [WT2] | 0 | 0 | 0/0 | 0.23s | 6.32s | 27.6× | yes |
+| PASS | S6 | WT1 (reverted) run [WT1] | 0 | 0 | 0/0 | 0.23s | 6.28s | 27.6× | yes |
+| PASS | S7 | WT2 edits test file test/f0/t15.test.ts [WT2] | 1 | 1 | 0/0 | 0.36s | 6.29s | 17.4× | yes |
+| PASS | S7 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.23s | 6.32s | 27.7× | yes |
+| PASS | S7 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.22s | 6.26s | 27.9× | yes |
+| PASS | S8 | WT2 adds test file test/f0/t_new.test.ts [WT2] | 1 | 1 | 0/0 | 0.34s | 6.12s | 17.9× |  |
+| PASS | S8 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.3× |  |
+| PASS | S8 | WT2 removes the new test file [WT2] | 0 | 0 | 0/0 | 0.22s | 6.20s | 27.9× | yes |
+| PASS | S8 | WT2 prime --no-cas-strict-dirs (all run) [WT2] | 500 | 500 | 0/0 | 6.55s | 6.12s | 0.9× |  |
+| PASS | S8 | WT2 adds src/features/f12/bench_extra.ts, strict dirs: dependents of src/features/f12/ rerun [WT2] | 99 | 99 | 0/0 | 1.57s | 6.19s | 3.9× | yes |
+| PASS | S8 | same, --no-cas-strict-dirs: nothing reruns [WT2] | 0 | 0 | 0/0 | 0.20s | 6.12s | 29.9× |  |
+| PASS | S8 | WT2 removes it: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.7× |  |
+| PASS | S9 | WT2 deletes src/features/f0/m16.ts (10 dependents, 79 of its dir) [WT2] | 79 | 79 | 1/1 | 1.34s | 6.03s | 4.5× | yes |
+| PASS | S9 | WT2 re-run: failures were not cached [WT2] | 10 | 10 | 1/1 | 0.37s | 6.12s | 16.7× |  |
+| PASS | S9 | WT1 unaffected [WT1] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.8× |  |
+| PASS | S9 | WT2 restores the file [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.8× |  |
+| PASS | S10 | WT2 breaks src/features/f10/m1.ts (15 dependents) [WT2] | 15 | 15 | 1/1 | 0.42s | 6.04s | 14.3× | yes |
+| PASS | S10 | WT2 re-run: still executed (never cached) [WT2] | 15 | 15 | 1/1 | 0.42s | 6.12s | 14.7× |  |
+| PASS | S10 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.5× |  |
+| PASS | S10 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.5× |  |
+| PASS | S11 | WT2 on a diverged branch (src/features/f12/m8.ts, src/features/f1/m15.ts) [WT2] | 7 | 7 | 0/0 | 0.38s | 6.04s | 15.7× | yes |
+| PASS | S11 | WT2 back on the base commit [WT2] | 0 | 0 | 0/0 | 0.23s | 6.08s | 26.9× | yes |
+| PASS | S11 | WT1 run [WT1] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.4× |  |
+| PASS | S12 | WT2 changes vitest.config.ts [WT2] | 500 | 500 | 0/0 | 6.86s | 6.15s | 0.9× | yes |
+| PASS | S12 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.23s | 6.12s | 26.6× |  |
+| PASS | S12 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.23s | 6.12s | 27.1× |  |
+| PASS | S13 | WT1 --cas-lockfile=whole, base lockfile (separate key space: all run) [WT1] | 500 | 500 | 0/0 | 6.41s | 6.12s | 1.0× |  |
+| PASS | S13 | WT2 adds a comment to the lockfile (no lock entry changes): all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.4× |  |
+| PASS | S13 | same lockfile, --cas-lockfile=whole: everything reruns [WT2] | 500 | 500 | 0/0 | 6.45s | 6.12s | 0.9× |  |
+| PASS | S13 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.23s | 6.12s | 27.0× |  |
+| PASS | S13 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.7× |  |
+| PASS | S13 | WT2 reverted, --cas-lockfile=whole: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.7× |  |
+| PASS | S14 | WT1 with VITEST_CAS_ENV=BENCH_FLAG, BENCH_FLAG=a (new key: all run) [WT1] | 500 | 500 | 0/0 | 6.34s | 6.12s | 1.0× |  |
+| PASS | S14 | WT2 with BENCH_FLAG=b: full miss [WT2] | 500 | 500 | 0/0 | 6.41s | 6.12s | 1.0× |  |
+| PASS | S14 | WT2 with BENCH_FLAG=a: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.7× |  |
+| PASS | S14 | WT2 with BENCH_FLAG unlisted: base results hit [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 28.0× |  |
+| PASS | S15 | WT1 on a commit adding ms + left-pad to package.json (dependencies added: everything reruns) [WT1] | 500 | 500 | 0/0 | 6.88s | 6.12s | 0.9× |  |
+| PASS | S15 | WT2 on the same commit: all hits [WT2] | 0 | 0 | 0/0 | 0.28s | 6.12s | 22.0× |  |
+| PASS | S15 | WT2 bumps left-pad 1.2.0 -> 1.3.0 (imported by no test): all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.48s | 29.0× | yes |
+| PASS | S15 | WT2 bumps ms 2.1.2 -> 2.1.3: exactly the 20 test files importing it rerun [WT2] | 20 | 20 | 0/0 | 0.67s | 6.48s | 9.7× | yes |
+| PASS | S15 | WT1 (still ms 2.1.2): all hits [WT1] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.3× |  |
+| PASS | S15 | WT2 bumps vitest 5.1.2 -> 5.1.1: everything reruns [WT2] | 500 | 500 | 0/0 | 7.02s | 6.09s | 0.9× | yes |
+| PASS | S15 | WT2 back on the deps commit: all hits [WT2] | 0 | 0 | 0/0 | 0.25s | 6.12s | 24.3× |  |
+| PASS | C1 | 2 worktrees cold at once (split 0/500) [WT1+WT2] | 500 | 500 | 0/0 | 7.07s | 12.24s¹ | 1.7× |  |
+| PASS | C2 | 4 worktrees cold at once (split 477/0/0/23) [WT1+WT2+WT3+WT4] | 500 | 500 | 0/0 | 6.97s | 22.90s¹ | 3.3× |  |
+| PASS | C3 | WT1 warm run, concurrently with WT2 [WT1] | 0 | 0 | 0/0 | 0.24s | 11.79s | 49.9× | yes |
+| PASS | C3 | WT2 edited src/core/c43.ts, concurrently with WT1 [WT2] | 202 | 202 | 0/0 | 2.90s | 11.78s | 4.1× | yes |
+| PASS | C4 | WT1 edit A of src/core/c43.ts, concurrently [WT1] | 202 | 202 | 0/0 | 5.32s | 11.71s | 2.2× | yes |
+| PASS | C4 | WT2 edit B of src/core/c43.ts, concurrently [WT2] | 202 | 202 | 0/0 | 5.28s | 11.70s | 2.2× | yes |
+| PASS | C4 | WT1 re-run alone (edit A) [WT1] | 0 | 0 | 0/0 | 0.23s | 6.12s | 27.1× |  |
+| PASS | C4 | WT2 re-run alone (edit B) [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.6× |  |
+| PASS | C4 | WT1 again with --reporter=json (complete report) [WT1] | 202 | 202 | 0/0 | 5.15s | 6.12s | 1.2× |  |
+| PASS | C4 | WT2 again with --reporter=json (complete report) [WT2] | 202 | 202 | 0/0 | 5.15s | 6.12s | 1.2× |  |
+| PASS | C5 | WT2 run; src/core/c43.ts rewritten while it runs [WT2] | 202 | 202 | 0/0 | 2.86s | 6.12s | 2.1× |  |
+| PASS | C5 | WT2 next run: those files execute again [WT2] | 202 | 202 | 0/0 | 2.82s | 6.12s | 2.2× |  |
+| PASS | C5 | WT2 run after that: all hits [WT2] | 0 | 0 | 0/0 | 0.22s | 6.12s | 27.6× |  |
 
 "plain vitest": the oracle run in the same state when the step has one, otherwise a plain run of the base commit.
 ¹ the same number of plain `vitest run`s started at the same moment in the same worktrees (total wall).
 
-#### synth-2000 (timing-relevant subset): 9/9 steps passed
+#### synth-2000: 9/9 steps passed
 
 | | scenario | step | expected run | actual run | exit (exp/act) | vitest-cas | plain vitest | speedup | oracle |
 |---|---|---|---:|---:|:---:|---:|---:|---:|:---:|
-| PASS | S1 | WT1 cold run [WT1] | 2000 | 2000 | 0/0 | 25.99s | 24.90s | 1.0× |  |
-| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.45s | 24.97s | 54.9× | yes |
-| PASS | S2 | WT2 edits leaf src/features/f10/m12.ts [WT2] | 3 | 3 | 0/0 | 0.61s | 24.93s | 41.0× | yes |
-| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.49s | 25.19s | 51.3× | yes |
-| PASS | S3 | WT2 edits core src/core/c22.ts (800 dependents) [WT2] | 800 | 800 | 0/0 | 11.35s | 25.04s | 2.2× | yes |
-| PASS | C1 | 2 worktrees cold at once (split 1978/22) [WT1+WT2] | 2000 | 2000 | 0/0 | 27.72s | 48.14s¹ | 1.7× |  |
-| PASS | C2 | 4 worktrees cold at once (split 134/0/1863/3) [WT1+WT2+WT3+WT4] | 2000 | 2000 | 0/0 | 30.72s | 93.70s¹ | 3.1× |  |
-| PASS | C3 | WT1 warm run, concurrently with WT2 [WT1] | 0 | 0 | 0/0 | 0.50s | 47.64s | 94.9× | yes |
-| PASS | C3 | WT2 edited src/core/c22.ts, concurrently with WT1 [WT2] | 800 | 800 | 0/0 | 11.42s | 47.72s | 4.2× | yes |
+| PASS | S1 | WT1 cold run [WT1] | 2000 | 2000 | 0/0 | 26.48s | 25.17s | 1.0× |  |
+| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.47s | 25.29s | 53.7× | yes |
+| PASS | S2 | WT2 edits leaf src/features/f10/m12.ts [WT2] | 3 | 3 | 0/0 | 0.62s | 25.20s | 40.4× | yes |
+| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.47s | 25.26s | 54.2× | yes |
+| PASS | S3 | WT2 edits core src/core/c22.ts (800 dependents) [WT2] | 800 | 800 | 0/0 | 11.54s | 25.18s | 2.2× | yes |
+| PASS | C1 | 2 worktrees cold at once (split 1992/8) [WT1+WT2] | 2000 | 2000 | 0/0 | 27.80s | 48.60s¹ | 1.7× |  |
+| PASS | C2 | 4 worktrees cold at once (split 2000/0/0/0) [WT1+WT2+WT3+WT4] | 2000 | 2000 | 0/0 | 31.18s | 94.93s¹ | 3.0× |  |
+| PASS | C3 | WT1 warm run, concurrently with WT2 [WT1] | 0 | 0 | 0/0 | 0.52s | 48.40s | 93.4× | yes |
+| PASS | C3 | WT2 edited src/core/c22.ts, concurrently with WT1 [WT2] | 800 | 800 | 0/0 | 11.55s | 48.50s | 4.2× | yes |
 
 "plain vitest": the oracle run in the same state when the step has one, otherwise a plain run of the base commit.
 ¹ the same number of plain `vitest run`s started at the same moment in the same worktrees (total wall).
 
-#### remeda (subset; S4/S5 run as part of the S2–S6 chain): 17/17 steps passed
+#### remeda: 17/17 steps passed
 
 | | scenario | step | expected run | actual run | exit (exp/act) | vitest-cas | plain vitest | speedup | oracle |
 |---|---|---|---:|---:|:---:|---:|---:|---:|:---:|
-| PASS | S1 | WT1 cold run [WT1] | 195 | 195 | 0/0 | 3.51s | 3.40s | 1.0× |  |
-| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.19s | 3.38s | 17.8× | yes |
-| PASS | S2 | WT2 edits leaf src/capitalize.ts [WT2] | 7 | 7 | 0/0 | 3.14s | 3.40s | 1.1× | yes |
-| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.20s | 3.40s | 17.1× | yes |
-| PASS | S3 | WT2 edits core src/internal/purryByArity.ts (98 dependents) [WT2] | 98 | 98 | 0/0 | 3.26s | 3.39s | 1.0× | yes |
-| PASS | S4 | WT1 applies the identical edits [WT1] | 0 | 0 | 0/0 | 0.19s | 3.40s | 17.5× | yes |
-| PASS | S5 | WT1 applies a different edit to the core file [WT1] | 98 | 98 | 0/0 | 3.28s | 3.40s | 1.0× | yes |
-| PASS | S6 | WT2 reverts its edits [WT2] | 0 | 0 | 0/0 | 0.19s | 3.40s | 18.0× | yes |
-| PASS | S6 | WT1 (reverted) run [WT1] | 0 | 0 | 0/0 | 0.20s | 3.39s | 17.3× | yes |
-| PASS | S7 | WT2 edits test file src/capitalize.test.ts [WT2] | 1 | 1 | 0/0 | 0.26s | 3.38s | 12.9× | yes |
-| PASS | S7 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.19s | 3.38s | 17.8× | yes |
-| PASS | S7 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.19s | 3.39s | 17.9× | yes |
-| PASS | S10 | WT2 breaks src/capitalize.ts (7 dependents) [WT2] | 7 | 7 | 1/1 | 0.27s | 3.26s | 11.9× | yes |
-| PASS | S10 | WT2 re-run: still executed (never cached) [WT2] | 7 | 7 | 1/1 | 0.28s | 3.40s | 12.0× |  |
-| PASS | S10 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.19s | 3.40s | 18.2× |  |
-| PASS | S10 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.18s | 3.40s | 18.4× |  |
-| PASS | C1 | 2 worktrees cold at once (split 39/156) [WT1+WT2] | 195 | 195 | 0/0 | 3.85s | 3.88s¹ | 1.0× |  |
+| PASS | S1 | WT1 cold run [WT1] | 195 | 195 | 0/0 | 3.58s | 3.41s | 1.0× |  |
+| PASS | S1 | WT2 run (same commit, shared store) [WT2] | 0 | 0 | 0/0 | 0.21s | 3.46s | 16.6× | yes |
+| PASS | S2 | WT2 edits leaf src/capitalize.ts [WT2] | 7 | 7 | 0/0 | 3.19s | 3.39s | 1.1× | yes |
+| PASS | S2 | WT1 run (unedited) [WT1] | 0 | 0 | 0/0 | 0.21s | 3.41s | 16.0× | yes |
+| PASS | S3 | WT2 edits core src/internal/purryByArity.ts (98 dependents) [WT2] | 98 | 98 | 0/0 | 3.34s | 3.40s | 1.0× | yes |
+| PASS | S4 | WT1 applies the identical edits [WT1] | 0 | 0 | 0/0 | 0.21s | 3.40s | 16.2× | yes |
+| PASS | S5 | WT1 applies a different edit to the core file [WT1] | 98 | 98 | 0/0 | 3.33s | 3.38s | 1.0× | yes |
+| PASS | S6 | WT2 reverts its edits [WT2] | 0 | 0 | 0/0 | 0.21s | 3.40s | 16.3× | yes |
+| PASS | S6 | WT1 (reverted) run [WT1] | 0 | 0 | 0/0 | 0.21s | 3.39s | 16.1× | yes |
+| PASS | S7 | WT2 edits test file src/capitalize.test.ts [WT2] | 1 | 1 | 0/0 | 0.29s | 3.38s | 11.7× | yes |
+| PASS | S7 | WT2 re-run [WT2] | 0 | 0 | 0/0 | 0.21s | 3.41s | 16.2× | yes |
+| PASS | S7 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.20s | 3.40s | 16.7× | yes |
+| PASS | S10 | WT2 breaks src/capitalize.ts (7 dependents) [WT2] | 7 | 7 | 1/1 | 0.29s | 3.26s | 11.3× | yes |
+| PASS | S10 | WT2 re-run: still executed (never cached) [WT2] | 7 | 7 | 1/1 | 0.30s | 3.41s | 11.5× |  |
+| PASS | S10 | WT1 still all hits [WT1] | 0 | 0 | 0/0 | 0.20s | 3.41s | 16.7× |  |
+| PASS | S10 | WT2 reverted [WT2] | 0 | 0 | 0/0 | 0.20s | 3.41s | 16.7× |  |
+| PASS | C1 | 2 worktrees cold at once (split 4/191) [WT1+WT2] | 195 | 195 | 0/0 | 3.90s | 3.90s¹ | 1.0× |  |
 
 "plain vitest": the oracle run in the same state when the step has one, otherwise a plain run of the base commit.
 ¹ the same number of plain `vitest run`s started at the same moment in the same worktrees (total wall).
-
-² C3/C4: the oracle runs are the two plain runs started together, so "plain vitest" is
-the wall time of one of two concurrent plain runs.
 
 ### Findings
 
-- **No false hit, no false miss, no file executed twice** in any of the 79 steps. Every
-  executed set matched the dependency graph exactly. Every oracle agreed, including
-  the failure scenarios:
-  - delete a module (S9): 79 rerun, 10 fail, exit 1;
-  - break a module (S10): 15 fail on synth-500, 7 on remeda;
-  - a diverged branch (S11);
-  - different edits of the same file made at the same moment in two worktrees (C4).
-- **Strict dirs, as designed (S8).** A new, unimported `bench_extra.ts` in
-  `src/features/f12/` reran the 99 test files that depend on any module in that
-  directory. With `--no-cas-strict-dirs`, nothing reran. Deleting a module (S9) reran
-  every dependent of its directory (79), of which only the module's 10 dependents
-  failed. The 69 that passed were recorded under the new listing, so the next run
-  executed exactly the 10 failing files again. Failures are never cached.
-- **Mid-run edits are caught (C5).** The dependency was rewritten with identical bytes
-  about 50 ms after the first test file started. All 202 dependents were reported as
-  "inputs changed during run" and not recorded, so the next run executed them again.
-  The run after that was all hits.
-- **Dedupe (C1/C2).** Each file executed exactly once across 2 or 4 worktrees.
-  - synth-2000: 2 worktrees 27.7 s against 48.1 s for 2 plain runs; 4 worktrees 30.7 s
-    against 93.7 s.
-  - The split is a race (1978/22; 134/0/1863/3): whoever claims first runs nearly
-    everything, and the others wait.
-  - remeda: C1 is no faster than two plain runs (3.85 s against 3.88 s). Two plain
-    3.4 s runs already overlap well on 12 cores, and the slow real-timer files
-    dominate either way.
-- **Bug found and fixed: report-writing reporters lost files under dedupe (C4).**
-  - **What happened.** When a process waits on another process's leases and then has
-    to run those files itself (C4: the other worktree's content differs), vitest-cas
-    starts a second Vitest run. Vitest writes the JSON report again for that run
-    (`JSON report written to …` twice), so `report.json` held only the last batch:
-    12 of the 202 files that executed in one worktree and 190 of 202 in the other.
-    The same applies to junit, html, tap and blob output, and to custom reporters.
-  - **Fix.** `src/runner.ts` adds `singleRunReporter()`. If any configured reporter is
-    not one of the terminal-only built-ins (`default`, `verbose`, `dot`, `basic`,
-    `tree`, `minimal`, `agent`, `hanging-process`), vitest-cas does not wait on other
-    processes' leases. It runs those files itself, in its single run, and logs
-    `not waiting on N files running elsewhere: the json reporter needs a single Vitest run`.
-  - **Cost.** Duplicate work on the machine instead of an incomplete report. It applies
-    only when such a reporter is configured and another process holds leases.
-    Terminal reporters keep the full dedupe behavior.
-  - **Tests.** Regression test 14 in `test/regressions.test.ts` checks that the report
-    lists both files; the old build fails it with `['a.test.ts']`. It also checks
-    that terminal reporters still wait. C4 now runs twice: once with `dot` (the
-    waiting path) and once with `--reporter=json`, which asserts a complete report
-    and no second batch.
-  - **Gates.** `pnpm build && pnpm test` (200 tests), `pnpm tsc --noEmit -p tsconfig.json`
-    and `pnpm test:matrix` (11/11 Vitest × Vite combinations) are green.
-- **Performance note, not a correctness issue (C4).** Leases are per manifest key, that
-  is per (toolchain, project, file, pool), not per content. When two worktrees run
-  *different* edits of the same files at the same time, one of them waits for the
-  other's batch before running its own: 5.96 s against 3.10 s for 202 files. The
-  results are correct. Keying leases on the content key would remove the wait but
-  needs the dependency list first. Not changed.
-- **Speedups.**
-  - Hits in a second worktree: 28× (synth-500), 55× (synth-2000), 18× (remeda).
-  - A leaf edit: 18× on synth-500 and 41× on synth-2000, but 1.1× on remeda. remeda's
-    reruns include the real-timer suites behind the `remeda` barrel; see the remeda
-    benchmark above.
-  - Changes that invalidate everything cost the same as plain vitest, plus 2–5%:
-    a config change (S12), a lockfile change (S13), a new `VITEST_CAS_ENV` value (S14).
+- **No false hit, no false miss, no file executed twice** in any of the 89 steps. Every
+  executed set matched the dependency graph exactly and every oracle agreed, including
+  the failure scenarios (S9: 79 rerun, 10 fail; S10: 15 fail on synth-500, 7 on remeda),
+  a diverged branch (S11), different edits of one file at once (C4) and real package
+  bumps (S15).
+- **Lockfile changes, before → after.** Before this round any lockfile change reran all
+  500 files (S13). Now a change outside every lock entry reruns nothing (0.22 s instead
+  of 6.4 s), bumping `left-pad`, which no test imports, reruns nothing, bumping `ms` reruns
+  exactly the 20 test files that import it (0.67 s), and bumping `vitest` reruns all 500.
+  `--cas-lockfile=whole` restores the old behavior.
+- **C4, before → after.** Leases used to be per manifest key, so with two different edits
+  of the same file one worktree waited for the other's batch and then ran its own
+  (5.96 s and 3.10 s). Leases are now per content key: neither waits, both run their 202
+  files at once and finish together (5.32 s and 5.28 s on the shared 12 cores; 11.7 s for
+  two plain runs). The total is 11% lower; the faster worktree is slower because the
+  two runs share the CPU.
+- **Strict dirs, as designed (S8).** A new, unimported `bench_extra.ts` reran the 99 test
+  files that depend on any module in its directory; with `--no-cas-strict-dirs`, nothing.
+- **Mid-run edits are caught (C5).** All 202 dependents of a file rewritten during the
+  run were reported as "inputs changed during run" and not recorded.
+- **Dedupe (C1/C2).** Each file executed exactly once across 2 or 4 worktrees; the split
+  is a race (0/500, 477/0/0/23, 2000/0/0/0).
+- **Speedups.** Hits in a second worktree: 28× (synth-500), 54× (synth-2000), 17× (remeda).
+  A leaf edit: 16× / 40×, but 1.1× on remeda (its real-timer suites behind the barrel).
 
 ## Across machines (validated end to end)
 
@@ -530,13 +514,12 @@ the wall time of one of two concurrent plain runs.
 separate machines what `bench/worktrees.mjs` does for worktrees. The machines are
 Docker containers; the numbers below come from OrbStack 2.2.5 on the Apple M4 Pro
 (12 cores), linux/arm64. Raw data:
-[`bench/results/machines-2026-11-27.json`](bench/results/machines-2026-11-27.json)
-(tables: the matching `.md`). The same harness, run against the build before the
-fixes below (`--tgz`, scenarios M1/M6/M8, 3 reps), is in
-[`machines-2026-11-27-before-fix.json`](bench/results/machines-2026-11-27-before-fix.json).
+[`bench/results/machines-2026-11-28.json`](bench/results/machines-2026-11-28.json)
+(tables: the matching `.md`). The previous run (before the features of this round) is
+[`machines-2026-11-27`](bench/results/machines-2026-11-27.md).
 
 ```sh
-pnpm build && pnpm bench:machines                 # all scenarios, 5 reps, ~25 min
+pnpm build && pnpm bench:machines                 # all scenarios, 5 reps, ~50 min
 node bench/machines/run.mjs --only M2,M5 --reps 3
 node bench/machines/run.mjs --tgz old-vitest-cas.tgz --only M8   # measure another build
 node bench/machines/run.mjs --keep                # leave the containers up
@@ -547,257 +530,372 @@ node bench/machines/run.mjs --keep                # leave the containers up
 | | image | hostname | project path | local store |
 |---|---|---|---|---|
 | server | node 24.22.3 | `cas-server` | – | `vitest-cas serve`, storage `/srv/cas-store`, write token + read-only token |
-| A | node 24.22.3 | `machine-a` | `/home/a/work/synth-500/proj` | `/home/a/.cache/vitest-cas` |
-| B | node 24.22.3 | `machine-b` | `/srv/b/checkout-synth-500` | `/var/tmp/b-cas` |
-| C | node 22.23.5 | `machine-c` | `/opt/c/src/synth-500` | `/root/.cache/c-cas` |
+| A | node 24.22.3 | `machine-a` | `/home/a/work/<project>/proj` | `/home/a/.cache/vitest-cas` |
+| B | node 24.22.3 | `machine-b` | `/srv/b/checkout-<project>` | `/var/tmp/b-cas` |
+| C | node 22.23.5 | `machine-c` | `/opt/c/src/<project>` | `/root/.cache/c-cas` |
+| D | node **24.22.2** (patch differs from A) | `machine-d` | `/work/d/synth-100` | `/work/d-cas` |
+| E | node **24.21.0** (minor differs) | `machine-e` | `/work/e/p-synth-100` | `/work/e-cas` |
 | host | node 24.16.0, darwin | the Mac | `bench/.work/machines/host/…` | its own |
 
+- Projects: synth-500, synth-100, and **synth-100d** (synth-100 plus `ms@2.1.2`, imported
+  by the 20 test files of `test/f0/`, and `left-pad@1.2.0`, imported by nothing). Three
+  lockfile variants of synth-100d each bump one package (`left-pad` 1.3.0, `ms` 2.1.3,
+  `vitest` 5.1.1); they are generated with the base lockfile, in a node:24 container, and
+  the images' npm cache holds them, so a bump is a real `npm ci`.
 - `package-lock.json` is generated once, in a node:24 Linux container. Every machine
-  runs its own `npm ci` from it, so native esbuild/rollup binaries are Linux ones.
-- vitest-cas is the same `npm pack` tarball everywhere, unpacked into
-  `node_modules/vitest-cas`; it is not in the lockfile.
-- The project is committed with fixed git dates, so A, B and C have the same commit.
+  runs its own `npm ci` from it. vitest-cas is the same `npm pack` tarball everywhere,
+  unpacked into `node_modules/vitest-cas`; it is not in the lockfile.
+- The project is committed with fixed git dates, so all machines have the same commit.
   Edits travel between machines as real commits (`git format-patch | git am`).
-- Runs use `VITEST_CAS_REMOTE_URL`, `VITEST_CAS_TOKEN`, `VITEST_CAS_SIGNATURE_KEY`,
-  `VITEST_CAS_DIR` and `VITEST_CAS_TIMING=1`. Read-only runs add the read-only
-  token and `VITEST_CAS_REMOTE_READONLY=1`.
 - Latency and loss: `tc netem` on B's interface (one direction, so the delay is the
-  added RTT). Blackhole: `iptables -A OUTPUT -d <server> -p tcp --dport 3939 -j DROP` on B.
+  added RTT). Blackhole: `iptables DROP` on B. `serve --no-extensions` (new) makes the
+  server a plain Turborepo remote, to measure the per-key path third-party servers give.
 - Wall times are measured inside the container, without `docker exec` overhead.
 
-**Checks.** Every run is checked as in the worktree harness:
+**Checks.** Every run is checked as in the worktree harness: the exact executed set
+(the `bench-setup.ts` side channel) against the generator's dependency graph; the exit
+code and the failing set; Vitest's JSON report; vitest-cas's `served` line **with the
+local and remote counts**; and every executed file's passed-test count against a plain
+base run. Steps that change remote state also check the server's blob count or a digest
+of its whole storage. Key steps run a plain `vitest run` oracle in the same state.
+Benchmarks repeat a run 5 times (cold runs 3) and check every repetition.
 
-- the exact set of test files that executed (the `bench-setup.ts` side channel),
-  against the set computed from the generator's dependency graph;
-- the exit code, and the exact set of failing files;
-- Vitest's JSON report listing exactly the same files;
-- vitest-cas's `N/M served from cache (local L, remote R), running K` line, **with
-  the local and remote counts checked** (for example "local 498, remote 2");
-- the passed-test count of every executed file, against a plain base run.
-
-Steps that change remote state also check the server's blob count or a content
-digest of its whole storage. Key steps run a plain `vitest run` oracle in the same
-state: same pass/fail and passed-test count per file, same exit code. Benchmarks
-repeat a run 5 times (cold runs 3) and check every repetition.
-
-### Result: 153/153 checks passed
+### Result: 251/251 checks passed
 
 | | scenario | checks |
 |---|---|---:|
-| setup | plain base run per machine and project; A and B have the same commit, node, platform and lockfile at different paths | 8/8 |
+| setup | plain base run per machine and project; A and B have the same commit, node, platform and lockfile at different paths | 12/12 |
 | M1 | A cold, uploads; B (empty local store) gets 100% remote hits; timings | 26/26 |
 | M2 | B edits; A applies the commit and is served B's uploads (leaf, widely imported module, new test file, deleted test file, deleted module) | 12/12 |
 | M3 | A and B make different edits at the same moment, then pull each other's | 5/5 |
 | M4 | read-only developer | 8/8 |
-| M5 | wrong token, wrong signature key (reader and writer), tampered blobs (signed and unsigned), failing tests | 12/12 |
+| M5 | wrong token, wrong signature key (reader, and writer: self-check), tampered blobs (signed and unsigned), failing tests | 13/13 |
 | M6 | server down before the run (refused, name not resolving), killed mid-run, blackholed | 17/17 |
-| M7 | node 22, the darwin host, a changed lockfile: no sharing | 10/10 |
-| M8 | latency 0–500 ms RTT and 2% loss, both project sizes | 36/36 |
-| M9 | A and B run the same code at the same moment against an empty server | 6/6 |
+| M7 | node 22, the darwin host, a lockfile change outside every lock entry (default and `whole`) | 13/13 |
+| M8 | latency 0–500 ms RTT and 1/2/5% loss, batched and per-key, both project sizes | 66/66 |
+| M9 | A and B run the same code at the same moment, no dedupe | 6/6 |
 | X1 | warm local store, remote wiped | 4/4 |
-| X2 | backfill from the remote, then offline | 5/5 |
+| X2 | **offline queue**: results made with the server down are uploaded by the next run, or by `vitest-cas sync` | 11/11 |
 | X3 | stale local manifest: a test's dependency set changed on another machine | 4/4 |
+| M10 | **per-package lockfile keys**: real package bumps on B, then A | 10/10 |
+| M11 | **Node granularity**: patch / minor differences, `exact`, `major` | 8/8 |
+| M12 | **`serve --signature-key`**: wrong-key writer, forged PUTs | 10/10 |
+| M13 | **`--cas-remote-dedupe`**: same cold code at once, holder killed, failing file held by the other machine | 26/26 |
 
-All of these scenarios also passed (85/85) on the build before the fixes: the old
-build was not wrong, only slow and noisy in the cases described under Findings.
+X2 was re-run alone once: its first expectations counted manifest re-uploads that the
+queue flush now skips (fix 5 below); see `x2Rerun` in the JSON.
 
-**What the steps showed** (synth-500 unless noted; N = 500):
+### Before → after (this round)
 
-- **M1.** A's cold run uploaded exactly 1000 blobs (a result and a manifest per file).
-  B, at a different path with an empty store, executed 0 files with "local 0,
-  remote 500" and backfilled 1000 blobs. Its next run was local 500 / remote 0.
-  Hit-only runs left the server unchanged.
-- **M2.**
-  - B's leaf edit reran exactly its 2 dependents, and the server grew by exactly 2
-    blobs (manifests are updated in place). A applied the commit and executed 0, with
-    local 498 / remote 2.
-  - Core edit (202 dependents): B ran 202, then A got remote 202.
-  - New test file: B ran only it, then A got remote 1.
-  - Deleted test file: 0 executed on either machine.
-  - Deleted module (`src/features/f0/m16.ts`): B reran the 78 test files depending on
-    that directory. 9 failed, exit 1, and only the 69 that passed were uploaded. A then
-    executed exactly the 9 failing files and got the 69 as remote hits. The oracle agreed.
-- **M3.** A edited `c37` (93 dependents) while B edited `c38` (107; 19 depend on both),
-  started at the same moment. Each ran exactly its own set. A then pulled B's commit
-  and ran only the 19 files depending on both, with remote 88 (B's). B pulled A's
-  commit and ran 0, with remote 93. The oracle agreed both times.
-- **M4.** With the read-only token and `VITEST_CAS_REMOTE_READONLY=1`, B got 500
-  remote hits. Its edit's 2 dependents ran and were recorded locally only. The
-  server's content digest did not change, and A, with the same edit, ran the 2 files
-  itself. With the read-only token but *without* the flag, the run still passed, the
-  digest did not change, and there was exactly one 403 message.
-- **M5.**
-  - Wrong token: all 500 ran and passed, the server was unchanged, one 401 message.
-  - Wrong signature key, read-only: all 500 ran, one signature warning.
-  - Wrong key on a **writer**: its uploads replaced A's artifacts under the same
-    keys, so A with the right key and an empty store then ran all 500. A cache wipe,
-    never a false pass (see Findings).
-  - Tampering, signed: the server's result for `t11` was edited and still valid
-    JSON; `t12`'s manifest had a byte appended. B ran exactly those 2 and got 498
-    remote hits. B's re-upload healed the server: A then got remote 500.
-  - Tampering, unsigned: a garbage result for one file and another file's valid
-    record in a second file's slot. Exactly those 2 ran.
-  - Failing tests: A broke a module and its 15 dependents failed. Nothing was
-    uploaded (blob count unchanged). B, with the same commit, ran the 15 and they
-    failed. No failure ever became a hit.
-- **M6.**
-  - Server process stopped (connection refused), or container stopped (name does
-    not resolve): B ran everything, exit 0, with no measurable overhead (see table).
-  - Server killed while B ran the 202 dependents of a core edit (10 of them had
-    started): exit 0, the 202 were recorded locally, uploads failed open. The next run
-    was local 500 with the server still down. After the restart the server had not
-    gained a blob, and A with the same commit ran the 202 itself.
-  - Blackholed: see Findings.
-- **M7.**
-  - C (node 22): `explain` shows the fingerprints of A and C differ only in `node`.
-    C ran all 500 with 0 hits. The server then held 2000 blobs, both toolchains side
-    by side, and A was still 100% remote hits.
-  - The Mac host (darwin, node 24.16.0): its fingerprint differs from A's in
-    `platform` and `node`. After it uploaded to an empty server, B ran all 500 with
-    0 hits.
-  - A changed `package-lock.json` (one added newline): 0 hits, and `explain`
-    differs only in `lockfile`.
-- **M9.** A and B started cold at the same moment against an empty server. Both ran
-  all 500 (9.8 s each, both sharing the 12 cores; two plain runs side by side: 8.9 s).
-  The server ended with exactly 1000 blobs: identical keys, and a manifest with a
-  single dependency set. A third run on either machine with an empty local store was
-  remote 500.
-- **X1.** A warm local store against a wiped server: local 500, and the server stayed
-  empty. Hits never upload. A machine with an empty store then ran everything.
-- **X2.** After pulling, B was local 500 with the server down. An offline edit reran
-  its 2 dependents. Once the server was back, B stayed local 500, and A with the same
-  commit ran the 2 files. Offline results are never pushed later.
-- **X3.** A made `t19` import another module (`c49`) and committed. B, whose local
-  manifest for `t19` only had the old dependency set, got `t19` as a remote hit
-  through the merged manifest. B then edited `c49`: its 55 dependents plus `t19` ran.
-  The new dependency set was honored. The oracle agreed.
+| what | before (2026-11-27) | after |
+|---|---|---|
+| lockfile change that touches no lock entry (M7, S13) | 500/500 rerun | **0 rerun** (100% hits; `--cas-lockfile=whole`: 500/500) |
+| bump a package no test imports (M10, S15) | everything reruns | **0 rerun** |
+| bump `ms`, imported by 20 of 100 / 500 test files | everything reruns | **exactly those 20** (A then gets them as remote hits) |
+| bump `vitest` | everything reruns | everything reruns (toolchain) |
+| node 24.22.3 vs **24.22.2** (patch) | 0 hits | **100% hits** (default `minor`); `exact`: 0 hits |
+| node 24.22.3 vs **24.21.0** (minor) | 0 hits | 0 hits (default); `major`: 100% hits |
+| writer with the wrong signature key, server without verification (M5) | its uploads replaced A's: A then ran all 500 | **self-check: uploads nothing, A 100% remote hits** |
+| same, `serve --signature-key` (M12) | – | every PUT 403 `invalid_signature`, server unchanged, no canary written |
+| results made while the server was down (X2) | never uploaded: A ran them again | **uploaded by the next run** (or `sync`): A gets them as remote hits |
+| A and B cold, same code, same moment (M9 / M13) | both ran all 500: 9.6 s for both | `--cas-remote-dedupe`: each file once, **5.77 s for both** (splits 244/256, 236/264, 280/220); without it 10.05 s |
+| two worktrees, different edits of the same file at once (C4) | one waited for the other: 5.96 s / 3.10 s | no wait: 5.32 s / 5.28 s (both done in 5.32 s) |
+| remote hits, 20 ms + 2% loss, synth-100 / synth-500 (M8) | 1.27 s (plain 1.17 s) / 1.00 s | **0.34 s / 0.63 s** |
+| remote hits, 500 ms RTT, synth-500 | 9.26 s | **6.95 s** |
+| remote hits, 100 ms RTT, per-key (third-party remote) | 2.33 s (64 fetches in flight) | 2.40 s (64 pooled keep-alive connections) |
 
 ### Timings
 
-Medians of 5 runs (cold runs: 3), synth-500 (plain `vitest run` on B: 5.25 s):
+Medians of 5 runs (cold runs: 3), synth-500 (plain `vitest run` on B: 5.44 s):
 
-| run on B | before fix | after fix | plain vitest |
+| run on B | 2026-11-27 | now | plain vitest |
 |---|---:|---:|---:|
-| all remote hits (empty local store) | 0.49 s | **0.43 s** | 5.25 s (12×) |
-| all local hits, remote configured | 0.40 s | **0.23 s** | |
-| all local hits, no remote | 0.24 s | 0.23 s | |
-| A: cold run + upload to an empty server | 6.17 s | 5.87 s | 5.53 s (on A) |
-| A: cold run, no remote | 5.75 s | 5.64 s | |
-| cold, server refusing connections | 5.67 s | 5.67 s | |
-| cold, server name not resolving | 5.59 s | 5.63 s | |
-| all local hits, server refusing / not resolving | 0.27 s | 0.22 s | |
-| **all local hits, server blackholed** | **10.77 s** | **0.23 s** | |
-| **cold, server blackholed** | **15.61 s** | **8.58 s** | (cold, no remote: 5.62 s) |
-| a 2-file edit, server blackholed | 10.75 s | 3.36 s | |
+| all remote hits (empty local store) | 0.43 s | **0.29 s** | 5.44 s (19×) |
+| all local hits, remote configured | 0.23 s | 0.24 s | |
+| all local hits, no remote | 0.23 s | 0.24 s | |
+| A: cold run + upload to an empty server | 5.87 s | 5.89 s | 5.45 s (on A) |
+| A: cold run, no remote | 5.64 s | 5.78 s | |
+| cold, server refusing connections | 5.67 s | 5.66 s | |
+| cold, server name not resolving | 5.63 s | 5.64 s | |
+| all local hits, server refusing / not resolving | 0.22 s | 0.34 s | |
+| all local hits, server blackholed | 0.23 s | 0.23 s | |
+| cold, server blackholed | 8.58 s | 8.65 s | (cold, no remote: 5.67 s) |
+| a 2-file edit, server blackholed | 3.36 s | 3.35 s | |
 
-synth-100: remote hits 0.21 s, local hits 0.15 s, plain 1.17 s (5.6×).
+synth-100: remote hits 0.19 s, local hits 0.16 s, plain 1.17 s (6×). "Local hits, server
+refusing" is 0.1 s slower than before: the run now also tries to flush the (empty)
+upload queue and the signature canary before giving up on the remote.
 
-**Network cost (M8).** B's all-hit runs with added RTT between B and the server
-(synth-500 / synth-100; plain vitest 5.25 s / 1.17 s):
+**Network cost (M8).** B's all-hit runs with added RTT and loss between B and the server
+(synth-500 / synth-100; plain vitest 5.44 s / 1.17 s). "per-key" is the same server with
+`--no-extensions`, i.e. what a third-party Turborepo remote gives:
 
-| added RTT | remote hits, before | remote hits, after | local hits with remote, before | after |
+| added RTT | remote hits, 2026-11-27 | remote hits, batched (now) | remote hits, per-key (now) | local hits with remote (now) |
 |---|---:|---:|---:|---:|
-| 0 ms | 0.49 / 0.22 s | 0.43 / 0.21 s | 0.39 / 0.18 s | 0.22 / 0.14 s |
-| 10 ms | 1.17 / 0.40 s | 0.52 / 0.26 s | 0.72 / 0.29 s | 0.24 / 0.14 s |
-| 20 ms | 2.19 / 0.65 s | 0.70 / 0.32 s | 1.16 / 0.40 s | 0.23 / 0.14 s |
-| 50 ms | 4.34 / 1.19 s | 1.28 / 0.51 s | 2.50 / 0.70 s | 0.23 / 0.14 s |
-| 100 ms | 7.89 / 1.96 s | 2.33 / 0.84 s | 4.33 / 1.17 s | 0.23 / 0.14 s |
-| 200 ms | 14.19 / 3.50 s | 4.14 / 1.34 s | 7.69 / 1.98 s | 0.23 / 0.14 s |
-| 300 ms | 20.82 / 5.04 s | 5.86 / 1.83 s | 10.98 / 2.78 s | 0.22 / 0.14 s |
-| 500 ms | 33.94 / 8.03 s | 9.26 / 2.84 s | 17.60 / 4.38 s | 0.23 / 0.14 s |
-| 20 ms + 2% loss | 2.56 / 0.81 s | 1.00 / 1.27 s | 1.47 / 0.46 s | 0.22 / 0.14 s |
+| 0 ms | 0.43 / 0.21 s | 0.30 / 0.17 s | 0.36 / 0.19 s | 0.23 / 0.15 s |
+| 10 ms | 0.52 / 0.26 s | 0.41 / 0.24 s | – | 0.23 / 0.15 s |
+| 20 ms | 0.70 / 0.32 s | 0.64 / 0.37 s | 0.65 / 0.31 s | 0.24 / 0.15 s |
+| 50 ms | 1.28 / 0.51 s | 1.02 / 0.55 s | 1.38 / 0.55 s | 0.23 / 0.15 s |
+| 100 ms | 2.33 / 0.84 s | 1.82 / 0.88 s | 2.40 / 0.94 s | 0.23 / 0.15 s |
+| 200 ms | 4.14 / 1.34 s | 2.87 / 1.48 s | – | 0.23 / 0.15 s |
+| 300 ms | 5.86 / 1.83 s | 4.40 / 1.78 s | 6.14 / 2.35 s | 0.22 / 0.15 s |
+| 500 ms | 9.26 / 2.84 s | 6.95 / 3.29 s | – | 0.22 / 0.15 s |
+| 20 ms + 1% loss | – | 0.62 / 0.36 s | 0.87 / 0.55 s | 0.22 / 0.15 s |
+| 20 ms + 2% loss | 1.00 / 1.27 s | **0.63 / 0.34 s** | 1.35 / 1.34 s | 0.22 / 0.15 s |
+| 20 ms + 5% loss | – | 0.64 / 0.37 s | 1.40 / 1.55 s | 0.23 / 0.15 s |
 
-- **Break-even (remote hits as slow as plain vitest).** Before the fixes: about 63 ms
-  RTT (synth-500) and 49 ms (synth-100). After: about 265 ms and 165 ms. A remote
-  across a continent (~100 ms) is now 2.3× faster than running on synth-500. It
-  used to be 1.5× slower.
-- **Throughput** of the lookup phase, all remote hits: 1650 files/s on the LAN
-  (before: 1370), and 227 files/s at 100 ms RTT (before: 65). Each remote hit is
-  two sequential round trips (manifest, then result), with 64 in flight (before: 16).
-- **Loss.** A lost SYN costs Linux's 1 s initial retransmission timeout, and a run waits
-  for its slowest lookup. With 64 connections opened at once instead of 16, at least
-  one of them loses its SYN in most runs at 2% loss: the synth-100 median rose from
-  0.81 s to 1.27 s, slightly above plain vitest's 1.17 s. On synth-500 the higher
-  concurrency still wins (2.56 s → 1.00 s). Not changed.
-- With a warm local store, latency no longer matters at all (0.23 s at any RTT),
-  where it used to cost one round trip per test file.
+- **Loss no longer hurts.** Batched reads need two or three connections instead of 64, so
+  a lost SYN (Linux's 1 s initial retransmission timeout) is rare: synth-100 at 2% loss
+  went from 1.27 s (slower than plain vitest) to 0.34 s, and 5% loss costs nothing
+  measurable over no loss. The per-key path still opens up to 64 connections and pays
+  the lost-SYN second at 2–5% loss.
+- **Latency.** Batched lookups of 500 files cost about 2·⌈500/256⌉ requests; at 500 ms
+  RTT that is 6.95 s against 9.26 s before. On synth-100 the batched and the old path
+  are within noise. Break-even with plain vitest is now beyond 500 ms RTT on synth-500
+  and about 160 ms on synth-100.
+- **Per-key is as fast as the old fetch path, not faster.** With the pool at 8
+  connections (the first default of this round) it was much slower: 3.60 / 7.73 / 14.20
+  / 40.02 s at 20 / 50 / 100 / 300 ms RTT (synth-500), and at 500 ms RTT batched lookups
+  failed (bug 2 below). The default is now 64; an explicit
+  `VITEST_CAS_REMOTE_CONNECTIONS=64` measured the same (2.40 s at 100 ms).
+- With a warm local store, latency does not matter (0.22–0.24 s at any RTT or loss).
+
+**New scenarios, in detail** (synth-100d / synth-100 / synth-500):
+
+- **M10, lockfile.** `explain` lists `(package) ms` for `test/f0/t0.test.ts` and no package
+  for `test/f1/t0.test.ts`. B bumps `left-pad` (real `npm ci`): 100/100 remote hits, the
+  same fingerprint as A, oracle agrees. B bumps `ms`: exactly the 20 `test/f0` files ran
+  (80 local hits); A applies that commit (`git am` + `npm ci`): 0 ran, 80 local + 20 remote.
+  B bumps `vitest`: 100 ran, `explain` differs in `vitest` and `lockfile` only. With
+  `--cas-lockfile=whole` the `left-pad` bump reran all 100 and the base lockfile hit A's
+  whole-mode results.
+- **M11, Node.** D (24.22.2) has A's fingerprint (node part `v24.22`): 100% remote hits,
+  oracle agrees. With `VITEST_CAS_NODE=exact` the node part is `v24.22.2`: 0 hits. E
+  (24.21.0) differs from A only in the node part: 0 hits; with `major` on both, E gets
+  100% of A's results.
+- **X2, offline queue.** Server stopped, B edits a leaf: 2 files ran, 4 keys queued (a
+  result and a manifest each). Server back: B's next run is all local hits and uploads
+  the 2 results (the 2 manifests were already on the server with the same dependency
+  sets: skipped); the server gained exactly 2 blobs, the queue is empty, and A then gets
+  the 2 files as remote hits. Second edit: `vitest-cas sync` with the server down exits 1
+  and keeps 10 entries; with the server back it uploads 5 results, skips 5 manifests and
+  exits 0; A gets those 5 as remote hits.
+- **M12, `serve --signature-key`.** A wrong-keyed writer on an empty verifying server
+  (nothing for its self-check to compare with) runs all 500 and gets one
+  `invalid_signature` error; the server stores nothing, not even the canary. The right
+  key uploads 1000 blobs and the canary. A forged `PUT` over an existing result, with a
+  wrong tag or none, gets `403 invalid_signature` and the storage digest is unchanged;
+  B then gets 500 remote hits. A wrong-keyed writer with an edit against the populated
+  server rejects every artifact, runs all 500 and uploads nothing.
+- **M13, cross-machine dedupe.** A and B start the same cold code at the same moment:
+  each file ran exactly once across both in all 3 repetitions, split 244/256, 236/264,
+  280/220, both done in 5.77 s (median) against 10.05 s without dedupe. **Holder killed:**
+  A is SIGKILLed 2 s after B starts (lease TTL 3 s); B gets A's finished chunks as remote
+  hits (88), waits on the 176 files A held, and runs 412 files itself in 6.12 s; the
+  server ends with exactly 2N blobs. **Failing file:** A holds the leases of 15 slow
+  failing files; B waits on all 15, finds no result once A releases them, runs them
+  itself and they fail on B too (exit 1, oracle agrees); nothing is uploaded.
 
 ### Findings
 
-No false hit, no false miss and no file executed twice in any of the 153 checks.
-Every oracle agreed. These cases deliberately do not share results:
+No false hit, no false miss and no file executed twice in any of the 251 checks.
+Every oracle agreed. By design:
 
-- **A different toolchain shares nothing**, by design: Node version (exact, patch
-  included), platform, arch, Vitest version and lockfile are part of every key
-  (M7). The darwin host and Linux machines never share. CI and developers share
-  only when they run the same Node build on the same OS and arch.
-- **No cross-machine dedupe** (M9). Dedupe works through the local store's leases.
-  Two machines running the same new code at the same moment both run it. They write
-  identical keys, so the server stays consistent and later runs hit.
-- **Hits and offline results are never uploaded later** (X1, X2). A remote that
-  lost data is refilled only by runs that execute the files.
-- **A writer with the wrong signature key wipes the cache for everyone else**
-  (M5). Keys do not depend on the signature key, so its correctly-keyed but
-  wrongly-tagged uploads replace the good artifacts. Readers reject them and rerun:
-  never a false pass, but misses until a correct writer runs again. Documented in
-  the README.
-
-Bugs found and fixed. Regression tests are in `test/store.remote.test.ts` and
-`test/e2e.remote.test.ts`. Nine of them fail on the old build. The tenth, "once the
-remote has answered, the full timeout applies", guards the new short timeout and
-passes on both builds. The early exit after abandoned connects is checked end to end
-by M6c only: a connection attempt that hangs needs dropped packets, which a portable
-unit test cannot produce.
-
-1. **A blackholed remote delayed runs by 10–20 s (M6c).** With packets to the server
-   dropped, connections hang until the 10 s request timeout, and four things
-   compounded:
-   - **Workers kept issuing requests after failing.** Up to 16 lookups were in
-     flight. A worker whose request had failed immediately started its next one,
-     while the "3 consecutive failures" rule had not tripped yet, so those requests
-     waited another full 10 s: 20 s of lookups on a cold run.
-   - **Disabling did not abort requests already in flight.**
-   - **A warm local store still waited 10 s**, because every lookup also fetched the
-     remote manifest (finding 2).
-   - **The process stayed alive afterwards.** Aborting a `fetch` does not cancel
-     undici's connection attempt, so the process lived on until undici's own 10 s
-     connect timeout. With the first fixes in place, a 2-file edit took 13.3 s although
-     its work was done after 6.4 s.
-
-   Fixes, all in `src/store/remote.ts` unless noted:
-   - until the remote has answered once in the process, a request times out after
-     3 s, and such a timeout disables the remote at once;
-   - disabling aborts every request in flight;
-   - the CLI exits as soon as its output is flushed when requests were abandoned
-     (`src/cli.ts`, `RunCachedResult.remoteAbandoned`).
-
-   Result: warm local store 10.77 s → 0.23 s; cold 15.61 s → 8.58 s (+3 s over no
-   remote); a 2-file edit 10.75 s → 3.36 s.
-   Connection refused and unresolvable names were already fast, and stay so.
-2. **Lookups were not local-first for manifests (M1, M8).** Every lookup read the
-   remote manifest too, even when the local store had a hit: one round trip per test
-   file on every warm run (4.3 s instead of 0.23 s at 100 ms RTT).
-   - **Fix.** `inspect` tries the local store alone first, and consults the remote
-     only on a local miss. Explain and recording still merge both tiers.
-   - **Also.** With a remote, lookups and records run 64 at a time instead of 16
-     (`src/runner.ts`).
-3. **Log floods.**
-   - A wrong token printed 2000 `HTTP 401` lines for 500 files. Now a 401/403 on a
-     read disables the remote with one message. A 401/403 on a write (read-only
-     token without `VITEST_CAS_REMOTE_READONLY`) disables uploads with one message,
-     and reads keep working.
-   - A wrong signature key printed 1000 warnings. Signature and missing-tag
-     warnings are now logged once per run.
+- **A different toolchain shares nothing**: Node major.minor (by default), platform,
+  arch, Vitest version and the toolchain lock entries are part of every key (M7, M10,
+  M11). The darwin host and Linux machines never share.
+- **Hits are never uploaded** (X1): a remote that lost data is refilled only by runs
+  that execute the files. Results that failed to upload are queued and pushed later (X2).
 
 ### Caveats
 
 - The machines are containers on one host. They have separate filesystems, node
-  installs and network stacks, but share the CPU, so the concurrent scenarios (M3,
-  M9) contend for the same 12 cores. "Latency" is netem on one interface of a
-  virtual network: no TLS, no real WAN jitter, and loss only in B's direction.
-- remeda was not run across machines; the synthetic projects have an exact
-  dependency graph to check against, which is what the oracle needs.
-- The local stores sit on the containers' overlay filesystems, not on a real disk.
+  installs and network stacks, but share the CPU, so the concurrent scenarios (M3, M9,
+  M13) contend for the same 12 cores. "Latency" is netem on one interface of a virtual
+  network: no TLS, no real WAN jitter, and loss only in B's direction. See
+  [Across real machines over a WAN](#across-real-machines-over-a-wan-github-runners-server-on-another-continent)
+  for a real one.
+- remeda was not run across machines; the synthetic projects have an exact dependency
+  graph to check against.
+
+## Across real machines over a WAN (GitHub runners, server on another continent)
+
+[`bench/real/`](bench/real/) runs the cross-machine scenarios on **separate GitHub-hosted
+VMs** (`ubuntu-24.04` x64, 2 vCPUs, node 24.16.0 pinned), against `vitest-cas serve` on the
+author's Mac in Australia behind a cloudflared quick tunnel. That is a real WAN: **~250 ms
+RTT** from the US runners (193 ms from the west coast). Raw data and the full write-up:
+[`bench/results/real-machines-2026-11-27.json`](bench/results/real-machines-2026-11-27.json),
+[`.md`](bench/results/real-machines-2026-11-27.md).
+Each checked run is checked as in the container harness: the exact executed set from the
+generator's dependency graph, the served line's local/remote counts, the exit code, the JSON
+report, and the server's blob counts. That gave **92/97 checked runs passed**:
+
+| | scenario | result |
+|---|---|---|
+| R1 | A cold run uploads 1000 blobs; B (another VM, empty store) | 100% remote hits, nothing uploaded. PASS |
+| R2 | B edits a leaf / a module with 202 dependents; C applies the commits | exactly the dependents ran; C 100% hits. PASS |
+| R3 | two VMs, same cold code, same moment | with `--cas-remote-dedupe` each file ran exactly once across both (3/3 reps). PASS |
+| R4 | batched vs per-key lookups at 250 ms RTT | batched PASS; **per-key FAIL (bug: timeouts counted while queued in the pool)** |
+| R5 | Mac (darwin-arm64) writes, linux runner reads | 0 hits; fingerprints differ only in platform/arch. PASS |
+| R6 | offline queue: refused / blackholed, then next run / `vitest-cas sync` | `sync` PASS; the next run uploads only what fits in its 5 s budget |
+
+| synth-500 (2-vCPU runner) | time |
+|---|---:|
+| plain `vitest run` | 61.4 s |
+| all remote hits at ~250 ms RTT (batch-get) | **2.57 s (24×)** |
+| all remote hits, per-key GETs | 70.6 s (remote disabled by the bug, then ran everything) |
+| cold run + upload | 107.7 s (cold without remote: 60.6 s; uploads are on the critical path) |
+
+synth-100: plain 12.2 s, remote hits 1.44 s (8.5×), per-key 7.2 s. Lookup throughput:
+219 files/s batched (synth-500) vs 14 files/s per key (synth-100).
+
+Findings:
+
+- **Bug.** `TurboRemoteStore` starts each request's timeout before the request waits for one
+  of the 8 pooled sockets. At WAN RTT, queued per-key lookups time out unsent, and the
+  remote disables itself. Fix: start the timer on `socket`
+  (`bench/real/fix-pool-timeout.patch`, repro `bench/real/repro-pool-timeout.mjs`).
+- **Uploads block the run.** Per file, a manifest merge read, a result PUT and a manifest
+  PUT happen between Vitest batches: +47 s on synth-500 at 250 ms.
+- **The queue flush budget (5 s) is too small for a WAN** (140 of 200 blobs), and the queue
+  re-uploads blobs the server already has.
+- **Remote dedupe is correct but splits work unevenly.** The first 256-key claim wins
+  everything, so the second machine mostly waits (splits 480/20, 0/500, 256/244). Only
+  the even split halved the wall time.
+
+Caveat: the RTT includes the Cloudflare tunnel (two edges plus QUIC to a home connection);
+a server in the CI region is much closer to the container-LAN numbers above.
+
+**Status after this round** (fixed and re-measured in containers, **not yet re-measured on
+GitHub**): the pool-timeout bug (bug 1 above; the repro now gets 500/500), uploads off the
+critical path (bug 6), the queue flush budget and redundant re-uploads (bug 5), uneven
+dedupe splits (bug 7) and the 30+ batch requests per 500 lookups (bug 4). The default
+pool is now 64 connections (bug 3).
+
+## Mutation oracle on real projects
+
+[`bench/mutation.mjs`](bench/mutation.mjs) (`pnpm bench:mutation`) needs no dependency graph,
+so it runs on real projects. The property: **vitest-cas never serves from its cache a test
+file whose result would change.** Per trial, starting from a clean checkout and a warm
+store (all hits):
+
+1. apply a seeded random mutation ([`bench/mutation/mutators.mjs`](bench/mutation/mutators.mjs)):
+   a top-level throw or a semantic change in a source module, a shadowing `.js` file, a new
+   file, a tsconfig / package.json / JSON fixture / asset / `.d.ts` / setup file / config /
+   `.env` change, a new file in an `import.meta.glob` directory;
+2. `vitest-cas run --reporter=json`, then plain `vitest run --reporter=json` on the same
+   tree (the oracle);
+3. every file whose result (status and passed/failed/skipped/todo counts) differs from
+   the clean baseline must not have been served from the cache. One that was is a
+   violation; it is confirmed by a second plain run and recorded with its patch and the
+   output of `vitest-cas explain`;
+4. a fifth of the trials also apply the mutation in a second git worktree sharing the
+   store: a file failing under the mutation must run there too.
+
+An overlay commit adds a test with a JSON fixture, raw assets, a CSS import, an
+`import.meta.glob` directory and a `.d.ts`, so every mutation kind has a target.
+
+```sh
+pnpm build && pnpm bench:mutation                              # 3 projects x 150 trials, ~75 min
+node bench/mutation.mjs --projects jotai --only-trials 60      # replay one trial (same seed)
+node bench/mutation.mjs --projects jotai,remeda --trials 6 --shared 0.5 \
+  --kinds glob-new-file,shadow-js,new-file --cas-args=--no-cas-strict-dirs   # negative control
+```
+
+### Result: 0 violations in 450 trials, recall 100%
+
+Seed 1, 150 trials per project ([`mutation-2026-11-27-v2.md`](bench/results/mutation-2026-11-27-v2.md);
+the run before this round's features, [`mutation-2026-11-27.md`](bench/results/mutation-2026-11-27.md),
+gave the same counts):
+
+| project | vitest | test files | trials | effective | changed files | violations | recall | precision | wasted (cacheable) | exit mismatches | median cas / plain |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| remeda `b7d47c0` | 5.0.5 | 196 | 150 | 83 | 1551 | 0 | 100.0% | 15.0% | 4333 (4333) | 0 | 0.4s / 3.4s |
+| valibot `40fae94` | 4.1.8 | 281 | 150 | 77 | 4949 | 0 | 100.0% | 34.7% | 5093 (5093) | 0 | 2.5s / 12.8s |
+| jotai `49d91d5` | 5.1.0 | 44 | 150 | 82 | 966 | 0 | 100.0% | 34.2% | 1858 (1858) | 0 | 1.4s / 3.0s |
+
+- **effective**: trials where at least one test file changed result under plain Vitest.
+  **recall**: changed files vitest-cas ran (did not serve from cache); must be 100%.
+  **precision**: files vitest-cas ran whose result did change / files it ran.
+  **wasted**: ran with an unchanged result.
+- Every warm check of the clean tree (every 25 trials) ran 0 files. 98 shared-worktree
+  trials: every failing file ran in the second worktree too. 0 exit-code mismatches.
+- **Precision is low by design.** Most wasted reruns are conservative keys: a
+  `tsconfig*.json` or `package.json` edit, a shadowing `.js` sibling or a new file in a
+  dependency's directory reruns every test that depends on that directory (strict
+  directory inputs), though the edit rarely changes a result. Semantic edits rerun the
+  importers of a module whose change most of them do not observe.
+- **Negative control** ([`-negative-control-v2.md`](bench/results/mutation-2026-11-27-negative-control-v2.md)):
+  the same harness with `--no-cas-strict-dirs`, restricted to the mutation kinds strict
+  dirs exist for, found **7 violations** in 12 trials (jotai 1, remeda 6: new files
+  matched by `import.meta.glob`, `.js` files shadowing `.ts` modules), recall 0%, and
+  exited 1. The oracle does catch false hits.
+
+**jotai trial 60 (timeout in the first run).** The mutant (`prev[2] === atom` →
+`prev[3] === atom` in `useAtomValueRaw.ts`) makes a render loop allocate until a Vitest
+worker runs out of heap. Replayed with a 15-minute limit: vitest-cas 304.5 s, plain
+vitest 308.6 s, both exit 1 after the same worker OOM (`FATAL ERROR: Ineffective
+mark-compacts near heap limit`), and vitest-cas logs `not recording results: the run had
+unhandled errors`. vitest-cas handles a crashed worker exactly like plain Vitest (no hang,
+no lease wait, no retry); the first run's 300 s per-process limit simply fell on a run
+that takes ~300 s either way. The harness default is now 600 s, and trial 60 completed
+in this run.
+
+## Bugs found in this round
+
+All have regression tests in `test/remote.features.test.ts` or `test/e2e.remote-features.test.ts`
+that fail on the code before the fix.
+
+1. **Request timeouts counted time spent queued for a pooled connection** (container M8
+   per-key at 300 ms RTT with 8 connections, and the GitHub run, R4: 88 of 500 hits). The
+   10 s timeout started when a request was created, but requests then waited for one of
+   the pool's connections; at WAN latency queued lookups timed out unsent, three failures
+   disabled the remote and every file ran. **Fix:** the store queues requests for a
+   connection slot itself and starts each timeout when the request gets one
+   (`src/store/remote.ts`; equivalent to `bench/real/fix-pool-timeout.patch`).
+   `bench/real/repro-pool-timeout.mjs` (250 ms, 500 keys, per-key): 500/500 hits in 2.1 s.
+   Tests: "time spent waiting for a pooled connection does not count", "a delaying proxy
+   in front of serve: 200 queued per-key GETs on 4 connections all hit".
+2. **The 3 s first-contact timeout aborted large batch responses** (M8, 500 ms RTT: half
+   of the 500 files missed, 45 s). The short timeout guards against a remote that never
+   answers, but it covered the whole response, and a 256-key batch body takes several
+   round trips at 500 ms. **Fix:** it ends when the response headers arrive; the body
+   gets the full timeout. Test: "applies until the response starts, not to a slow body".
+3. **8 pooled connections made per-key lookups and uploads 6× slower than before**
+   (M8 per-key at 100 ms: 14.2 s against 2.3 s for the previous build). Batched reads
+   need few connections, but a third-party remote gets one `GET` per key and every upload
+   is one `PUT` per key. **Fix:** default `VITEST_CAS_REMOTE_CONNECTIONS` 64 (batched
+   reads still use two or three, which is what made loss cheap).
+4. **Batch coalescing sent 30+ requests for 500 lookups** (GitHub run). Lookups ran 256 at
+   a time, so the second half started one by one as earlier ones finished, and a fixed
+   2 ms window flushed each trickle as its own batch. **Fix:** 1024 lookups in flight
+   with a remote, and a batch waits until no key arrived for 2 ms or 20 ms after its first
+   key. Test: "keys that trickle in share one batch" (old code: 15 requests for 30 keys).
+5. **The upload queue re-uploaded what the server had and ran out of time** (GitHub run:
+   136–150 redundant PUTs, all-local-hit runs 0.48 s → 5.49 s, 140 of 200 uploaded in
+   the 5 s budget). **Fix:** every queued entry is read from the remote first (batched)
+   and dropped when the remote holds the same bytes, or a manifest with nothing to add;
+   64 entries at a time; the end-of-run budget is 5 s + 50 ms per entry (60 s at most).
+   `vitest-cas sync` reports `already on the remote N`. Test: "flush skips entries the
+   remote already holds". (X2 caught the expectation change: manifests whose dependency
+   sets did not change are no longer re-uploaded.)
+6. **Uploads sat on the run's critical path** (GitHub run: cold synth-500 with a remote
+   107.7 s against 60.6 s without). **Fix:** recording writes the local store, then the
+   remote upload (result, remote manifest read, merged manifest) runs in the background
+   while the next batch runs and is awaited before the run exits; a remote lease is
+   released only after its file's upload. Test: "the record phase does not wait for
+   uploads (slow PUTs)".
+7. **Cross-machine dedupe split work unevenly** (M13 before: splits 500/0, 0/500, 500/0;
+   GitHub: 480/20, 0/500). The first machine claimed every lease in one request.
+   **Fix:** leases are claimed in chunks of max(16, 4 × maxWorkers), one Vitest batch per
+   chunk, the next chunk claimed while the current one runs; files granted after the
+   lookups are looked up again first (the other machine may have finished them). M13
+   now splits 244/256, 236/264, 280/220, 5.77 s for both instead of 6.56 s. Test: "two
+   machines starting together each run a share".
+
+Harness bugs (not vitest-cas): `bench/worktrees.mjs` resolved the plain-vitest binary with
+`require.resolve`, which Node caches, so S15's oracle after the vitest bump ran a stale
+path (fixed; S15 re-run). `pkill -f` in the machines harness matched its own shell.
 
 ## Instrumentation
 
@@ -842,9 +940,9 @@ It is implemented as `phaseTimer` in `src/runner.ts`.
   imports. That does not change which files rerun, only how long they take.
 - **Peak RSS** is the largest single process that was reaped (`ru_maxrss`), not the sum
   over Vitest's workers.
-- **Remote** ran on localhost without TLS, auth or signatures. Real latency multiplies
-  roughly with 2 × files / 64 round trips (16 before the fix described in
-  [Across machines](#across-machines-validated-end-to-end)).
+- **Remote** ran on localhost without TLS, auth or signatures. On a real network a
+  remote hit costs about two round trips per batch of up to 256 files (see M8 and the
+  WAN run).
 - **The second worktree** shares the commit, the lockfile and the toolchain, which is
   the case vitest-cas is built for. Untracked files that differ between worktrees
   (with strict dirs on) or different installs reduce hits; this benchmark does not

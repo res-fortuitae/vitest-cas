@@ -79,3 +79,18 @@ export function mergeManifest(prev: ManifestRecord | undefined, deps: string[]):
   for (const e of rest) if (!entries.some((x) => sameEntry(x, e))) entries.push(e)
   return { v: 1, entries: entries.slice(0, MANIFEST_MAX_ENTRIES) }
 }
+
+/** Union of manifests, in order (e.g. local before remote), deduped, capped; undefined if none. */
+export function unionManifests(list: Array<ManifestRecord | undefined>): ManifestRecord | undefined {
+  const entries: string[][] = []
+  let any = false
+  for (const m of list) {
+    if (!m) continue
+    any = true
+    for (const e of m.entries) {
+      const norm = normalizeDeps(e)
+      if (!entries.some((x) => sameEntry(x, norm))) entries.push(norm)
+    }
+  }
+  return any ? { v: 1, entries: entries.slice(0, MANIFEST_MAX_ENTRIES) } : undefined
+}

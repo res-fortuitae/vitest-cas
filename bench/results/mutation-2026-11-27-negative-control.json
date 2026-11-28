@@ -1,0 +1,844 @@
+{
+  "startedAt": "2026-11-27T03:22:43.518Z",
+  "seed": 1,
+  "trialsPerProject": 6,
+  "sharedFraction": 0.5,
+  "overlay": true,
+  "casCli": "dist/cli.js",
+  "casBuild": "6123de637c6f55ef",
+  "casArgs": [
+    "--no-cas-strict-dirs"
+  ],
+  "kinds": "glob-new-file,shadow-js,new-file",
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 12,
+    "os": "macOS 27.2.1",
+    "node": "v24.16.0",
+    "vitestCasCommit": "02ffbd6d796e20fcbf1c039d1e825789212a450a",
+    "vitestCasDirty": false
+  },
+  "projects": [
+    {
+      "name": "jotai",
+      "url": "https://github.com/pmndrs/jotai",
+      "commit": "49d91d544a228d8210c92c99b741f293645b6356",
+      "base": "52ee72a4eb819a851ef3efa9d670dd0220623c77",
+      "overlay": true,
+      "cwd": ".",
+      "vitestArgs": [],
+      "casBuild": "6123de637c6f55ef",
+      "setup": {
+        "setup": true,
+        "vitest": "5.1.0",
+        "testFiles": 44,
+        "tests": 414,
+        "baselineExit": 0,
+        "baselineFailing": [],
+        "baselineFlaky": [],
+        "baselineMs": 2865.732167,
+        "cold": {
+          "ran": 44,
+          "exit": 0,
+          "recorded": 44,
+          "ms": 2868.2970419999992
+        },
+        "warm": {
+          "served": 44,
+          "ran": 0,
+          "exit": 0,
+          "ms": 152.35195899999962
+        },
+        "uncacheable": []
+      },
+      "warmChecks": [],
+      "trials": [
+        {
+          "trial": 0,
+          "kind": "glob-new-file",
+          "variant": "new-match",
+          "target": "tests/__cas_overlay__/glob/mutant_jotai_0.ts",
+          "description": "add tests/__cas_overlay__/glob/mutant_jotai_0.ts to a directory read by import.meta.glob",
+          "shared": false,
+          "failing": 1,
+          "ran": 0,
+          "served": 44,
+          "servedLine": {
+            "hits": 44,
+            "total": 44,
+            "local": 44,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 1,
+          "exitMismatch": true,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 153,
+          "plainMs": 2827,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/jotai-kinds-casargs/logs/t000-cas.log",
+            "plain": "bench/.work/mutation/jotai-kinds-casargs/logs/t000-plain.log"
+          },
+          "violations": [
+            {
+              "file": "tests/__cas_overlay__/cas-overlay.test.ts",
+              "where": "wt1",
+              "baseline": "passed p4 f0 s0 t0",
+              "mutant": "failed p3 f1 s0 t0",
+              "confirm": "failed p3 f1 s0 t0",
+              "confirmed": true,
+              "explain": "|jotai| tests/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: 651c540ea5032f31f39536437cae63e6369a8447cf070f50fd3851df1a9217a4\n    schema: vitest-cas/2\n    vitest: 5.1.0\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 223bcd1116bbc500488d786a9b1aa42977e5e69a2efc9e3d0b07e2e4d903a303\n    config: 1a4a8d75c6aa707ebd51d9079e271aa3104ce2e1f112eca919b03048eee64c7f\n    options: e52519096750f6666e55ab865a51ca9726b418e755f2cc5fe882c52aa2f77824\n    envFiles: dcf353e53f6f8820bc81977bb680dae6e6005edc1053e6b6344cb4e05f55c068\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: tests/setup.ts, vitest.config.mts\n  manifest key: 1b3c1f757a6acd770b15b60eaf71e41654a6b7538d1cff0209896f357d94a4cd\n  manifest: 1 dependency set(s)\n  [0] content key 878788275ef027a2a0f39b0223d408a82da24d81bf6707e878a3efd01543c37f: HIT\n      4 tests, 2ms, by Mac at 2026-11-27T03:22:52.230Z\n      .env\n      tests/__cas_overlay__/asset.txt\n      tests/__cas_overlay__/cas-overlay.test.ts\n      tests/__cas_overlay__/fixture.json\n      tests/__cas_overlay__/glob/a.ts\n      tests/__cas_overlay__/glob/b.ts\n      tests/__cas_overlay__/helper.ts\n      tests/__cas_overlay__/style.css\n      tests/setup.ts\n      vitest.config.mts\n  => HIT (would be served from cache)\n"
+            }
+          ],
+          "patch": "diff --git a/tests/__cas_overlay__/glob/mutant_jotai_0.ts b/tests/__cas_overlay__/glob/mutant_jotai_0.ts\nnew file mode 100644\nindex 0000000..aec3a37\n--- /dev/null\n+++ b/tests/__cas_overlay__/glob/mutant_jotai_0.ts\n@@ -0,0 +1 @@\n+export const value = 100\n",
+          "changedCount": 1,
+          "changedSample": [
+            "tests/__cas_overlay__/cas-overlay.test.ts"
+          ]
+        },
+        {
+          "trial": 1,
+          "kind": "new-file",
+          "variant": "unrelated-module",
+          "target": "tests/__cas_overlay__/mutant_jotai_1.ts",
+          "description": "add an unrelated module tests/__cas_overlay__/mutant_jotai_1.ts",
+          "shared": false,
+          "failing": 0,
+          "ran": 0,
+          "served": 44,
+          "servedLine": {
+            "hits": 44,
+            "total": 44,
+            "local": 44,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 0,
+          "exitMismatch": false,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 150,
+          "plainMs": 2759,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/jotai-kinds-casargs/logs/t001-cas.log",
+            "plain": "bench/.work/mutation/jotai-kinds-casargs/logs/t001-plain.log"
+          },
+          "violations": [],
+          "patch": "diff --git a/tests/__cas_overlay__/mutant_jotai_1.ts b/tests/__cas_overlay__/mutant_jotai_1.ts\nnew file mode 100644\nindex 0000000..fd85d93\n--- /dev/null\n+++ b/tests/__cas_overlay__/mutant_jotai_1.ts\n@@ -0,0 +1 @@\n+export const mutant = 1\n",
+          "changedCount": 0,
+          "changedSample": []
+        },
+        {
+          "trial": 2,
+          "kind": "shadow-js",
+          "variant": "sibling-shadow",
+          "target": "tests/__cas_overlay__/glob/a.js",
+          "description": "add tests/__cas_overlay__/glob/a.js (throws), shadowing tests/__cas_overlay__/glob/a.ts for extensionless or .js imports",
+          "shared": false,
+          "failing": 0,
+          "ran": 0,
+          "served": 44,
+          "servedLine": {
+            "hits": 44,
+            "total": 44,
+            "local": 44,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 0,
+          "exitMismatch": false,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 153,
+          "plainMs": 2812,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/jotai-kinds-casargs/logs/t002-cas.log",
+            "plain": "bench/.work/mutation/jotai-kinds-casargs/logs/t002-plain.log"
+          },
+          "violations": [],
+          "patch": "diff --git a/tests/__cas_overlay__/glob/a.js b/tests/__cas_overlay__/glob/a.js\nnew file mode 100644\nindex 0000000..d5c097a\n--- /dev/null\n+++ b/tests/__cas_overlay__/glob/a.js\n@@ -0,0 +1 @@\n+throw new Error('vitest-cas mutant jotai-2: tests/__cas_overlay__/glob/a.js shadows tests/__cas_overlay__/glob/a.ts')\n",
+          "changedCount": 0,
+          "changedSample": []
+        },
+        {
+          "trial": 3,
+          "kind": "shadow-js",
+          "variant": "sibling-shadow",
+          "target": "tests/__cas_overlay__/glob/b.js",
+          "description": "add tests/__cas_overlay__/glob/b.js (throws), shadowing tests/__cas_overlay__/glob/b.ts for extensionless or .js imports",
+          "shared": false,
+          "failing": 0,
+          "ran": 0,
+          "served": 44,
+          "servedLine": {
+            "hits": 44,
+            "total": 44,
+            "local": 44,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 0,
+          "exitMismatch": false,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 151,
+          "plainMs": 2799,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/jotai-kinds-casargs/logs/t003-cas.log",
+            "plain": "bench/.work/mutation/jotai-kinds-casargs/logs/t003-plain.log"
+          },
+          "violations": [],
+          "patch": "diff --git a/tests/__cas_overlay__/glob/b.js b/tests/__cas_overlay__/glob/b.js\nnew file mode 100644\nindex 0000000..047878b\n--- /dev/null\n+++ b/tests/__cas_overlay__/glob/b.js\n@@ -0,0 +1 @@\n+throw new Error('vitest-cas mutant jotai-3: tests/__cas_overlay__/glob/b.js shadows tests/__cas_overlay__/glob/b.ts')\n",
+          "changedCount": 0,
+          "changedSample": []
+        },
+        {
+          "trial": 4,
+          "kind": "shadow-js",
+          "variant": "sibling-shadow",
+          "target": "src/react/useAtomValue.js",
+          "description": "add src/react/useAtomValue.js (throws), shadowing src/react/useAtomValue.ts for extensionless or .js imports",
+          "shared": false,
+          "failing": 0,
+          "ran": 0,
+          "served": 44,
+          "servedLine": {
+            "hits": 44,
+            "total": 44,
+            "local": 44,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 0,
+          "exitMismatch": false,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 153,
+          "plainMs": 2806,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/jotai-kinds-casargs/logs/t004-cas.log",
+            "plain": "bench/.work/mutation/jotai-kinds-casargs/logs/t004-plain.log"
+          },
+          "violations": [],
+          "patch": "diff --git a/src/react/useAtomValue.js b/src/react/useAtomValue.js\nnew file mode 100644\nindex 0000000..8f6b086\n--- /dev/null\n+++ b/src/react/useAtomValue.js\n@@ -0,0 +1 @@\n+throw new Error('vitest-cas mutant jotai-4: src/react/useAtomValue.js shadows src/react/useAtomValue.ts')\n",
+          "changedCount": 0,
+          "changedSample": []
+        },
+        {
+          "trial": 5,
+          "kind": "new-file",
+          "variant": "unrelated-module",
+          "target": "tests/mutant_jotai_5.ts",
+          "description": "add an unrelated module tests/mutant_jotai_5.ts",
+          "shared": true,
+          "failing": 0,
+          "ran": 0,
+          "served": 44,
+          "servedLine": {
+            "hits": 44,
+            "total": 44,
+            "local": 44,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 0,
+          "exitMismatch": false,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 151,
+          "plainMs": 2759,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/jotai-kinds-casargs/logs/t005-cas.log",
+            "plain": "bench/.work/mutation/jotai-kinds-casargs/logs/t005-plain.log"
+          },
+          "wt2": {
+            "ran": 44,
+            "served": 0,
+            "ideal": 0,
+            "wasted": 44,
+            "exit": 0,
+            "exitMismatch": false,
+            "ms": 2970,
+            "log": "bench/.work/mutation/jotai-kinds-casargs/logs/t005-cas-wt2.log"
+          },
+          "violations": [],
+          "patch": "diff --git a/tests/mutant_jotai_5.ts b/tests/mutant_jotai_5.ts\nnew file mode 100644\nindex 0000000..fd85d93\n--- /dev/null\n+++ b/tests/mutant_jotai_5.ts\n@@ -0,0 +1 @@\n+export const mutant = 1\n",
+          "changedCount": 0,
+          "changedSample": []
+        }
+      ],
+      "wallMs": 33339.078209,
+      "summary": {
+        "trials": 6,
+        "effective": 1,
+        "changedFiles": 1,
+        "violations": 1,
+        "violationsWt2": 0,
+        "unconfirmed": 0,
+        "recall": 0,
+        "filesRan": 0,
+        "filesNeeded": 0,
+        "precision": 1,
+        "wasted": 0,
+        "wastedCacheable": 0,
+        "exitMismatches": 1,
+        "disagreeTrials": 0,
+        "timeouts": 0,
+        "shared": {
+          "trials": 1,
+          "ran": 44,
+          "ideal": 0,
+          "exitMismatches": 0
+        },
+        "medianCasMs": 152,
+        "medianPlainMs": 2802.5,
+        "byKind": {
+          "glob-new-file": {
+            "trials": 1,
+            "effective": 1,
+            "changed": 1,
+            "ran": 0,
+            "wasted": 0,
+            "wastedCacheable": 0,
+            "violations": 1
+          },
+          "new-file": {
+            "trials": 2,
+            "effective": 0,
+            "changed": 0,
+            "ran": 0,
+            "wasted": 0,
+            "wastedCacheable": 0,
+            "violations": 0
+          },
+          "shadow-js": {
+            "trials": 3,
+            "effective": 0,
+            "changed": 0,
+            "ran": 0,
+            "wasted": 0,
+            "wastedCacheable": 0,
+            "violations": 0
+          }
+        },
+        "violationList": [
+          {
+            "trial": 0,
+            "file": "tests/__cas_overlay__/cas-overlay.test.ts",
+            "where": "wt1",
+            "baseline": "passed p4 f0 s0 t0",
+            "mutant": "failed p3 f1 s0 t0",
+            "confirm": "failed p3 f1 s0 t0",
+            "confirmed": true,
+            "explain": "|jotai| tests/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: 651c540ea5032f31f39536437cae63e6369a8447cf070f50fd3851df1a9217a4\n    schema: vitest-cas/2\n    vitest: 5.1.0\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 223bcd1116bbc500488d786a9b1aa42977e5e69a2efc9e3d0b07e2e4d903a303\n    config: 1a4a8d75c6aa707ebd51d9079e271aa3104ce2e1f112eca919b03048eee64c7f\n    options: e52519096750f6666e55ab865a51ca9726b418e755f2cc5fe882c52aa2f77824\n    envFiles: dcf353e53f6f8820bc81977bb680dae6e6005edc1053e6b6344cb4e05f55c068\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: tests/setup.ts, vitest.config.mts\n  manifest key: 1b3c1f757a6acd770b15b60eaf71e41654a6b7538d1cff0209896f357d94a4cd\n  manifest: 1 dependency set(s)\n  [0] content key 878788275ef027a2a0f39b0223d408a82da24d81bf6707e878a3efd01543c37f: HIT\n      4 tests, 2ms, by Mac at 2026-11-27T03:22:52.230Z\n      .env\n      tests/__cas_overlay__/asset.txt\n      tests/__cas_overlay__/cas-overlay.test.ts\n      tests/__cas_overlay__/fixture.json\n      tests/__cas_overlay__/glob/a.ts\n      tests/__cas_overlay__/glob/b.ts\n      tests/__cas_overlay__/helper.ts\n      tests/__cas_overlay__/style.css\n      tests/setup.ts\n      vitest.config.mts\n  => HIT (would be served from cache)\n"
+          }
+        ],
+        "unconfirmedList": []
+      }
+    },
+    {
+      "name": "remeda",
+      "url": "https://github.com/remeda/remeda",
+      "commit": "b7d47c0acee6a7ae55f1e2312d275e50a0612e73",
+      "base": "e5abd5ece1380bbe7679c39f4818b746ce7ef6c1",
+      "overlay": true,
+      "cwd": "packages/remeda",
+      "vitestArgs": [
+        "--project",
+        "runtime",
+        "--project",
+        "prop"
+      ],
+      "casBuild": "6123de637c6f55ef",
+      "setup": {
+        "setup": true,
+        "vitest": "5.0.5",
+        "testFiles": 196,
+        "tests": 3021,
+        "baselineExit": 0,
+        "baselineFailing": [],
+        "baselineFlaky": [],
+        "baselineMs": 3498.5244999999995,
+        "cold": {
+          "ran": 196,
+          "exit": 0,
+          "recorded": 196,
+          "ms": 3507.613624999998
+        },
+        "warm": {
+          "served": 196,
+          "ran": 0,
+          "exit": 0,
+          "ms": 181.44712499999878
+        },
+        "uncacheable": []
+      },
+      "warmChecks": [],
+      "trials": [
+        {
+          "trial": 0,
+          "kind": "shadow-js",
+          "variant": "sibling-shadow",
+          "target": "src/isPromise.js",
+          "description": "add src/isPromise.js (throws), shadowing src/isPromise.ts for extensionless or .js imports",
+          "shared": true,
+          "failing": 0,
+          "ran": 0,
+          "served": 196,
+          "servedLine": {
+            "hits": 196,
+            "total": 196,
+            "local": 196,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 0,
+          "exitMismatch": false,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 176,
+          "plainMs": 3405,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/remeda-kinds-casargs/logs/t000-cas.log",
+            "plain": "bench/.work/mutation/remeda-kinds-casargs/logs/t000-plain.log"
+          },
+          "wt2": {
+            "ran": 0,
+            "served": 196,
+            "ideal": 0,
+            "wasted": 0,
+            "exit": 0,
+            "exitMismatch": false,
+            "ms": 255,
+            "log": "bench/.work/mutation/remeda-kinds-casargs/logs/t000-cas-wt2.log"
+          },
+          "violations": [],
+          "patch": "diff --git a/packages/remeda/src/isPromise.js b/packages/remeda/src/isPromise.js\nnew file mode 100644\nindex 0000000..b75aae3\n--- /dev/null\n+++ b/packages/remeda/src/isPromise.js\n@@ -0,0 +1 @@\n+throw new Error('vitest-cas mutant remeda-0: src/isPromise.js shadows src/isPromise.ts')\n",
+          "changedCount": 0,
+          "changedSample": []
+        },
+        {
+          "trial": 1,
+          "kind": "glob-new-file",
+          "variant": "new-match",
+          "target": "src/__cas_overlay__/glob/mutant_remeda_1.ts",
+          "description": "add src/__cas_overlay__/glob/mutant_remeda_1.ts to a directory read by import.meta.glob",
+          "shared": false,
+          "failing": 1,
+          "ran": 0,
+          "served": 196,
+          "servedLine": {
+            "hits": 196,
+            "total": 196,
+            "local": 196,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 1,
+          "exitMismatch": true,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 179,
+          "plainMs": 3403,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/remeda-kinds-casargs/logs/t001-cas.log",
+            "plain": "bench/.work/mutation/remeda-kinds-casargs/logs/t001-plain.log"
+          },
+          "violations": [
+            {
+              "file": "src/__cas_overlay__/cas-overlay.test.ts",
+              "where": "wt1",
+              "baseline": "passed p4 f0 s0 t0",
+              "mutant": "failed p3 f1 s0 t0",
+              "confirm": "failed p3 f1 s0 t0",
+              "confirmed": true,
+              "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+            }
+          ],
+          "patch": "diff --git a/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_1.ts b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_1.ts\nnew file mode 100644\nindex 0000000..aec3a37\n--- /dev/null\n+++ b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_1.ts\n@@ -0,0 +1 @@\n+export const value = 100\n",
+          "changedCount": 1,
+          "changedSample": [
+            "src/__cas_overlay__/cas-overlay.test.ts"
+          ]
+        },
+        {
+          "trial": 2,
+          "kind": "glob-new-file",
+          "variant": "new-match",
+          "target": "src/__cas_overlay__/glob/mutant_remeda_2.ts",
+          "description": "add src/__cas_overlay__/glob/mutant_remeda_2.ts to a directory read by import.meta.glob",
+          "shared": false,
+          "failing": 1,
+          "ran": 0,
+          "served": 196,
+          "servedLine": {
+            "hits": 196,
+            "total": 196,
+            "local": 196,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 1,
+          "exitMismatch": true,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 177,
+          "plainMs": 3417,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/remeda-kinds-casargs/logs/t002-cas.log",
+            "plain": "bench/.work/mutation/remeda-kinds-casargs/logs/t002-plain.log"
+          },
+          "violations": [
+            {
+              "file": "src/__cas_overlay__/cas-overlay.test.ts",
+              "where": "wt1",
+              "baseline": "passed p4 f0 s0 t0",
+              "mutant": "failed p3 f1 s0 t0",
+              "confirm": "failed p3 f1 s0 t0",
+              "confirmed": true,
+              "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+            }
+          ],
+          "patch": "diff --git a/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_2.ts b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_2.ts\nnew file mode 100644\nindex 0000000..aec3a37\n--- /dev/null\n+++ b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_2.ts\n@@ -0,0 +1 @@\n+export const value = 100\n",
+          "changedCount": 1,
+          "changedSample": [
+            "src/__cas_overlay__/cas-overlay.test.ts"
+          ]
+        },
+        {
+          "trial": 3,
+          "kind": "shadow-js",
+          "variant": "sibling-shadow",
+          "target": "src/when.js",
+          "description": "add src/when.js (throws), shadowing src/when.ts for extensionless or .js imports",
+          "shared": false,
+          "failing": 0,
+          "ran": 0,
+          "served": 196,
+          "servedLine": {
+            "hits": 196,
+            "total": 196,
+            "local": 196,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 0,
+          "exitMismatch": false,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 179,
+          "plainMs": 3396,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/remeda-kinds-casargs/logs/t003-cas.log",
+            "plain": "bench/.work/mutation/remeda-kinds-casargs/logs/t003-plain.log"
+          },
+          "violations": [],
+          "patch": "diff --git a/packages/remeda/src/when.js b/packages/remeda/src/when.js\nnew file mode 100644\nindex 0000000..4aae8e7\n--- /dev/null\n+++ b/packages/remeda/src/when.js\n@@ -0,0 +1 @@\n+throw new Error('vitest-cas mutant remeda-3: src/when.js shadows src/when.ts')\n",
+          "changedCount": 0,
+          "changedSample": []
+        },
+        {
+          "trial": 4,
+          "kind": "glob-new-file",
+          "variant": "new-match",
+          "target": "src/__cas_overlay__/glob/mutant_remeda_4.ts",
+          "description": "add src/__cas_overlay__/glob/mutant_remeda_4.ts to a directory read by import.meta.glob",
+          "shared": true,
+          "failing": 1,
+          "ran": 0,
+          "served": 196,
+          "servedLine": {
+            "hits": 196,
+            "total": 196,
+            "local": 196,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 1,
+          "exitMismatch": true,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 177,
+          "plainMs": 3413,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/remeda-kinds-casargs/logs/t004-cas.log",
+            "plain": "bench/.work/mutation/remeda-kinds-casargs/logs/t004-plain.log"
+          },
+          "wt2": {
+            "ran": 0,
+            "served": 196,
+            "ideal": 0,
+            "wasted": 0,
+            "exit": 0,
+            "exitMismatch": true,
+            "ms": 178,
+            "log": "bench/.work/mutation/remeda-kinds-casargs/logs/t004-cas-wt2.log"
+          },
+          "violations": [
+            {
+              "file": "src/__cas_overlay__/cas-overlay.test.ts",
+              "where": "wt1",
+              "baseline": "passed p4 f0 s0 t0",
+              "mutant": "failed p3 f1 s0 t0",
+              "confirm": "failed p3 f1 s0 t0",
+              "confirmed": true,
+              "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+            },
+            {
+              "file": "src/__cas_overlay__/cas-overlay.test.ts",
+              "where": "wt2",
+              "baseline": "passed p4 f0 s0 t0",
+              "mutant": "failed p3 f1 s0 t0",
+              "confirmed": true
+            }
+          ],
+          "patch": "diff --git a/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_4.ts b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_4.ts\nnew file mode 100644\nindex 0000000..aec3a37\n--- /dev/null\n+++ b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_4.ts\n@@ -0,0 +1 @@\n+export const value = 100\n",
+          "changedCount": 1,
+          "changedSample": [
+            "src/__cas_overlay__/cas-overlay.test.ts"
+          ]
+        },
+        {
+          "trial": 5,
+          "kind": "glob-new-file",
+          "variant": "new-match",
+          "target": "src/__cas_overlay__/glob/mutant_remeda_5.ts",
+          "description": "add src/__cas_overlay__/glob/mutant_remeda_5.ts to a directory read by import.meta.glob",
+          "shared": true,
+          "failing": 1,
+          "ran": 0,
+          "served": 196,
+          "servedLine": {
+            "hits": 196,
+            "total": 196,
+            "local": 196,
+            "remote": 0,
+            "running": 0
+          },
+          "recorded": 0,
+          "wasted": 0,
+          "wastedCacheable": 0,
+          "casExit": 0,
+          "plainExit": 1,
+          "exitMismatch": true,
+          "disagree": [],
+          "disagreeCount": 0,
+          "casMs": 177,
+          "plainMs": 3404,
+          "casReportOk": false,
+          "plainReportOk": true,
+          "logs": {
+            "cas": "bench/.work/mutation/remeda-kinds-casargs/logs/t005-cas.log",
+            "plain": "bench/.work/mutation/remeda-kinds-casargs/logs/t005-plain.log"
+          },
+          "wt2": {
+            "ran": 0,
+            "served": 196,
+            "ideal": 0,
+            "wasted": 0,
+            "exit": 0,
+            "exitMismatch": true,
+            "ms": 181,
+            "log": "bench/.work/mutation/remeda-kinds-casargs/logs/t005-cas-wt2.log"
+          },
+          "violations": [
+            {
+              "file": "src/__cas_overlay__/cas-overlay.test.ts",
+              "where": "wt1",
+              "baseline": "passed p4 f0 s0 t0",
+              "mutant": "failed p3 f1 s0 t0",
+              "confirm": "failed p3 f1 s0 t0",
+              "confirmed": true,
+              "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+            },
+            {
+              "file": "src/__cas_overlay__/cas-overlay.test.ts",
+              "where": "wt2",
+              "baseline": "passed p4 f0 s0 t0",
+              "mutant": "failed p3 f1 s0 t0",
+              "confirmed": true
+            }
+          ],
+          "patch": "diff --git a/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_5.ts b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_5.ts\nnew file mode 100644\nindex 0000000..aec3a37\n--- /dev/null\n+++ b/packages/remeda/src/__cas_overlay__/glob/mutant_remeda_5.ts\n@@ -0,0 +1 @@\n+export const value = 100\n",
+          "changedCount": 1,
+          "changedSample": [
+            "src/__cas_overlay__/cas-overlay.test.ts"
+          ]
+        }
+      ],
+      "wallMs": 48356.713042,
+      "summary": {
+        "trials": 6,
+        "effective": 4,
+        "changedFiles": 4,
+        "violations": 6,
+        "violationsWt2": 2,
+        "unconfirmed": 0,
+        "recall": 0,
+        "filesRan": 0,
+        "filesNeeded": 0,
+        "precision": 1,
+        "wasted": 0,
+        "wastedCacheable": 0,
+        "exitMismatches": 4,
+        "disagreeTrials": 0,
+        "timeouts": 0,
+        "shared": {
+          "trials": 3,
+          "ran": 0,
+          "ideal": 0,
+          "exitMismatches": 2
+        },
+        "medianCasMs": 177,
+        "medianPlainMs": 3404.5,
+        "byKind": {
+          "shadow-js": {
+            "trials": 2,
+            "effective": 0,
+            "changed": 0,
+            "ran": 0,
+            "wasted": 0,
+            "wastedCacheable": 0,
+            "violations": 0
+          },
+          "glob-new-file": {
+            "trials": 4,
+            "effective": 4,
+            "changed": 4,
+            "ran": 0,
+            "wasted": 0,
+            "wastedCacheable": 0,
+            "violations": 6
+          }
+        },
+        "violationList": [
+          {
+            "trial": 1,
+            "file": "src/__cas_overlay__/cas-overlay.test.ts",
+            "where": "wt1",
+            "baseline": "passed p4 f0 s0 t0",
+            "mutant": "failed p3 f1 s0 t0",
+            "confirm": "failed p3 f1 s0 t0",
+            "confirmed": true,
+            "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+          },
+          {
+            "trial": 2,
+            "file": "src/__cas_overlay__/cas-overlay.test.ts",
+            "where": "wt1",
+            "baseline": "passed p4 f0 s0 t0",
+            "mutant": "failed p3 f1 s0 t0",
+            "confirm": "failed p3 f1 s0 t0",
+            "confirmed": true,
+            "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+          },
+          {
+            "trial": 4,
+            "file": "src/__cas_overlay__/cas-overlay.test.ts",
+            "where": "wt1",
+            "baseline": "passed p4 f0 s0 t0",
+            "mutant": "failed p3 f1 s0 t0",
+            "confirm": "failed p3 f1 s0 t0",
+            "confirmed": true,
+            "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+          },
+          {
+            "trial": 4,
+            "file": "src/__cas_overlay__/cas-overlay.test.ts",
+            "where": "wt2",
+            "baseline": "passed p4 f0 s0 t0",
+            "mutant": "failed p3 f1 s0 t0",
+            "confirmed": true
+          },
+          {
+            "trial": 5,
+            "file": "src/__cas_overlay__/cas-overlay.test.ts",
+            "where": "wt1",
+            "baseline": "passed p4 f0 s0 t0",
+            "mutant": "failed p3 f1 s0 t0",
+            "confirm": "failed p3 f1 s0 t0",
+            "confirmed": true,
+            "explain": "|runtime| src/__cas_overlay__/cas-overlay.test.ts (pool forks)\n  fingerprint: cfaf60f164d17955c73cd5d3f43838cebe1ada1ca48f0e0f8250302ed36b5638\n    schema: vitest-cas/2\n    vitest: 5.0.5\n    node: v24.16.0\n    platform: darwin\n    arch: arm64\n    lockfile: 0465e74db1887662e67c5fb5c4cbc80fa9be712f50e54b35409ee485e1fc381e\n    config: 93bfae66cdd53c1d2e459134f28fe9353500862c30d8ea00da4b7234498abd4d\n    options: ac27d0bdecf8b7693591841a3c505ba19f8013a1b3ed9e9437db543a9cabfe91\n    envFiles: c9d4b94d03b834d07d023f3d5207cbd54db763e8034d4c4b4a308300a72625db\n    env: 98842c181377d410643c7aba69650d856ad624a5ac6a8a2a8e0f0a482a63a01f\n    inputs: d55c212c22fe95f38ed4ea8faa8c9f5f35669f62de13b7ab0c4b7e61b555c90e\n    salt: \n  options: (omitted)\n  config files: vitest.config.ts\n  manifest key: aaa0cc617f5e8817dc2f1ba4f9bf335e8705ead723fb47893f1bd6eb65432735\n  manifest: 1 dependency set(s)\n  [0] content key 2dee621e0be64664826aca8e1a2b41493bef399d2b36c13e301bd61a7d6db5b2: HIT\n      4 tests, 0ms, by Mac at 2026-11-27T03:23:27.452Z\n      src/__cas_overlay__/asset.txt\n      src/__cas_overlay__/cas-overlay.test.ts\n      src/__cas_overlay__/fixture.json\n      src/__cas_overlay__/glob/a.ts\n      src/__cas_overlay__/glob/b.ts\n      src/__cas_overlay__/helper.ts\n      src/__cas_overlay__/style.css\n      vitest.config.ts\n  => HIT (would be served from cache)\n\n--- stderr\nTesting types with tsc and vue-tsc is an experimental feature.\nBreaking changes might not follow SemVer, please pin Vitest's version when using it.\n[tsconfig-paths] An error occurred while parsing \"/Users/stvya/.t3/scratch/2026-11-26-now-i-want-you-to-dae6c49b/vitest-cas/.claude/worktrees/agent-a77b2c960cc449a4e/bench/.work/remeda/packages/docs/tsconfig.json\". See below for details. To disable this message, set the `ignoreConfigErrors` option to true.\n"
+          },
+          {
+            "trial": 5,
+            "file": "src/__cas_overlay__/cas-overlay.test.ts",
+            "where": "wt2",
+            "baseline": "passed p4 f0 s0 t0",
+            "mutant": "failed p3 f1 s0 t0",
+            "confirmed": true
+          }
+        ],
+        "unconfirmedList": []
+      }
+    }
+  ],
+  "finishedAt": "2026-11-27T03:24:05.243Z"
+}

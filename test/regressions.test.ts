@@ -78,15 +78,19 @@ function casRunBg(fx: Fx, extraEnv: Record<string, string | undefined> = {}, arg
   return { child, done }
 }
 
-/** Manifest keys by test file, as `vitest-cas explain` prints them (works for any build). */
+/**
+ * Dedupe lease keys by test file, as `vitest-cas explain` prints them (`lease key`;
+ * builds that lease per file print only the manifest key, which is their lease key).
+ * Lease keys are per content: recompute them after editing an input.
+ */
 async function manifestKeys(fx: Fx, filter = 'test'): Promise<Map<string, string>> {
   const r = await cli(fx.dir, ['explain', filter], fx.env)
   const out = new Map<string, string>()
   let file: string | undefined
   for (const line of r.stdout.split('\n')) {
     if (line && !line.startsWith(' ')) file = line.split(' ')[0]
-    const m = /^ {2}manifest key: ([0-9a-f]{64})$/.exec(line)
-    if (m && file) out.set(file, m[1]!)
+    const m = /^ {2}(manifest|lease) key: ([0-9a-f]{64})$/.exec(line)
+    if (m && file && (m[1] === 'lease' || !out.has(file))) out.set(file, m[2]!)
   }
   return out
 }
@@ -564,7 +568,7 @@ test('${name}', { timeout: 30_000 }, async () => {
     children.push(holder2)
     try {
       await writeIn(fx.dir, 'src/a.ts', 'export const a = () => 1 // changed\n')
-      await plantLease(fx.cas, keys.get('test/a.test.ts')!, holder2.pid!)
+      await plantLease(fx.cas, (await manifestKeys(fx)).get('test/a.test.ts')!, holder2.pid!)
       const r = await casRun(fx.dir, { ...fx.env, VITEST_CAS_DEDUPE_TIMEOUT_MS: '1500' }, ['--reporter=dot'])
       ok(r)
       expect(r.stderr).toContain('waiting on 1 running elsewhere')

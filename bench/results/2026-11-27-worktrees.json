@@ -1,0 +1,4979 @@
+{
+  "startedAt": "2026-11-27T04:15:07.659Z",
+  "machine": {
+    "cpu": "Apple M4 Pro",
+    "cores": 12,
+    "ramBytes": 51539607552,
+    "node": "v24.16.0",
+    "platform": "darwin 27.2.0"
+  },
+  "args": {
+    "project": "all",
+    "oracle": "all",
+    "regen": false
+  },
+  "projects": [
+    {
+      "name": "synth-500",
+      "meta": {
+        "files": 500,
+        "workMs": 20,
+        "seed": 1,
+        "modules": 550,
+        "coreModules": 50,
+        "featureModules": 500,
+        "groups": 25,
+        "avgDirectImports": 12.43,
+        "avgTransitiveModules": 44.68,
+        "leaf": {
+          "file": "src/features/f12/m8.ts",
+          "dependentTests": 2
+        },
+        "core": {
+          "file": "src/core/c0.ts",
+          "dependentTests": 500
+        },
+        "coreMid": {
+          "file": "src/core/c43.ts",
+          "dependentTests": 202
+        }
+      },
+      "files": {
+        "leaf": "src/features/f12/m8.ts",
+        "core": "src/core/c43.ts",
+        "del": "src/features/f0/m16.ts",
+        "brk": "src/features/f10/m1.ts",
+        "other": "src/features/f1/m15.ts",
+        "test": "test/f0/t15.test.ts",
+        "newTestDir": "test/f0"
+      },
+      "base": "9940ab7f5b8e11fd37ff1d5059c64ea2938bf1d7",
+      "fullPlainMs": 6041.029917,
+      "worktreeInstallMs": [
+        0.01770800000002737,
+        0.011124999999992724,
+        0.006832999992184341,
+        0.009084000019356608
+      ]
+    },
+    {
+      "name": "synth-2000",
+      "meta": {
+        "files": 2000,
+        "workMs": 20,
+        "seed": 1,
+        "modules": 2200,
+        "coreModules": 200,
+        "featureModules": 2000,
+        "groups": 100,
+        "avgDirectImports": 12.47,
+        "avgTransitiveModules": 62.08,
+        "leaf": {
+          "file": "src/features/f10/m12.ts",
+          "dependentTests": 3
+        },
+        "core": {
+          "file": "src/core/c0.ts",
+          "dependentTests": 2000
+        },
+        "coreMid": {
+          "file": "src/core/c22.ts",
+          "dependentTests": 800
+        }
+      },
+      "files": {
+        "leaf": "src/features/f10/m12.ts",
+        "core": "src/core/c22.ts",
+        "del": "src/features/f0/m15.ts",
+        "brk": "src/features/f1/m17.ts",
+        "other": "src/features/f16/m17.ts",
+        "test": "test/f0/t15.test.ts",
+        "newTestDir": "test/f0"
+      },
+      "base": "9f3c008b09d9f83666c4e40bf286939d018f9866",
+      "fullPlainMs": 25341.622875,
+      "worktreeInstallMs": [
+        0.41425000003073364,
+        0.012125000008381903,
+        0.007749999989755452,
+        0.01116700004786253
+      ]
+    },
+    {
+      "name": "remeda",
+      "meta": {
+        "url": "https://github.com/remeda/remeda",
+        "commit": "b7d47c0acee6a7ae55f1e2312d275e50a0612e73"
+      },
+      "files": {
+        "leaf": "src/capitalize.ts",
+        "core": "src/internal/purryByArity.ts",
+        "brk": "src/capitalize.ts",
+        "test": "src/capitalize.test.ts"
+      },
+      "base": "b7d47c0acee6a7ae55f1e2312d275e50a0612e73",
+      "fullPlainMs": 3401.3370000000577,
+      "worktreeInstallMs": [
+        0.5764170000329614,
+        0.38412499998230487
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "project": "synth-500",
+      "scenario": "S1",
+      "step": "WT1 cold run",
+      "wt": "WT1",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6298.709500000001,
+      "plainMs": 6041.029917,
+      "speedup": 0.9590900988527886,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "003-WT1-cold"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S1",
+      "step": "WT2 run (same commit, shared store)",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.83274999999776,
+      "plainMs": 6095.292000000001,
+      "speedup": 27.353663229485175,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "005-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S2",
+      "step": "WT2 edits leaf src/features/f12/m8.ts",
+      "wt": "WT2",
+      "expectedExecuted": 2,
+      "actualExecuted": 2,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 354.799332999999,
+      "plainMs": 6148.392167000002,
+      "speedup": 17.32921004955784,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2, runs.log 2"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 498 + ran 2 / 500, executed 2"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 498,
+        "total": 500,
+        "ran": 2,
+        "waiting": 0,
+        "recorded": 2
+      },
+      "log": "007-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S2",
+      "step": "WT1 run (unedited)",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 221.05949999999575,
+      "plainMs": 6177.874917000001,
+      "speedup": 27.946661043746683,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "009-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S3",
+      "step": "WT2 edits core src/core/c43.ts (202 dependents)",
+      "wt": "WT2",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 2908.4473330000037,
+      "plainMs": 6237.4925,
+      "speedup": 2.14461249795648,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "011-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S4",
+      "step": "WT1 applies the identical edits",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.25274999999965,
+      "plainMs": 6222.562333000002,
+      "speedup": 27.997684316617057,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "013-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S5",
+      "step": "WT1 applies a different edit to the core file",
+      "wt": "WT1",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 2952.0075419999994,
+      "plainMs": 6280.630417000008,
+      "speedup": 2.1275793939011587,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "015-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S6",
+      "step": "WT2 reverts its edits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 220.66029199998593,
+      "plainMs": 6337.94025,
+      "speedup": 28.72261335537616,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "017-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S6",
+      "step": "WT1 (reverted) run",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 229.38550000000396,
+      "plainMs": 6420.654209,
+      "speedup": 27.99067163791909,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "019-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S7",
+      "step": "WT2 edits test file test/f0/t15.test.ts",
+      "wt": "WT2",
+      "expectedExecuted": 1,
+      "actualExecuted": 1,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 346.26699999999255,
+      "plainMs": 6365.893167000002,
+      "speedup": 18.384348398779377,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 1, runs.log 1"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 499 + ran 1 / 500, executed 1"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 499,
+        "total": 500,
+        "ran": 1,
+        "waiting": 0,
+        "recorded": 1
+      },
+      "log": "021-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S7",
+      "step": "WT2 re-run",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 238.73216699999466,
+      "plainMs": 6375.657082999998,
+      "speedup": 26.7063176408906,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "023-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S7",
+      "step": "WT2 reverted",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.41150000000198,
+      "plainMs": 6258.4522089999955,
+      "speedup": 28.13906748976532,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "025-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S8",
+      "step": "WT2 adds test file test/f0/t_new.test.ts",
+      "wt": "WT2",
+      "expectedExecuted": 1,
+      "actualExecuted": 1,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 304.3138750000071,
+      "plainMs": 6041.029917,
+      "speedup": 19.851312783552373,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 1, runs.log 1"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 1 / 501, executed 1"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 501,
+        "ran": 1,
+        "waiting": 0,
+        "recorded": 1
+      },
+      "log": "027-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S8",
+      "step": "WT2 re-run",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 225.10766700000386,
+      "plainMs": 6041.029917,
+      "speedup": 26.83618020438147,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 501 + ran 0 / 501, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 501,
+        "total": 501,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "028-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S8",
+      "step": "WT2 removes the new test file",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 223.71220899999025,
+      "plainMs": 6170.023792000007,
+      "speedup": 27.580183574157438,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "029-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S8",
+      "step": "WT2 prime --no-cas-strict-dirs (all run)",
+      "wt": "WT2",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6581.816875000004,
+      "plainMs": 6041.029917,
+      "speedup": 0.9178362193493869,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "031-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S8",
+      "step": "WT2 adds src/features/f12/bench_extra.ts, strict dirs: dependents of src/features/f12/ rerun",
+      "wt": "WT2",
+      "expectedExecuted": 99,
+      "actualExecuted": 99,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 1568.0723750000034,
+      "plainMs": 6191.426749999999,
+      "speedup": 3.948431748885306,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 99, runs.log 99"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 401 + ran 99 / 500, executed 99"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 401,
+        "total": 500,
+        "ran": 99,
+        "waiting": 0,
+        "recorded": 99
+      },
+      "log": "032-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S8",
+      "step": "same, --no-cas-strict-dirs: nothing reruns",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 205.64870799999335,
+      "plainMs": 6041.029917,
+      "speedup": 29.37548198455103,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "034-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S8",
+      "step": "WT2 removes it: all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.9027919999935,
+      "plainMs": 6041.029917,
+      "speedup": 27.101634137450265,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "035-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S9",
+      "step": "WT2 deletes src/features/f0/m16.ts (10 dependents, 79 of its dir)",
+      "wt": "WT2",
+      "expectedExecuted": 79,
+      "actualExecuted": 79,
+      "expectedExit": 1,
+      "exit": 1,
+      "casMs": 1281.7023330000084,
+      "plainMs": 6135.674666000006,
+      "speedup": 4.787129201550705,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 10 failing, got 10"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 79, runs.log 79"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 421 + ran 79 / 500, executed 79"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 1, cas 1"
+        }
+      ],
+      "served": {
+        "hits": 421,
+        "total": 500,
+        "ran": 79,
+        "waiting": 0,
+        "recorded": 69
+      },
+      "log": "036-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S9",
+      "step": "WT2 re-run: failures were not cached",
+      "wt": "WT2",
+      "expectedExecuted": 10,
+      "actualExecuted": 10,
+      "expectedExit": 1,
+      "exit": 1,
+      "casMs": 363.6684590000077,
+      "plainMs": 6041.029917,
+      "speedup": 16.611366115200745,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 10 failing, got 10"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 10, runs.log 10"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 490 + ran 10 / 500, executed 10"
+        }
+      ],
+      "served": {
+        "hits": 490,
+        "total": 500,
+        "ran": 10,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "038-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S9",
+      "step": "WT1 unaffected",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.94120799997472,
+      "plainMs": 6041.029917,
+      "speedup": 27.09696413325564,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "039-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S9",
+      "step": "WT2 restores the file",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 218.94837500000722,
+      "plainMs": 6041.029917,
+      "speedup": 27.591115563199775,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "040-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S10",
+      "step": "WT2 breaks src/features/f10/m1.ts (15 dependents)",
+      "wt": "WT2",
+      "expectedExecuted": 15,
+      "actualExecuted": 15,
+      "expectedExit": 1,
+      "exit": 1,
+      "casMs": 416.3304159999825,
+      "plainMs": 6093.044332999998,
+      "speedup": 14.635116962005135,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 15 failing, got 15"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 15, runs.log 15"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 485 + ran 15 / 500, executed 15"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 1, cas 1"
+        }
+      ],
+      "served": {
+        "hits": 485,
+        "total": 500,
+        "ran": 15,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "041-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S10",
+      "step": "WT2 re-run: still executed (never cached)",
+      "wt": "WT2",
+      "expectedExecuted": 15,
+      "actualExecuted": 15,
+      "expectedExit": 1,
+      "exit": 1,
+      "casMs": 425.1224999999977,
+      "plainMs": 6041.029917,
+      "speedup": 14.210092189898283,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 15 failing, got 15"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 15, runs.log 15"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 485 + ran 15 / 500, executed 15"
+        }
+      ],
+      "served": {
+        "hits": 485,
+        "total": 500,
+        "ran": 15,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "043-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S10",
+      "step": "WT1 still all hits",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 224.69925000000512,
+      "plainMs": 6041.029917,
+      "speedup": 26.884958080633833,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "044-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S10",
+      "step": "WT2 reverted",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.90641699999105,
+      "plainMs": 6041.029917,
+      "speedup": 27.101193399022883,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "045-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S11",
+      "step": "WT2 on a diverged branch (src/features/f12/m8.ts, src/features/f1/m15.ts)",
+      "wt": "WT2",
+      "expectedExecuted": 7,
+      "actualExecuted": 7,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 381.77229200000875,
+      "plainMs": 6231.781208,
+      "speedup": 16.323293593029685,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 7, runs.log 7"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 493 + ran 7 / 500, executed 7"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 493,
+        "total": 500,
+        "ran": 7,
+        "waiting": 0,
+        "recorded": 7
+      },
+      "log": "046-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S11",
+      "step": "WT2 back on the base commit",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 226.28250000000116,
+      "plainMs": 6346.967291000008,
+      "speedup": 28.04886498514015,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "048-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S11",
+      "step": "WT1 run",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 229.33783299999777,
+      "plainMs": 6041.029917,
+      "speedup": 26.34118338861281,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "050-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S12",
+      "step": "WT2 changes vitest.config.ts",
+      "wt": "WT2",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6658.736000000004,
+      "plainMs": 6353.943249999982,
+      "speedup": 0.9542266355055942,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "051-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S12",
+      "step": "WT1 still all hits",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 236.89775000000373,
+      "plainMs": 6041.029917,
+      "speedup": 25.500579541172954,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "053-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S12",
+      "step": "WT2 reverted",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 225.27679200001876,
+      "plainMs": 6041.029917,
+      "speedup": 26.81603312692546,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "054-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S13",
+      "step": "WT1 --cas-lockfile=whole, base lockfile (separate key space: all run)",
+      "wt": "WT1",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6726.622541999997,
+      "plainMs": 6041.029917,
+      "speedup": 0.8980777320684693,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "055-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S13",
+      "step": "WT2 adds a comment to the lockfile (no lock entry changes): all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.51141700000153,
+      "plainMs": 6041.029917,
+      "speedup": 27.149303161374224,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "056-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S13",
+      "step": "same lockfile, --cas-lockfile=whole: everything reruns",
+      "wt": "WT2",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6491.029207999993,
+      "plainMs": 6041.029917,
+      "speedup": 0.9306736610512578,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "057-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S13",
+      "step": "WT1 still all hits",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 224.72774999999092,
+      "plainMs": 6041.029917,
+      "speedup": 26.88154852705215,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "058-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S13",
+      "step": "WT2 reverted",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.3504580000008,
+      "plainMs": 6041.029917,
+      "speedup": 27.168956481303844,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "059-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S13",
+      "step": "WT2 reverted, --cas-lockfile=whole: all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 219.96066700000665,
+      "plainMs": 6041.029917,
+      "speedup": 27.46413710865778,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "060-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S14",
+      "step": "WT1 with VITEST_CAS_ENV=BENCH_FLAG, BENCH_FLAG=a (new key: all run)",
+      "wt": "WT1",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6395.787959000008,
+      "plainMs": 6041.029917,
+      "speedup": 0.9445325510673316,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "061-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S14",
+      "step": "WT2 with BENCH_FLAG=b: full miss",
+      "wt": "WT2",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6518.669166000007,
+      "plainMs": 6041.029917,
+      "speedup": 0.926727490406896,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "062-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S14",
+      "step": "WT2 with BENCH_FLAG=a: all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 227.86879099998623,
+      "plainMs": 6041.029917,
+      "speedup": 26.511001750127182,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "063-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S14",
+      "step": "WT2 with BENCH_FLAG unlisted: base results hit",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 222.12866699998267,
+      "plainMs": 6041.029917,
+      "speedup": 27.196084137129727,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "064-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S15",
+      "step": "WT1 on a commit adding ms + left-pad to package.json (dependencies added: everything reruns)",
+      "wt": "WT1",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 7073.341334000001,
+      "plainMs": 6004.167082999997,
+      "speedup": 0.8488445275699169,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "005-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S15",
+      "step": "WT2 on the same commit: all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 266.2330000000002,
+      "plainMs": 6004.167082999997,
+      "speedup": 22.55230224277228,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "006-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S15",
+      "step": "WT2 bumps left-pad 1.2.0 -> 1.3.0 (imported by no test): all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 224.73050000000148,
+      "plainMs": 6570.172332999995,
+      "speedup": 29.235783896711624,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "lockfile has left-pad@1.3.0",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "007-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S15",
+      "step": "WT2 bumps ms 2.1.2 -> 2.1.3: exactly the 20 test files importing it rerun",
+      "wt": "WT2",
+      "expectedExecuted": 20,
+      "actualExecuted": 20,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 656.1825000000026,
+      "plainMs": 6835.913457999995,
+      "speedup": 10.41770156625629,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 20, runs.log 20"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 480 + ran 20 / 500, executed 20"
+        },
+        {
+          "what": "lockfile has ms@2.1.3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 480,
+        "total": 500,
+        "ran": 20,
+        "waiting": 0,
+        "recorded": 20
+      },
+      "log": "009-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S15",
+      "step": "WT1 (still ms 2.1.2): all hits",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 234.73870799999713,
+      "plainMs": 6004.167082999997,
+      "speedup": 25.5780869467854,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "011-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S15",
+      "step": "WT2 bumps vitest 5.1.2 -> 5.1.1: everything reruns",
+      "wt": "WT2",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 6901.093709000001,
+      "plainMs": 6107.051416000002,
+      "speedup": 0.8849396448617333,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 500, runs.log 500"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 500 / 500, executed 500"
+        },
+        {
+          "what": "lockfile has vitest@5.1.1",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 500,
+        "ran": 500,
+        "waiting": 0,
+        "recorded": 500
+      },
+      "log": "012-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "S15",
+      "step": "WT2 back on the deps commit: all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 251.8172909999994,
+      "plainMs": 6004.167082999997,
+      "speedup": 23.84334713139302,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "014-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C1",
+      "step": "2 worktrees cold at once (split 0/500)",
+      "wt": "WT1+WT2",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 7107.854292000004,
+      "plainMs": 12406.076624999987,
+      "speedup": 1.7454039032515356,
+      "plainLabel": "2 plain runs in parallel",
+      "ok": true,
+      "checks": [
+        {
+          "what": "each file executed exactly once in total",
+          "ok": true,
+          "detail": "twice 0, never 0"
+        },
+        {
+          "what": "all exit 0",
+          "ok": true,
+          "detail": "0/0"
+        },
+        {
+          "what": "plain runs pass",
+          "ok": true,
+          "detail": "0/0"
+        },
+        {
+          "what": "WT1: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":500,\"total\":500,\"ran\":0,\"waiting\":500,\"waitedHits\":500,\"recorded\":0}"
+        },
+        {
+          "what": "WT2: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":0,\"total\":500,\"ran\":500,\"waiting\":0,\"recorded\":500}"
+        },
+        {
+          "what": "WT1: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT2: no file twice",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "split": "0/500",
+      "log": "075-WT1-cold,076-WT2-cold"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C2",
+      "step": "4 worktrees cold at once (split 495/0/0/5)",
+      "wt": "WT1+WT2+WT3+WT4",
+      "expectedExecuted": 500,
+      "actualExecuted": 500,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 7319.802208999987,
+      "plainMs": 23698.042833000014,
+      "speedup": 3.237525025452509,
+      "plainLabel": "4 plain runs in parallel",
+      "ok": true,
+      "checks": [
+        {
+          "what": "each file executed exactly once in total",
+          "ok": true,
+          "detail": "twice 0, never 0"
+        },
+        {
+          "what": "all exit 0",
+          "ok": true,
+          "detail": "0/0/0/0"
+        },
+        {
+          "what": "plain runs pass",
+          "ok": true,
+          "detail": "0/0/0/0"
+        },
+        {
+          "what": "WT1: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":5,\"total\":500,\"ran\":495,\"waiting\":5,\"waitedHits\":5,\"recorded\":495}"
+        },
+        {
+          "what": "WT2: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":500,\"total\":500,\"ran\":0,\"waiting\":500,\"waitedHits\":500,\"recorded\":0}"
+        },
+        {
+          "what": "WT3: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":500,\"total\":500,\"ran\":0,\"waiting\":500,\"waitedHits\":500,\"recorded\":0}"
+        },
+        {
+          "what": "WT4: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":495,\"total\":500,\"ran\":5,\"waiting\":495,\"waitedHits\":495,\"recorded\":5}"
+        },
+        {
+          "what": "WT1: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT2: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT3: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT4: no file twice",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "split": "495/0/0/5",
+      "log": "081-WT1-cold,082-WT2-cold,083-WT3-cold,084-WT4-cold"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C3",
+      "step": "WT1 warm run, concurrently with WT2",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 242.8678330000257,
+      "plainMs": 11768.977667000028,
+      "speedup": 48.458363224242966,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "089-WT1-warm"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C3",
+      "step": "WT2 edited src/core/c43.ts, concurrently with WT1",
+      "wt": "WT2",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 2997.179375000007,
+      "plainMs": 11792.946540999983,
+      "speedup": 3.9346816007633696,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "090-WT2-edited",
+      "note": "both done in 3.00s"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C4",
+      "step": "WT1 edit A of src/core/c43.ts, concurrently",
+      "wt": "WT1",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 5235.921166000015,
+      "plainMs": 11762.785040999996,
+      "speedup": 2.246555031688184,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "did not wait on the other worktree (per-content leases)",
+          "ok": true,
+          "detail": "waiting 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "093-WT1-edit-a"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C4",
+      "step": "WT2 edit B of src/core/c43.ts, concurrently",
+      "wt": "WT2",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 5193.320208000019,
+      "plainMs": 11706.882958000002,
+      "speedup": 2.2542193604712075,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "did not wait on the other worktree (per-content leases)",
+          "ok": true,
+          "detail": "waiting 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "094-WT2-edit-b",
+      "note": "both done in 5.24s"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C4",
+      "step": "WT1 re-run alone (edit A)",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 228.63187500002095,
+      "plainMs": 6041.029917,
+      "speedup": 26.42251836931944,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "097-WT1-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C4",
+      "step": "WT2 re-run alone (edit B)",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 226.7795829999959,
+      "plainMs": 6041.029917,
+      "speedup": 26.638332415489575,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "098-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C4",
+      "step": "WT1 again with --reporter=json (complete report)",
+      "wt": "WT1",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 5285.43975000002,
+      "plainMs": 6041.029917,
+      "speedup": 1.142956916120362,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "single Vitest run (no second batch)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "099-WT1-json-a"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C4",
+      "step": "WT2 again with --reporter=json (complete report)",
+      "wt": "WT2",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 5277.632166000025,
+      "plainMs": 6041.029917,
+      "speedup": 1.1446477751742525,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "single Vitest run (no second batch)",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "100-WT2-json-b"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C5",
+      "step": "WT2 run; src/core/c43.ts rewritten while it runs",
+      "wt": "WT2",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 2841.261375000002,
+      "plainMs": 6041.029917,
+      "speedup": 2.126178876098647,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        },
+        {
+          "what": "edit landed during the run",
+          "ok": true,
+          "detail": "{\"rewroteAtMs\":366.9776669999701,\"stillRunning\":true}"
+        },
+        {
+          "what": "dependents not cached (\"inputs changed during run\")",
+          "ok": true,
+          "detail": "reported 202, expected 202"
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "changedDuringRun": 202,
+        "recorded": 0
+      },
+      "log": "101-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C5",
+      "step": "WT2 next run: those files execute again",
+      "wt": "WT2",
+      "expectedExecuted": 202,
+      "actualExecuted": 202,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 2909.8605409999727,
+      "plainMs": 6041.029917,
+      "speedup": 2.07605479090211,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 202, runs.log 202"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 298 + ran 202 / 500, executed 202"
+        }
+      ],
+      "served": {
+        "hits": 298,
+        "total": 500,
+        "ran": 202,
+        "waiting": 0,
+        "recorded": 202
+      },
+      "log": "102-WT2-cas"
+    },
+    {
+      "project": "synth-500",
+      "scenario": "C5",
+      "step": "WT2 run after that: all hits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 221.59454199997708,
+      "plainMs": 6041.029917,
+      "speedup": 27.26163678255498,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 500 + ran 0 / 500, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 500,
+        "total": 500,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "103-WT2-cas"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "S1",
+      "step": "WT1 cold run",
+      "wt": "WT1",
+      "expectedExecuted": 2000,
+      "actualExecuted": 2000,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 26545.74420800002,
+      "plainMs": 25341.622875,
+      "speedup": 0.9546397598211944,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 2000, runs.log 2000"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 2000 / 2000, executed 2000"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 2000,
+        "ran": 2000,
+        "waiting": 0,
+        "recorded": 2000
+      },
+      "log": "003-WT1-cold"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "S1",
+      "step": "WT2 run (same commit, shared store)",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 466.0421249999781,
+      "plainMs": 25331.192125,
+      "speedup": 54.353867957754225,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 2000 + ran 0 / 2000, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 2000,
+        "total": 2000,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "005-WT2-cas"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "S2",
+      "step": "WT2 edits leaf src/features/f10/m12.ts",
+      "wt": "WT2",
+      "expectedExecuted": 3,
+      "actualExecuted": 3,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 620.6064580000238,
+      "plainMs": 25152.059833000007,
+      "speedup": 40.52819545909244,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 3, runs.log 3"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 1997 + ran 3 / 2000, executed 3"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 1997,
+        "total": 2000,
+        "ran": 3,
+        "waiting": 0,
+        "recorded": 3
+      },
+      "log": "007-WT2-cas"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "S2",
+      "step": "WT1 run (unedited)",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 463.1760420000064,
+      "plainMs": 25122.683040999982,
+      "speedup": 54.24003135507521,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 0, runs.log 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 2000 + ran 0 / 2000, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 2000,
+        "total": 2000,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "009-WT1-cas"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "S3",
+      "step": "WT2 edits core src/core/c22.ts (800 dependents)",
+      "wt": "WT2",
+      "expectedExecuted": 800,
+      "actualExecuted": 800,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 11406.85362499993,
+      "plainMs": 25137.770499999984,
+      "speedup": 2.2037427082352115,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "JSON report = runs.log",
+          "ok": true,
+          "detail": "report 800, runs.log 800"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 1200 + ran 800 / 2000, executed 800"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 1200,
+        "total": 2000,
+        "ran": 800,
+        "waiting": 0,
+        "recorded": 800
+      },
+      "log": "011-WT2-cas"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "C1",
+      "step": "2 worktrees cold at once (split 1916/84)",
+      "wt": "WT1+WT2",
+      "expectedExecuted": 2000,
+      "actualExecuted": 2000,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 27779.11495800002,
+      "plainMs": 48081.366792000015,
+      "speedup": 1.7308458842081724,
+      "plainLabel": "2 plain runs in parallel",
+      "ok": true,
+      "checks": [
+        {
+          "what": "each file executed exactly once in total",
+          "ok": true,
+          "detail": "twice 0, never 0"
+        },
+        {
+          "what": "all exit 0",
+          "ok": true,
+          "detail": "0/0"
+        },
+        {
+          "what": "plain runs pass",
+          "ok": true,
+          "detail": "0/0"
+        },
+        {
+          "what": "WT1: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":84,\"total\":2000,\"ran\":1916,\"waiting\":84,\"waitedHits\":84,\"recorded\":1916}"
+        },
+        {
+          "what": "WT2: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":1916,\"total\":2000,\"ran\":84,\"waiting\":1916,\"waitedHits\":1916,\"recorded\":84}"
+        },
+        {
+          "what": "WT1: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT2: no file twice",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "split": "1916/84",
+      "log": "013-WT1-cold,014-WT2-cold"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "C2",
+      "step": "4 worktrees cold at once (split 48/1915/0/37)",
+      "wt": "WT1+WT2+WT3+WT4",
+      "expectedExecuted": 2000,
+      "actualExecuted": 2000,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 31024.63737500005,
+      "plainMs": 94010.66045800003,
+      "speedup": 3.0301936916031362,
+      "plainLabel": "4 plain runs in parallel",
+      "ok": true,
+      "checks": [
+        {
+          "what": "each file executed exactly once in total",
+          "ok": true,
+          "detail": "twice 0, never 0"
+        },
+        {
+          "what": "all exit 0",
+          "ok": true,
+          "detail": "0/0/0/0"
+        },
+        {
+          "what": "plain runs pass",
+          "ok": true,
+          "detail": "0/0/0/0"
+        },
+        {
+          "what": "WT1: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":1952,\"total\":2000,\"ran\":48,\"waiting\":1952,\"waitedHits\":1952,\"recorded\":48}"
+        },
+        {
+          "what": "WT2: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":85,\"total\":2000,\"ran\":1915,\"waiting\":85,\"waitedHits\":85,\"recorded\":1915}"
+        },
+        {
+          "what": "WT3: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":2000,\"total\":2000,\"ran\":0,\"waiting\":2000,\"waitedHits\":2000,\"recorded\":0}"
+        },
+        {
+          "what": "WT4: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":1963,\"total\":2000,\"ran\":37,\"waiting\":1963,\"waitedHits\":1963,\"recorded\":37}"
+        },
+        {
+          "what": "WT1: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT2: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT3: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT4: no file twice",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "split": "48/1915/0/37",
+      "log": "019-WT1-cold,020-WT2-cold,021-WT3-cold,022-WT4-cold"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "C3",
+      "step": "WT1 warm run, concurrently with WT2",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 524.3563749999739,
+      "plainMs": 47931.923542000004,
+      "speedup": 91.41096747799126,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 2000 + ran 0 / 2000, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 2000,
+        "total": 2000,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "027-WT1-warm"
+    },
+    {
+      "project": "synth-2000",
+      "scenario": "C3",
+      "step": "WT2 edited src/core/c22.ts, concurrently with WT1",
+      "wt": "WT2",
+      "expectedExecuted": 800,
+      "actualExecuted": 800,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 11588.51483400003,
+      "plainMs": 47826.67529199994,
+      "speedup": 4.127075468866748,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 1200 + ran 800 / 2000, executed 800"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 1200,
+        "total": 2000,
+        "ran": 800,
+        "waiting": 0,
+        "recorded": 800
+      },
+      "log": "028-WT2-edited",
+      "note": "both done in 11.59s"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S1",
+      "step": "WT1 cold run",
+      "wt": "WT1",
+      "expectedExecuted": 195,
+      "actualExecuted": 195,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 3561.360250000027,
+      "plainMs": 3401.3370000000577,
+      "speedup": 0.9550668175172764,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 0 + ran 195 / 195, executed 195"
+        }
+      ],
+      "served": {
+        "hits": 0,
+        "total": 195,
+        "ran": 195,
+        "waiting": 0,
+        "recorded": 195
+      },
+      "log": "003-WT1-cold"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S1",
+      "step": "WT2 run (same commit, shared store)",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 210.2047499999171,
+      "plainMs": 3383.1913339999737,
+      "speedup": 16.094742549829668,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "005-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S2",
+      "step": "WT2 edits leaf src/capitalize.ts",
+      "wt": "WT2",
+      "expectedExecuted": 7,
+      "actualExecuted": 7,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 3177.538791000028,
+      "plainMs": 3394.8429999999935,
+      "speedup": 1.0683875865230825,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 188 + ran 7 / 195, executed 7"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 188,
+        "total": 195,
+        "ran": 7,
+        "waiting": 0,
+        "recorded": 7
+      },
+      "log": "007-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S2",
+      "step": "WT1 run (unedited)",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 216.53041699994355,
+      "plainMs": 3401.966207999969,
+      "speedup": 15.711262441252565,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "009-WT1-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S3",
+      "step": "WT2 edits core src/internal/purryByArity.ts (98 dependents)",
+      "wt": "WT2",
+      "expectedExecuted": 98,
+      "actualExecuted": 98,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 3322.5379170000087,
+      "plainMs": 3399.2630000000354,
+      "speedup": 1.0230923122374187,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 97 + ran 98 / 195, executed 98"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 97,
+        "total": 195,
+        "ran": 98,
+        "waiting": 0,
+        "recorded": 98
+      },
+      "log": "011-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S4",
+      "step": "WT1 applies the identical edits",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 208.8916250000475,
+      "plainMs": 3392.2789169999305,
+      "speedup": 16.23942040280054,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "013-WT1-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S5",
+      "step": "WT1 applies a different edit to the core file",
+      "wt": "WT1",
+      "expectedExecuted": 98,
+      "actualExecuted": 98,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 3343.0222499999218,
+      "plainMs": 3386.209083999973,
+      "speedup": 1.0129185003181034,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 97 + ran 98 / 195, executed 98"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 97,
+        "total": 195,
+        "ran": 98,
+        "waiting": 0,
+        "recorded": 98
+      },
+      "log": "015-WT1-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S6",
+      "step": "WT2 reverts its edits",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 206.49370800005272,
+      "plainMs": 3390.2615409999853,
+      "speedup": 16.418231692556557,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "017-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S6",
+      "step": "WT1 (reverted) run",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 209.67579200002365,
+      "plainMs": 3392.270750000025,
+      "speedup": 16.178647604677426,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "019-WT1-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S7",
+      "step": "WT2 edits test file src/capitalize.test.ts",
+      "wt": "WT2",
+      "expectedExecuted": 1,
+      "actualExecuted": 1,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 288.5903329999419,
+      "plainMs": 3388.8333750000456,
+      "speedup": 11.74271272281573,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 194 + ran 1 / 195, executed 1"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 194,
+        "total": 195,
+        "ran": 1,
+        "waiting": 0,
+        "recorded": 1
+      },
+      "log": "021-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S7",
+      "step": "WT2 re-run",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 211.66937500005588,
+      "plainMs": 3415.3985000000102,
+      "speedup": 16.135534486267126,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "023-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S7",
+      "step": "WT2 reverted",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 200.99008400004823,
+      "plainMs": 3393.0876670000143,
+      "speedup": 16.881866007873306,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 0, cas 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "025-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S10",
+      "step": "WT2 breaks src/capitalize.ts (7 dependents)",
+      "wt": "WT2",
+      "expectedExecuted": 7,
+      "actualExecuted": 7,
+      "expectedExit": 1,
+      "exit": 1,
+      "casMs": 291.41270900005475,
+      "plainMs": 3249.8120000000345,
+      "speedup": 11.151922684330916,
+      "oracle": true,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 7 failing, got 7"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 188 + ran 7 / 195, executed 7"
+        },
+        {
+          "what": "oracle: plain vitest agrees per file",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "oracle: same exit code",
+          "ok": true,
+          "detail": "plain 1, cas 1"
+        }
+      ],
+      "served": {
+        "hits": 188,
+        "total": 195,
+        "ran": 7,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "027-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S10",
+      "step": "WT2 re-run: still executed (never cached)",
+      "wt": "WT2",
+      "expectedExecuted": 7,
+      "actualExecuted": 7,
+      "expectedExit": 1,
+      "exit": 1,
+      "casMs": 302.11954200000037,
+      "plainMs": 3401.3370000000577,
+      "speedup": 11.258248895399337,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 1, got 1"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 7 failing, got 7"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 188 + ran 7 / 195, executed 7"
+        }
+      ],
+      "served": {
+        "hits": 188,
+        "total": 195,
+        "ran": 7,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "029-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S10",
+      "step": "WT1 still all hits",
+      "wt": "WT1",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 203.81529100006446,
+      "plainMs": 3401.3370000000577,
+      "speedup": 16.688330808305164,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "030-WT1-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "S10",
+      "step": "WT2 reverted",
+      "wt": "WT2",
+      "expectedExecuted": 0,
+      "actualExecuted": 0,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 201.70920799998567,
+      "plainMs": 3401.3370000000577,
+      "speedup": 16.862576744638744,
+      "oracle": false,
+      "ok": true,
+      "checks": [
+        {
+          "what": "executed set",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "exit code",
+          "ok": true,
+          "detail": "expected 0, got 0"
+        },
+        {
+          "what": "failed set",
+          "ok": true,
+          "detail": "expected 0 failing, got 0"
+        },
+        {
+          "what": "\"served\" line consistent",
+          "ok": true,
+          "detail": "hits 195 + ran 0 / 195, executed 0"
+        }
+      ],
+      "served": {
+        "hits": 195,
+        "total": 195,
+        "ran": 0,
+        "waiting": 0,
+        "recorded": 0
+      },
+      "log": "031-WT2-cas"
+    },
+    {
+      "project": "remeda",
+      "scenario": "C1",
+      "step": "2 worktrees cold at once (split 0/195)",
+      "wt": "WT1+WT2",
+      "expectedExecuted": 195,
+      "actualExecuted": 195,
+      "expectedExit": 0,
+      "exit": 0,
+      "casMs": 3619.3038340000203,
+      "plainMs": 3841.4778749999823,
+      "speedup": 1.061385849652312,
+      "plainLabel": "2 plain runs in parallel",
+      "ok": true,
+      "checks": [
+        {
+          "what": "each file executed exactly once in total",
+          "ok": true,
+          "detail": "twice 0, never 0"
+        },
+        {
+          "what": "all exit 0",
+          "ok": true,
+          "detail": "0/0"
+        },
+        {
+          "what": "plain runs pass",
+          "ok": true,
+          "detail": "0/0"
+        },
+        {
+          "what": "WT1: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":195,\"total\":195,\"ran\":0,\"waiting\":195,\"waitedHits\":195,\"recorded\":0}"
+        },
+        {
+          "what": "WT2: \"served\" line consistent",
+          "ok": true,
+          "detail": "{\"hits\":0,\"total\":195,\"ran\":195,\"waiting\":0,\"recorded\":195}"
+        },
+        {
+          "what": "WT1: no file twice",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "what": "WT2: no file twice",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "split": "0/195",
+      "log": "032-WT1-cold,033-WT2-cold"
+    }
+  ],
+  "finishedAt": "2026-11-27T04:30:53.126Z",
+  "failures": 0,
+  "s15Rerun": {
+    "reason": "the first S15 oracle after the vitest bump ran a stale vitest binary (harness bug: require.resolve cache); S15 re-run alone with the fixed harness",
+    "startedAt": "2026-11-27T04:39:48.428Z"
+  }
+}

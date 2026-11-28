@@ -15,7 +15,7 @@ const extra = dashdash === -1 ? [] : argv.slice(dashdash + 1)
 const suiteArg = own.find((a) => a.startsWith('--suite='))?.slice(8) ?? (own.includes('--suite') ? own[own.indexOf('--suite') + 1] : 'all')
 const SUITES = {
   smoke: ['test/matrix.smoke.test.ts'],
-  all: ['test/matrix.smoke.test.ts', 'test/symlink-root.test.ts', 'test/runner.test.ts', 'test/regressions.test.ts', 'test/e2e.worktrees.test.ts', 'test/e2e.remote.test.ts'],
+  all: ['test/matrix.smoke.test.ts', 'test/symlink-root.test.ts', 'test/runner.test.ts', 'test/regressions.test.ts', 'test/e2e.worktrees.test.ts', 'test/e2e.remote.test.ts', 'test/lockfile.packages.test.ts', 'test/e2e.remote-features.test.ts'],
 }
 const files = SUITES[suiteArg]
 if (!files) throw new Error(`unknown --suite ${suiteArg} (smoke|all)`)

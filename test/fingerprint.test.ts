@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { computeFingerprint, contentKey, manifestKey } from '../src/fingerprint.js'
+import { computeFingerprint, contentKey, manifestKey, nodeVersion } from '../src/fingerprint.js'
 import { FileHasher } from '../src/hash.js'
 import type { Fingerprint, FingerprintInput } from '../src/types.js'
 
@@ -102,10 +102,10 @@ describe('fingerprint sensitivity', () => {
     const root = await makeRoot()
     const { fp } = await keys(root)
     expect(Object.keys(fp.parts).sort()).toEqual(
-      ['arch', 'config', 'env', 'envFiles', 'inputs', 'lockfile', 'node', 'options', 'platform', 'salt', 'schema', 'vitest'].sort(),
+      ['arch', 'config', 'env', 'envFiles', 'inputs', 'lockfile', 'node', 'options', 'platform', 'pmConfig', 'salt', 'schema', 'vite', 'vitest'].sort(),
     )
-    expect(fp.parts.schema).toBe('vitest-cas/2')
-    expect(fp.parts.node).toBe(process.version)
+    expect(fp.parts.schema).toBe('vitest-cas/3')
+    expect(fp.parts.node).toBe(/^v\d+\.\d+/.exec(process.version)![0])
     expect(fp.parts.vitest).toBe('5.1.2')
     expect(fp.parts.salt).toBe('s1')
   })
@@ -335,3 +335,71 @@ describe('contentKey', () => {
     expect(await contentKey(fp, '', 'test/a.test.ts', [], h)).not.toBe(manifestKey(fp, '', 'test/a.test.ts'))
   })
 })
+
+describe('node version granularity', () => {
+  it('major / minor (default) / exact', () => {
+    expect(nodeVersion('major', 'v24.16.0')).toBe('v24')
+    expect(nodeVersion('minor', 'v24.16.0')).toBe('v24.16')
+    expect(nodeVersion(undefined, 'v24.16.0')).toBe('v24.16')
+    expect(nodeVersion('exact', 'v24.16.0')).toBe('v24.16.0')
+  })
+
+  it('patch releases share a fingerprint by default; exact splits them', async () => {
+    const root = await makeRoot()
+    const hasher = new FileHasher(root)
+    const minor = await computeFingerprint(input(root), hasher)
+    const exact = await computeFingerprint(input(root, { node: 'exact' }), hasher)
+    const major = await computeFingerprint(input(root, { node: 'major' }), hasher)
+    expect(minor.parts.node).toBe(nodeVersion('minor'))
+    expect(exact.parts.node).toBe(process.version)
+    expect(major.parts.node).toBe(nodeVersion('major'))
+    expect(new Set([minor.key, exact.key, major.key]).size).toBe(3)
+  })
+})
+
+describe('lockfile modes', () => {
+  const lock = (v: string) =>
+    JSON.stringify({
+      lockfileVersion: 3,
+      packages: {
+        'node_modules/vitest': { version: '5.1.2', integrity: 'sha512-v' },
+        'node_modules/left-pad': { version: v, integrity: `sha512-${v}` },
+      },
+    })
+
+  it('packages mode: a non-toolchain bump keeps H0; a toolchain bump or whole mode changes it', async () => {
+    const root = await makeRoot({ ...FILES, 'pnpm-lock.yaml': '', 'package-lock.json': lock('1.0.0') })
+    await unlink(join(root, 'pnpm-lock.yaml'))
+    const fp = (over: Partial<FingerprintInput> = {}) => computeFingerprint(input(root, over), new FileHasher(root))
+    const before = await fp()
+    const beforeWhole = await fp({ lockfileMode: 'whole' })
+    expect(before.parts.lockfile).toMatch(/^packages:/)
+    expect(beforeWhole.parts.lockfile).toMatch(/^whole:/)
+    expect(before.toolchainPackages).toContain('vitest')
+    await writeFile(join(root, 'package-lock.json'), lock('1.0.1'))
+    expect((await fp()).key).toBe(before.key)
+    expect((await fp({ lockfileMode: 'whole' })).key).not.toBe(beforeWhole.key)
+    // left-pad as a toolchain package (e.g. the config imports it)
+    expect((await fp({ toolchainPackages: ['left-pad'] })).key).not.toBe((await fp()).key)
+    // a project that cannot tell its tests' packages keys on the whole lockfile
+    expect((await fp({ wholeLockfileReason: 'browser mode' })).parts.lockfile).toMatch(/^whole:/)
+  })
+
+  it('patch files and resolution-affecting package.json fields are part of H0', async () => {
+    const root = await makeRoot({ ...FILES, 'package.json': JSON.stringify({ name: 'x', devDependencies: { a: '1' } }) })
+    const fp = () => computeFingerprint(input(root), new FileHasher(root))
+    const k0 = (await fp()).key
+    await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'x', devDependencies: { a: '2' } }))
+    expect((await fp()).key).toBe(k0)
+    await writeFile(join(root, 'package.json'), JSON.stringify({ name: 'x', devDependencies: { a: '2' }, resolutions: { b: '1' } }))
+    const k1 = (await fp()).key
+    expect(k1).not.toBe(k0)
+    await mkdir(join(root, 'patches'), { recursive: true })
+    await writeFile(join(root, 'patches', 'b+1.0.0.patch'), 'diff')
+    const k2 = (await fp()).key
+    expect(k2).not.toBe(k1)
+    await writeFile(join(root, 'patches', 'b+1.0.0.patch'), 'diff2')
+    expect((await fp()).key).not.toBe(k2)
+  })
+})
+

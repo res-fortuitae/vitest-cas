@@ -113,25 +113,31 @@ describe('TurboRemoteStore against CAS server', () => {
   })
 
   it('a read-only token: one 403 on PUT, then no more uploads; reads keep working', async () => {
-    server = await startCasServer({ dir, port: 0, token: 'rw', readOnlyToken: 'ro' })
     let puts = 0
-    const logs: string[] = []
-    const ro = new TurboRemoteStore({ url: server.url, token: 'ro', log: (m) => logs.push(m) })
-    const countingFetch = globalThis.fetch
-    globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
-      if (init?.method === 'PUT') puts++
-      return countingFetch(input, init)
-    }) as typeof fetch
+    const s = await rawServer((req, res) => {
+      if (req.method === 'PUT') {
+        puts++
+        req.resume()
+        res.statusCode = 403
+        return void res.end('{"error":{"code":"forbidden","message":"token is read-only"}}')
+      }
+      if (req.method === 'GET' && req.url?.startsWith(`/v8/artifacts/${k('r')}`)) return void res.end('rw')
+      res.statusCode = 404
+      res.end()
+    })
     try {
-      for (let i = 0; i < 5; i++) await ro.put(k(`p${i}`), bytes('x'))
+      const logs: string[] = []
+      const ro = new TurboRemoteStore({ url: s.url, token: 'ro', log: (m) => logs.push(m) })
+      const outcomes = []
+      for (let i = 0; i < 5; i++) outcomes.push(await ro.tryPut(k(`p${i}`), bytes('x')))
+      expect(puts).toBe(1)
+      expect(outcomes).toEqual(['refused', 'refused', 'refused', 'refused', 'refused'])
+      expect(logs.filter((l) => l.includes('403'))).toHaveLength(1)
+      expect(ro.isDisabled).toBe(false)
+      expect(text(await ro.get(k('r')))).toBe('rw')
     } finally {
-      globalThis.fetch = countingFetch
+      await s.close()
     }
-    expect(puts).toBe(1)
-    expect(logs.filter((l) => l.includes('403'))).toHaveLength(1)
-    expect(ro.isDisabled).toBe(false)
-    await new TurboRemoteStore({ url: server.url, token: 'rw' }).put(k('r'), bytes('rw'))
-    expect(text(await ro.get(k('r')))).toBe('rw')
   })
 
   it('readOnly client: put is a no-op', async () => {
@@ -152,7 +158,13 @@ describe('TurboRemoteStore against CAS server', () => {
     try {
       await new TurboRemoteStore({ url: s.url, team: 'team_abc' }).get(k('t'))
       await new TurboRemoteStore({ url: s.url, team: 'my team' }).get(k('t'))
-      expect(seen).toEqual([`/v8/artifacts/${k('t')}?teamId=team_abc`, `/v8/artifacts/${k('t')}?slug=my%20team`])
+      // A batch lookup first (404 on a third-party server), then the per-key request.
+      expect(seen).toEqual([
+        '/v8/cas/batch-get?teamId=team_abc',
+        `/v8/artifacts/${k('t')}?teamId=team_abc`,
+        '/v8/cas/batch-get?slug=my%20team',
+        `/v8/artifacts/${k('t')}?slug=my%20team`,
+      ])
     } finally {
       await s.close()
     }
@@ -282,7 +294,7 @@ describe('TurboRemoteStore fail-open', () => {
       } // the others never respond
     })
     try {
-      const r = new TurboRemoteStore({ url: s.url, timeoutMs: 30_000, firstContactTimeoutMs: 30_000 })
+      const r = new TurboRemoteStore({ url: s.url, timeoutMs: 30_000, firstContactTimeoutMs: 30_000, batch: false })
       const t0 = Date.now()
       const results = await Promise.all(Array.from({ length: 10 }, (_, i) => r.get(k(`inflight${i}`))))
       expect(results.every((x) => x === undefined)).toBe(true)

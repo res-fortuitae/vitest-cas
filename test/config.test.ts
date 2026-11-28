@@ -17,6 +17,11 @@ describe('resolveCasOptions', () => {
       dedupe: true,
       dedupeTimeoutMs: DEFAULT_DEDUPE_TIMEOUT_MS,
       strictDirs: true,
+      lockfile: 'packages',
+      node: 'minor',
+      remoteDedupe: false,
+      remoteConnections: 64,
+      remoteLeaseTtlMs: 120_000,
     })
     expect(o.dedupeTimeoutMs).toBe(300_000)
     expect('remoteUrl' in o).toBe(false)
@@ -40,6 +45,11 @@ describe('resolveCasOptions', () => {
         VITEST_CAS_WRITE: 'false',
         VITEST_CAS_DEDUPE: 'no',
         VITEST_CAS_DEDUPE_TIMEOUT_MS: '1234',
+        VITEST_CAS_LOCKFILE: 'whole',
+        VITEST_CAS_NODE: 'Exact',
+        VITEST_CAS_REMOTE_DEDUPE: '1',
+        VITEST_CAS_REMOTE_CONNECTIONS: '3',
+        VITEST_CAS_REMOTE_LEASE_TTL_MS: '5000',
       },
     )
     expect(o).toEqual({
@@ -58,6 +68,11 @@ describe('resolveCasOptions', () => {
       dedupe: false,
       dedupeTimeoutMs: 1234,
       strictDirs: true,
+      lockfile: 'whole',
+      node: 'exact',
+      remoteDedupe: true,
+      remoteConnections: 3,
+      remoteLeaseTtlMs: 5000,
     })
   })
 
@@ -99,5 +114,11 @@ describe('resolveCasOptions', () => {
     expect(resolveCasOptions({ dir: '~/x/y' }, {}).dir).toBe(path.join(os.homedir(), 'x/y'))
     expect(resolveCasOptions({}, { VITEST_CAS_DIR: '~' }).dir).toBe(os.homedir())
     expect(expandHome('rel/dir')).toBe(path.resolve('rel/dir'))
+  })
+
+  test('invalid VITEST_CAS_LOCKFILE / VITEST_CAS_NODE values are errors, not silent defaults', () => {
+    expect(() => resolveCasOptions({}, { VITEST_CAS_LOCKFILE: 'some' })).toThrow(/VITEST_CAS_LOCKFILE/)
+    expect(() => resolveCasOptions({}, { VITEST_CAS_NODE: 'patch' })).toThrow(/VITEST_CAS_NODE/)
+    expect(resolveCasOptions({ lockfile: 'whole' }, { VITEST_CAS_LOCKFILE: 'packages' }).lockfile).toBe('whole')
   })
 })

@@ -60,7 +60,17 @@ export interface Fingerprint {
   key: string
   /** individual component hashes / values, for `vitest-cas explain` and debugging */
   parts: Record<string, string>
+  /**
+   * Packages mode only: the names whose lock entries are part of this fingerprint
+   * (the closure of the toolchain packages). Left out of per-test package sets.
+   */
+  toolchainPackages?: string[]
 }
+
+/** How the lockfile enters keys: one hash for everything, or per package a test loaded. */
+export type LockfileMode = 'whole' | 'packages'
+/** Which part of the Node version enters the fingerprint. */
+export type NodeGranularity = 'major' | 'minor' | 'exact'
 
 export interface FingerprintInput {
   root: string
@@ -79,6 +89,20 @@ export interface FingerprintInput {
   envDir?: string
   /** env var name prefixes (Vite `envPrefix`, default `VITE_`) whose set vars enter the key */
   envPrefixes?: string[]
+  /** installed Vite version (`unknown` if not given) */
+  viteVersion?: string
+  /** default `minor` */
+  node?: NodeGranularity
+  /** default `packages` */
+  lockfileMode?: LockfileMode
+  /**
+   * Packages mode: extra toolchain package names (config imports, environment...),
+   * whose lock entries (and their closure) enter the fingerprint. A trailing `*`
+   * is a prefix match.
+   */
+  toolchainPackages?: string[]
+  /** Packages mode: set when this project must key on the whole lockfile anyway (why). */
+  wholeLockfileReason?: string
 }
 
 /** Dependency records Vitest 5.1 writes to `<cacheDir>/dependencies.json` (format version 2). */
@@ -129,4 +153,14 @@ export interface CasOptions {
    * files around every dependency are part of the content key. $VITEST_CAS_STRICT_DIRS
    */
   strictDirs: boolean
+  /** `packages` (default): per-test lock entries; `whole`: any lockfile change invalidates everything. $VITEST_CAS_LOCKFILE */
+  lockfile: LockfileMode
+  /** Node version granularity in the fingerprint (default `minor`). $VITEST_CAS_NODE */
+  node: NodeGranularity
+  /** Opt-in cross-machine in-flight dedupe through `vitest-cas serve` leases. $VITEST_CAS_REMOTE_DEDUPE */
+  remoteDedupe: boolean
+  /** Max pooled connections to the remote (default 64). $VITEST_CAS_REMOTE_CONNECTIONS */
+  remoteConnections: number
+  /** TTL of remote leases (default 120000; renewed while running). $VITEST_CAS_REMOTE_LEASE_TTL_MS */
+  remoteLeaseTtlMs: number
 }

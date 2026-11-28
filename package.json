@@ -27,7 +27,8 @@
     "test:matrix": "node matrix/run.mjs",
     "bench": "node bench/run.mjs",
     "bench:worktrees": "node bench/worktrees.mjs",
-    "bench:machines": "node bench/machines/run.mjs"
+    "bench:machines": "node bench/machines/run.mjs",
+    "bench:mutation": "node bench/mutation.mjs"
   },
   "peerDependencies": {
     "vitest": ">=3.2.0 <6"

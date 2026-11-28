@@ -70,3 +70,27 @@ export function vitestSatisfies(range: string, version = FIXTURE_VITEST_VERSION)
 export function itIfVitest(range: string): typeof test.skipIf extends (c: any) => infer T ? T : never {
   return test.skipIf(!vitestSatisfies(range))
 }
+
+/**
+ * A real `node_modules` directory for `dir`: symlinks to every entry of the fixture
+ * node_modules (vitest & co.) plus the given packages, written as real directories
+ * (`{ 'dep-a': { 'package.json': ..., 'index.js': ... } }`).
+ */
+export async function fixtureNodeModulesWith(dir: string, packages: Record<string, Record<string, string>>): Promise<void> {
+  const { mkdir, readdir, writeFile } = await import('node:fs/promises')
+  const nm = join(dir, 'node_modules')
+  await mkdir(nm, { recursive: true })
+  for (const e of await readdir(FIXTURE_NODE_MODULES)) {
+    if (e.startsWith('@')) {
+      await mkdir(join(nm, e), { recursive: true })
+      for (const s of await readdir(join(FIXTURE_NODE_MODULES, e))) await symlink(join(FIXTURE_NODE_MODULES, e, s), join(nm, e, s), 'dir')
+    } else await symlink(join(FIXTURE_NODE_MODULES, e), join(nm, e), 'dir')
+  }
+  for (const [name, files] of Object.entries(packages)) {
+    for (const [rel, content] of Object.entries(files)) {
+      const p = join(nm, name, rel)
+      await mkdir(dirname(p), { recursive: true })
+      await writeFile(p, content)
+    }
+  }
+}

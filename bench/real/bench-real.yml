@@ -1,0 +1,100 @@
+# Real-hardware benchmark of vitest-cas across machines (see bench/real/job.mjs).
+# Lives at bench/real/bench-real.yml on main; copied to .github/workflows/ only on the
+# throwaway `bench-real` branch. Machines are GitHub-hosted runners (separate VMs); the
+# server is `vitest-cas serve` behind bench/real/hub.mjs on the author's Mac, reached
+# through a cloudflared quick tunnel (vars.VITEST_CAS_BENCH_URL, secrets.VITEST_CAS_BENCH_TOKEN).
+name: bench-real
+on:
+  push:
+    branches: [bench-real]
+  workflow_dispatch:
+
+concurrency:
+  group: bench-real
+  cancel-in-progress: false
+
+env:
+  BENCH_URL: ${{ vars.VITEST_CAS_BENCH_URL }}
+  BENCH_TOKEN: ${{ secrets.VITEST_CAS_BENCH_TOKEN }}
+  BENCH_SESSION: ${{ github.run_id }}-${{ github.run_attempt }}
+  NODE_VERSION: '24.16.0' # = the Mac's node, so R5 differs in platform/arch only
+
+jobs:
+  a:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node bench/real/job.mjs a --out bench-real-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: job-a, path: bench-real-results, if-no-files-found: error }
+  b:
+    needs: a
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node bench/real/job.mjs b --out bench-real-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: job-b, path: bench-real-results, if-no-files-found: error }
+  c:
+    needs: b
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node bench/real/job.mjs c --out bench-real-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: job-c, path: bench-real-results, if-no-files-found: error }
+  r3:
+    needs: c
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        job: [r3x, r3y]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node bench/real/job.mjs ${{ matrix.job }} --out bench-real-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'job-${{ matrix.job }}', path: bench-real-results, if-no-files-found: error }
+  r6:
+    needs: r3
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node bench/real/job.mjs r6 --out bench-real-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: job-r6, path: bench-real-results, if-no-files-found: error }
+  r6read:
+    needs: r6
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - run: node bench/real/job.mjs r6read --out bench-real-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: job-r6read, path: bench-real-results, if-no-files-found: error }

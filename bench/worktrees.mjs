@@ -33,7 +33,7 @@ const REPO = path.resolve(HERE, '..')
 const WORK = path.join(HERE, '.work', 'worktrees')
 const REMEDA = { url: 'https://github.com/remeda/remeda', commit: 'b7d47c0acee6a7ae55f1e2312d275e50a0612e73' }
 
-const SEQ = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'S13', 'S14']
+const SEQ = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15']
 const CONC = ['C1', 'C2', 'C3', 'C4', 'C5']
 const ALL = [...SEQ, ...CONC]
 const SUBSETS = {
@@ -141,6 +141,10 @@ function readReport(file, cwd) {
 // ---- projects -------------------------------------------------------------------------------
 
 function vitestBin(cwd) {
+  // Not require.resolve: Node caches resolutions per process, and S15 swaps the
+  // installed vitest version under the same path.
+  const direct = path.join(cwd, 'node_modules', 'vitest')
+  if (existsSync(direct)) return path.join(realpathSync(direct), 'vitest.mjs')
   const req = createRequire(path.join(cwd, 'package.json'))
   return path.join(path.dirname(req.resolve('vitest/package.json')), 'vitest.mjs')
 }
@@ -592,11 +596,16 @@ async function benchProject(p) {
   if (want('S13') && p.kind === 'synth') {
     await ensureWarm()
     resetAll()
+    // Per-package lockfile keys (default): a change outside every lock entry reruns nothing.
+    const WHOLE = ['--cas-lockfile', 'whole']
+    await checked('S13', 'WT1 --cas-lockfile=whole, base lockfile (separate key space: all run)', WT1, exec(p.allTests), { extra: WHOLE, oracle: false })
     write(WT2, p.lockfile, read(WT2, p.lockfile) + '\n# bench: lockfile change\n')
-    await checked('S13', 'WT2 changes the lockfile', WT2, exec(p.allTests), { oracle: false })
+    await checked('S13', 'WT2 adds a comment to the lockfile (no lock entry changes): all hits', WT2, exec(none), { oracle: false })
+    await checked('S13', 'same lockfile, --cas-lockfile=whole: everything reruns', WT2, exec(p.allTests), { extra: WHOLE, oracle: false })
     await checked('S13', 'WT1 still all hits', WT1, exec(none), { oracle: false })
     reset(WT2)
     await checked('S13', 'WT2 reverted', WT2, exec(none), { oracle: false })
+    await checked('S13', 'WT2 reverted, --cas-lockfile=whole: all hits', WT2, exec(none), { extra: WHOLE, oracle: false })
   }
 
   if (want('S14') && p.kind === 'synth') {
@@ -607,6 +616,57 @@ async function benchProject(p) {
     await checked('S14', 'WT2 with BENCH_FLAG=b: full miss', WT2, exec(p.allTests), { env: env('b'), oracle: false })
     await checked('S14', 'WT2 with BENCH_FLAG=a: all hits', WT2, exec(none), { env: env('a'), oracle: false })
     await checked('S14', 'WT2 with BENCH_FLAG unlisted: base results hit', WT2, exec(none), { oracle: false })
+  }
+
+  // Real dependency bumps (pnpm install): only the tests loading the bumped package rerun.
+  if (want('S15') && p.kind === 'synth') {
+    await ensureWarm()
+    resetAll()
+    const DEPS = { ms: '2.1.2', 'left-pad': '1.2.0' }
+    const msTests = new Set(sorted(p.allTests).filter((t) => t.startsWith(`${p.files.newTestDir}/`)))
+    const pnpmInstall = (w, frozen) => sh('pnpm', ['install', '--prefer-offline', frozen ? '--frozen-lockfile' : '--no-frozen-lockfile', '--config.confirmModulesPurge=false'], { cwd: w.dir })
+    const setDep = (w, name, ver) => {
+      const pj = JSON.parse(read(w, 'package.json'))
+      if (pj.dependencies?.[name]) pj.dependencies[name] = ver
+      else pj.devDependencies[name] = ver
+      write(w, 'package.json', JSON.stringify(pj, null, 2) + '\n')
+      pnpmInstall(w, false)
+    }
+    if (!p.depsBase) {
+      // A commit on top of the base: package.json gains `ms` (imported by the test files of
+      // one directory) and `left-pad` (imported by nothing).
+      const pj = JSON.parse(read(WT2, 'package.json'))
+      pj.dependencies = { ...DEPS }
+      write(WT2, 'package.json', JSON.stringify(pj, null, 2) + '\n')
+      for (const t of msTests) write(WT2, t, read(WT2, t) + `\nimport ms from 'ms'\nit('uses ms', () => {\n  expect(ms('1s')).toBe(1000)\n})\n`)
+      pnpmInstall(WT2, false)
+      git(WT2.dir, 'add', '-A')
+      git(WT2.dir, 'commit', '-q', '-m', 'bench: add ms and left-pad')
+      p.depsBase = git(WT2.dir, 'rev-parse', 'HEAD')
+    }
+    const toDeps = (w) => {
+      git(w.dir, 'checkout', '-q', '--force', '--detach', p.depsBase)
+      git(w.dir, 'clean', '-fdq')
+      pnpmInstall(w, true)
+    }
+    toDeps(WT1)
+    toDeps(WT2)
+    await checked('S15', 'WT1 on a commit adding ms + left-pad to package.json (dependencies added: everything reruns)', WT1, exec(p.allTests), { oracle: false })
+    await checked('S15', 'WT2 on the same commit: all hits', WT2, exec(none), { oracle: false })
+    const lockHas = (w, s) => [{ what: `lockfile has ${s}`, ok: read(w, p.lockfile).includes(s) }]
+    setDep(WT2, 'left-pad', '1.3.0')
+    await checked('S15', 'WT2 bumps left-pad 1.2.0 -> 1.3.0 (imported by no test): all hits', WT2, exec(none), { extraChecks: () => lockHas(WT2, 'left-pad@1.3.0') })
+    toDeps(WT2)
+    setDep(WT2, 'ms', '2.1.3')
+    await checked('S15', `WT2 bumps ms 2.1.2 -> 2.1.3: exactly the ${msTests.size} test files importing it rerun`, WT2, exec(msTests), { extraChecks: () => lockHas(WT2, 'ms@2.1.3') })
+    await checked('S15', 'WT1 (still ms 2.1.2): all hits', WT1, exec(none), { oracle: false })
+    toDeps(WT2)
+    setDep(WT2, 'vitest', '5.1.1')
+    await checked('S15', 'WT2 bumps vitest 5.1.2 -> 5.1.1: everything reruns', WT2, exec(p.allTests), { extraChecks: () => lockHas(WT2, 'vitest@5.1.1') })
+    toDeps(WT2)
+    await checked('S15', 'WT2 back on the deps commit: all hits', WT2, exec(none), { oracle: false })
+    resetAll()
+    for (const w of [WT1, WT2]) pnpmInstall(w, true)
   }
 
   // ---------------- concurrent ----------------
@@ -689,13 +749,17 @@ async function benchProject(p) {
     const deps = p.dependents(core)
     appendEdit(WT1, core, 'C4-wt1')
     appendEdit(WT2, core, 'C4-wt2')
-    // Same manifest keys, different contents: with dedupe one process waits on the other's
-    // leases, finds no result for its own content and runs those files itself afterwards.
+    // Same manifest keys, different contents. Leases are per content key, so neither
+    // process waits on the other: both run their own files at once.
     const dot = { json: false }
+    const t0 = now()
     const [r1, r2] = await Promise.all([cas(WT1, { label: 'edit-a', ...dot }), cas(WT2, { label: 'edit-b', ...dot })])
+    const bothMs = now() - t0
     const [o1, o2] = await Promise.all([plain(WT1), plain(WT2)])
-    step('C4', `WT1 edit A of ${core}, concurrently`, r1, exec(deps), { oracle: o1 })
-    step('C4', `WT2 edit B of ${core}, concurrently`, r2, exec(deps), { oracle: o2 })
+    const noWait = (r) => [{ what: 'did not wait on the other worktree (per-content leases)', ok: r.served?.waiting === 0 && !/files run elsewhere were cached/.test(r.stderr), detail: `waiting ${r.served?.waiting}` }]
+    step('C4', `WT1 edit A of ${core}, concurrently`, r1, exec(deps), { oracle: o1, extraChecks: noWait(r1) })
+    step('C4', `WT2 edit B of ${core}, concurrently`, r2, exec(deps), { oracle: o2, extraChecks: noWait(r2) })
+    rows[rows.length - 1].note = `both done in ${(bothMs / 1000).toFixed(2)}s`
     await checked('C4', 'WT1 re-run alone (edit A)', WT1, exec(none), { oracle: false })
     await checked('C4', 'WT2 re-run alone (edit B)', WT2, exec(none), { oracle: false })
     if (p.hasRunsLog) {

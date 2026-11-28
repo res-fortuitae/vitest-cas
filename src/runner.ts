@@ -1,20 +1,37 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { glob, stat } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import os from 'node:os'
 import path from 'node:path'
 import type { TestProject, TestSpecification, Vitest } from 'vitest/node'
 import { compatFor, createVitestCompat, initVitest, selectSpecifications } from './compat.js'
 import type { Compat } from './compat.js'
-import { collectedDeps, globalSetupDeps, injectCollector, pluginWatchedFiles, writeCollector } from './collector.js'
+import { collectedDeps, globalSetupModules, injectCollector, pluginWatchedFiles, writeCollector } from './collector.js'
 import { readRecordedDependenciesWithTimes } from './deps.js'
-import { computeFingerprint, contentKey, dirConfigFiles, findLockfile, inputDirs, manifestKey } from './fingerprint.js'
+import {
+  computeFingerprint,
+  contentKey,
+  dirConfigFiles,
+  findLockfile,
+  inputDirs,
+  keysPackages,
+  loadLockfile,
+  manifestKey,
+  PKG_PREFIX,
+  PKG_WHOLE,
+  TOOLCHAIN_PACKAGES,
+} from './fingerprint.js'
 import { FileHasher, hashListing, realish, toRootRelative } from './hash.js'
+import { bareImports, packageOfPath, packageOfSpecifier } from './lockfile.js'
 import { pathLabels, resultAffectingOptions, stableStringify } from './options.js'
-import { decodeManifest, decodeResult, encodeJson, mergeManifest } from './records.js'
+import { decodeManifest, decodeResult, encodeJson, mergeManifest, unionManifests } from './records.js'
 import { LocalStore } from './store/local.js'
+import { flushPending, PendingQueue } from './store/pending.js'
+import type { FlushResult } from './store/pending.js'
 import { TurboRemoteStore } from './store/remote.js'
+import type { LeaseHolder } from './store/remote.js'
+import { sha256Hex } from './hash.js'
 import { TieredStore } from './store/tiered.js'
-import { MANIFEST_MAX_ENTRIES } from './types.js'
 import { loadVitest } from './vitest-loader.js'
 import type { CacheStore, CasOptions, Fingerprint, ManifestRecord, RecordedDeps, ResultRecord } from './types.js'
 
@@ -51,9 +68,21 @@ export interface RunCachedResult {
 const LOOKUP_CONCURRENCY = 16
 /**
  * With a remote, a lookup is network bound (a miss in the local store costs two
- * sequential round trips: manifest, then result), so more of them run at once.
+ * sequential round trips: manifest, then result), so more of them run at once;
+ * their remote reads are coalesced into batch requests where the server has them.
+ * Enough to start every lookup of a typical suite at once: a lookup that only starts
+ * when an earlier one finished trickles its key in after the batch was sent.
  */
-const REMOTE_LOOKUP_CONCURRENCY = 64
+const REMOTE_LOOKUP_CONCURRENCY = 1024
+/**
+ * Longest a run waits at its end for queued uploads still in progress: 5 s, plus
+ * 50 ms per queued entry (a few round trips each on a slow link), at most 60 s.
+ */
+const PENDING_FLUSH_WAIT_MS = 5_000
+const PENDING_FLUSH_PER_ENTRY_MS = 50
+const PENDING_FLUSH_MAX_WAIT_MS = 60_000
+/** How often a process waiting on another machine's lease asks the server again. */
+const REMOTE_WAIT_POLL_MS = 500
 const LIST_LIMIT = 20
 /** How often a process waiting on another process's lease re-checks the cache. */
 const WAIT_POLL_MS = 250
@@ -124,11 +153,17 @@ async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T, 
   return out
 }
 
-/** Wraps the remote store to remember which keys were served by it. */
+/**
+ * Wraps the remote store: remembers which keys it served, and queues uploads that
+ * failed while the remote was writable (unreachable, disabled, 5xx) for a later run.
+ */
 class RecordingStore implements CacheStore {
   readonly name: string
   readonly served = new Set<string>()
-  constructor(private readonly inner: CacheStore) {
+  constructor(
+    private readonly inner: TurboRemoteStore,
+    private readonly queue: PendingQueue | undefined,
+  ) {
     this.name = inner.name
   }
   async get(key: string): Promise<Uint8Array | undefined> {
@@ -136,8 +171,11 @@ class RecordingStore implements CacheStore {
     if (data) this.served.add(key)
     return data
   }
-  put(key: string, data: Uint8Array): Promise<void> {
-    return this.inner.put(key, data)
+  async put(key: string, data: Uint8Array): Promise<void> {
+    const outcome = await this.inner.tryPut(key, data)
+    if (this.queue && (outcome === 'unavailable' || outcome === 'failed')) {
+      await this.queue.add(key, decodeManifest(data) ? 'manifest' : 'blob')
+    }
   }
 }
 
@@ -145,14 +183,16 @@ interface Stores {
   local: LocalStore
   remote: RecordingStore | undefined
   turbo: TurboRemoteStore | undefined
+  /** uploads to retry later; only with a writable remote */
+  queue: PendingQueue | undefined
   store: TieredStore
 }
 
 let warnedUnsigned = false
 
-function createStores(cas: CasOptions, log: (msg: string) => void): Stores {
+export function createStores(cas: CasOptions, log: (msg: string) => void, opts: { warnUnsigned?: boolean } = {}): Stores {
   const local = new LocalStore(cas.dir)
-  if (cas.remoteUrl && !cas.signatureKey && !warnedUnsigned) {
+  if (cas.remoteUrl && !cas.signatureKey && !warnedUnsigned && opts.warnUnsigned !== false) {
     warnedUnsigned = true
     log(
       'vitest-cas: warning: remote cache results are not signed (no VITEST_CAS_SIGNATURE_KEY); ' +
@@ -166,11 +206,13 @@ function createStores(cas: CasOptions, log: (msg: string) => void): Stores {
         ...(cas.team !== undefined && { team: cas.team }),
         ...(cas.signatureKey !== undefined && { signatureKey: cas.signatureKey }),
         readOnly: cas.remoteReadOnly,
+        maxConnections: cas.remoteConnections,
         log,
       })
     : undefined
-  const remote = turbo ? new RecordingStore(turbo) : undefined
-  return { local, remote, turbo, store: new TieredStore(local, remote, log) }
+  const queue = turbo && !cas.remoteReadOnly ? new PendingQueue(cas.dir, { log }) : undefined
+  const remote = turbo ? new RecordingStore(turbo, queue) : undefined
+  return { local, remote, turbo, queue, store: new TieredStore(local, remote, log) }
 }
 
 function isFileSet(f: unknown): f is string {
@@ -254,6 +296,10 @@ class DepsCapture {
   readonly files = new Map<string, Map<string, string[]>>()
   /** project name -> absolute global setup deps (captured once per process) */
   readonly globalSetup = new Map<string, string[]>()
+  /** project name -> moduleId -> recorded module ids inside node_modules (Vitest drops them from `deps`) */
+  readonly packages = new Map<string, Map<string, string[]>>()
+  /** project name -> global setup module ids inside node_modules */
+  readonly globalSetupPackages = new Map<string, string[]>()
   installed = false
 
   install(vitest: Vitest): boolean {
@@ -271,6 +317,9 @@ class DepsCapture {
         let m = capture.files.get(project.name)
         if (!m) capture.files.set(project.name, (m = new Map()))
         m.set(filepath, [...(resolved ?? [])])
+        let pm = capture.packages.get(project.name)
+        if (!pm) capture.packages.set(project.name, (pm = new Map()))
+        pm.set(filepath, nodeModulesIds(deps))
       } catch {}
       return ret
     }
@@ -278,6 +327,7 @@ class DepsCapture {
       const ret = recordGlobalSetup.call(this, project, deps)
       try {
         capture.globalSetup.set(project.name, [...(this.resolveFiles(project, deps) as string[])])
+        capture.globalSetupPackages.set(project.name, nodeModulesIds(deps))
       } catch {}
       return ret
     }
@@ -286,7 +336,77 @@ class DepsCapture {
   }
 
   forget(specs: TestSpecification[]): void {
-    for (const s of specs) this.files.get(s.project.name)?.delete(s.moduleId)
+    for (const s of specs) {
+      this.files.get(s.project.name)?.delete(s.moduleId)
+      this.packages.get(s.project.name)?.delete(s.moduleId)
+    }
+  }
+}
+
+function nodeModulesIds(ids: unknown): string[] {
+  return Array.isArray(ids) ? ids.filter((d): d is string => typeof d === 'string' && d.includes('node_modules')) : []
+}
+
+/** Environments built into Vitest and the packages they load. */
+const BUILTIN_ENVIRONMENTS: Record<string, string[]> = {
+  node: [],
+  jsdom: ['jsdom'],
+  'happy-dom': ['happy-dom'],
+  'edge-runtime': ['@edge-runtime/vm'],
+}
+const BUILTIN_POOLS = new Set(['forks', 'threads', 'vmThreads', 'vmForks', 'typescript', 'browser'])
+
+/** Package names a config value (a module specifier or a resolved path) refers to. */
+function packagesOfValue(v: unknown, out: Set<string>): void {
+  if (typeof v !== 'string' || !v) return
+  const fromPath = packageOfPath(v)
+  if (fromPath) out.add(fromPath)
+  else if (fromPath === undefined) {
+    const spec = packageOfSpecifier(v)
+    if (spec) out.add(spec)
+  }
+}
+
+/** True for names that are always part of the toolchain fingerprint. */
+function isToolchainName(name: string): boolean {
+  return TOOLCHAIN_PACKAGES.some((t) => (t.endsWith('*') ? name.startsWith(t.slice(0, -1)) : name === t))
+}
+
+/**
+ * Package entries (`PKG_PREFIX`) for the node_modules files a test file loaded:
+ * the owning package names, without toolchain packages (already in H0). A file in
+ * node_modules that belongs to no package (`.vite/deps`, ...) adds `PKG_WHOLE`.
+ * Empty unless `fp` keys packages.
+ */
+export function packageEntries(fp: Fingerprint, ids: readonly string[], ignore: readonly string[] = []): string[] {
+  if (!keysPackages(fp)) return []
+  const exclude = new Set(fp.toolchainPackages ?? [])
+  const skip = new Set(ignore)
+  const out = new Set<string>()
+  for (const raw of ids) {
+    let id = raw.replace(/[?#].*$/, '')
+    if (id.startsWith('file://')) {
+      try {
+        id = decodeURIComponent(new URL(id).pathname)
+      } catch {}
+    }
+    if (skip.has(id) || skip.has(realish(id))) continue
+    const name = packageOfPath(id)
+    if (name === undefined) continue
+    if (name === null) out.add(PKG_WHOLE)
+    else if (!exclude.has(name) && !isToolchainName(name)) out.add(PKG_PREFIX + name)
+  }
+  return [...out].sort()
+}
+
+/** Version of the Vite that `vitestDir`'s Vitest resolves. */
+function viteVersionFrom(vitestDir: string | undefined): string {
+  if (!vitestDir) return 'unknown'
+  try {
+    const pj = createRequire(path.join(vitestDir, 'package.json')).resolve('vite/package.json')
+    return String(JSON.parse(readFileSync(pj, 'utf8')).version ?? 'unknown')
+  } catch {
+    return 'unknown'
   }
 }
 
@@ -306,7 +426,11 @@ interface Candidate {
   noRecord: boolean
   /** why the file is never served from the cache, if it is not */
   noCacheReason?: string
-  /** release of the dedupe lease this process holds for `mKey` */
+  /** content keys of every manifest entry under the current tree (set by the last lookup) */
+  entryKeys?: string[]
+  /** in-flight dedupe key of a miss: per content, see `CasContext.leaseKey` */
+  leaseKey?: string
+  /** release of the local dedupe lease this process holds for `leaseKey` */
   release?: () => Promise<void>
 }
 
@@ -324,24 +448,6 @@ interface Inspection {
   remote: boolean
 }
 
-/** Union of manifests, in order (local before remote), deduped, capped. */
-function mergeManifests(list: Array<ManifestRecord | undefined>): ManifestRecord | undefined {
-  const entries: string[][] = []
-  const seen = new Set<string>()
-  let any = false
-  for (const m of list) {
-    if (!m) continue
-    any = true
-    for (const e of m.entries) {
-      const id = JSON.stringify(e)
-      if (seen.has(id)) continue
-      seen.add(id)
-      entries.push(e)
-    }
-  }
-  return any ? { v: 1, entries: entries.slice(0, MANIFEST_MAX_ENTRIES) } : undefined
-}
-
 /** Context shared by runCached and explain. */
 class CasContext {
   readonly hasher: FileHasher
@@ -352,6 +458,8 @@ class CasContext {
 
   /** Injected dependency collector (Vitest < 5.0.4), if any. */
   collector: string | undefined
+  /** Directory of the project's `vitest` package (for the Vite version). */
+  vitestDir: string | undefined
 
   constructor(
     readonly vitest: Vitest,
@@ -399,10 +507,16 @@ class CasContext {
         const viteConfig = (project.vite?.config ?? {}) as { envDir?: unknown; envPrefix?: unknown }
         const prefix = viteConfig.envPrefix ?? 'VITE_'
         const envPrefixes = (Array.isArray(prefix) ? prefix : [prefix]).filter((p): p is string => typeof p === 'string')
+        const why = wholeLockfileReason(project)
         return computeFingerprint(
           {
             root: this.root,
             vitestVersion: this.vitest.version,
+            viteVersion: (this.viteVersion ??= viteVersionFrom(this.vitestDir)),
+            node: this.cas.node,
+            lockfileMode: this.cas.lockfile,
+            ...(this.cas.lockfile === 'packages' && { toolchainPackages: await this.toolchainPackages(project, hasher) }),
+            ...(why && { wholeLockfileReason: why }),
             configFiles: projectConfigFiles(this.vitest, project, this.collector),
             env: this.cas.env,
             inputs: this.cas.inputs,
@@ -417,6 +531,37 @@ class CasContext {
       if (memo) this.fps.set(project.name, fp)
     }
     return fp
+  }
+
+  private viteVersion: string | undefined
+
+  /**
+   * Packages that can affect every test of `project` (packages mode): the bare
+   * imports of its config files, setup and global setup files, packages those
+   * files live in, and the packages its environment, pool, runner and snapshot
+   * options name. Their lock entries (with closure) enter the fingerprint.
+   */
+  async toolchainPackages(project: TestProject, hasher: FileHasher): Promise<string[]> {
+    const names = new Set<string>()
+    for (const f of projectConfigFiles(this.vitest, project, this.collector)) {
+      const pkg = packageOfPath(f)
+      if (pkg) names.add(pkg)
+      if (pkg !== undefined) continue
+      const data = await hasher.read(f)
+      if (data) for (const n of bareImports(data.toString('utf8'))) names.add(n)
+    }
+    const c = project.config as unknown as Record<string, any>
+    const env = c.environment
+    if (typeof env === 'string') {
+      if (Object.hasOwn(BUILTIN_ENVIRONMENTS, env)) for (const n of BUILTIN_ENVIRONMENTS[env]!) names.add(n)
+      else {
+        packagesOfValue(env, names)
+        packagesOfValue(`vitest-environment-${env}`, names)
+      }
+    }
+    if (typeof c.pool === 'string' && !BUILTIN_POOLS.has(c.pool)) packagesOfValue(c.pool, names)
+    for (const v of [c.runner, c.snapshotEnvironment, ...toList(c.snapshotSerializers)]) packagesOfValue(v, names)
+    return [...names].sort()
   }
 
   candidate(spec: TestSpecification): Candidate {
@@ -456,7 +601,7 @@ class CasContext {
     const local = localBuf ? decodeManifest(localBuf) : undefined
     if (localOnly || !this.stores.remote) return local
     const bufs = await this.stores.store.getAll(mKey)
-    const merged = mergeManifests(bufs.map((b) => decodeManifest(b)))
+    const merged = unionManifests(bufs.map((b) => decodeManifest(b)))
     if (merged && JSON.stringify(merged) !== JSON.stringify(local)) {
       await this.stores.local.put(mKey, encodeJson(merged)).catch(() => {})
     }
@@ -493,7 +638,20 @@ class CasContext {
         if (opts.stopAtFirstHit) break
       }
     }
+    c.entryKeys = out.entries.map((e) => e.contentKey)
     return out
+  }
+
+  /**
+   * In-flight dedupe key of a missed file: its manifest key plus the content keys
+   * of all its manifest entries under the current tree (or, with no manifest yet,
+   * the test file's content). Two processes share it only if they would compute
+   * the same keys, i.e. run the same code: different edits never wait on each other.
+   */
+  async leaseKey(c: Candidate): Promise<string> {
+    const keys = [...(c.entryKeys ?? [])].sort()
+    if (keys.length) return sha256Hex('vitest-cas:lease', c.mKey!, ...keys)
+    return sha256Hex('vitest-cas:lease', c.mKey!, 'new', await this.hasher.hashFile(c.file))
   }
 
   async lookup(c: Candidate, opts: { localOnly?: boolean } = {}): Promise<{ hit: boolean; remote: boolean }> {
@@ -592,6 +750,27 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
   const candidatesForRelease: Candidate[] = []
   let stopWaiting = false
   let vitest: Vitest | undefined
+  let context: CasContext | undefined
+  let leasesRef: RemoteLeases | undefined
+  let flushing: Promise<FlushResult | undefined> | undefined
+  let flushAbandoned = false
+  let flushWaitMs = PENDING_FLUSH_WAIT_MS
+  const flushAbort = new AbortController()
+  /** Waits (bounded) for the background upload of queued results; once. */
+  const finishFlush = async (): Promise<FlushResult | undefined> => {
+    const f = flushing
+    flushing = undefined
+    if (!f) return undefined
+    let timer: NodeJS.Timeout | undefined
+    const r = await Promise.race([f, new Promise<'timeout'>((res) => (timer = setTimeout(() => res('timeout'), flushWaitMs)))])
+    clearTimeout(timer)
+    if (r === 'timeout') {
+      flushAbort.abort()
+      flushAbandoned = true
+      return undefined
+    }
+    return r
+  }
   try {
     vitest = await createVitestCompat(loaded.mod as any, vitestOptions, opts.filters)
     timing.mark('create')
@@ -615,6 +794,11 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     }
 
     const ctx = new CasContext(vitest, root, cas, log, compat)
+    context = ctx
+    ctx.vitestDir = loaded.dir
+    const turbo = ctx.stores.turbo
+    // Signature self-check: one read, concurrent with the lookups (see TurboRemoteStore).
+    if (cas.write) turbo?.startSelfCheck()
     const capture = new DepsCapture()
     if (compat.nativeDeps) capture.install(vitest)
     else {
@@ -638,38 +822,48 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
         if (r.hit) {
           hits.add(c)
           if (r.remote) remoteHits++
-        }
+        } else c.leaseKey = await ctx.leaseKey(c)
       } catch (err) {
         log(`vitest-cas: warning: cache lookup failed for ${c.file}: ${errMsg(err)}`)
         c.noLookup = true
       }
     })
     timing.mark('lookup')
+    // Uploads queued while the remote was unavailable: in the background, after the
+    // lookups (whose remote reads come first), awaited (bounded) at the end.
+    if (cas.write && ctx.stores.queue && turbo) {
+      flushing = flushPending(ctx.stores.queue, ctx.stores.local, turbo, {
+        signal: flushAbort.signal,
+        onListed: (n) => (flushWaitMs = Math.min(PENDING_FLUSH_MAX_WAIT_MS, PENDING_FLUSH_WAIT_MS + n * PENDING_FLUSH_PER_ENTRY_MS)),
+      }).catch(() => undefined)
+    }
 
-    // 2. In-flight dedupe: claim the misses; wait (concurrently with our own run) for
-    //    files another local process is running right now.
+    // 2. In-flight dedupe: claim the misses (per content: two worktrees with
+    //    different edits never wait on each other); wait, concurrently with our own
+    //    run, for files another local process (or, opt-in, machine) is running.
     const misses = candidates.filter((c) => !hits.has(c))
-    const runNow: Candidate[] = []
+    let runNow: Candidate[] = []
     const waiting: Candidate[] = []
+    const remoteWaiting: Candidate[] = []
     // Waiting means a possible second Vitest run (files the other process did not get
     // cached), and reporters that write one document per run would keep only that one.
-    const singleRun = cas.dedupe && cas.read ? singleRunReporter(vitest) : undefined
+    const singleRun = (cas.dedupe || cas.remoteDedupe) && cas.read ? singleRunReporter(vitest) : undefined
     let notWaited = 0
     if (cas.dedupe && cas.read) {
       const claimed = new Set<string>()
       await mapLimit(misses, LOOKUP_CONCURRENCY, async (c) => {
         // Same key twice in this process: run both, never wait on ourselves.
-        if (c.noLookup || !c.mKey || claimed.has(c.mKey)) return void runNow.push(c)
-        claimed.add(c.mKey)
+        if (c.noLookup || !c.leaseKey || claimed.has(c.leaseKey)) return void runNow.push(c)
+        claimed.add(c.leaseKey)
         try {
-          const release = await ctx.stores.local.leases.tryAcquire(c.mKey)
+          const release = await ctx.stores.local.leases.tryAcquire(c.leaseKey)
           if (release) {
             c.release = release
             candidatesForRelease.push(c)
             runNow.push(c)
             return
           }
-          const holder = await ctx.stores.local.leases.holder(c.mKey)
+          const holder = await ctx.stores.local.leases.holder(c.leaseKey)
           if (holder && holder.pid === process.pid && holder.host === os.hostname()) runNow.push(c)
           else if (singleRun) {
             notWaited++
@@ -681,6 +875,34 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
         }
       })
     } else runNow.push(...misses)
+
+    // Cross-machine (opt-in, vitest-cas serve): leases are claimed in chunks, as this
+    // machine gets to the files, so concurrent machines share the work instead of the
+    // first one claiming everything.
+    const remoteLeases = cas.remoteDedupe && cas.read && cas.write && turbo?.writable ? new RemoteLeases(turbo, cas.remoteLeaseTtlMs) : undefined
+    leasesRef = remoteLeases
+    let remoteQueue: Candidate[] = []
+    if (remoteLeases) {
+      const seen = new Set<string>()
+      const eligible = runNow.filter((c) => {
+        if (!c.leaseKey || c.noLookup || (cas.dedupe && !c.release) || seen.has(c.leaseKey)) return false
+        seen.add(c.leaseKey)
+        return true
+      })
+      if (singleRun) {
+        // One Vitest run: claim everything now; files held elsewhere run here as well.
+        const claim = eligible.length ? await remoteLeases.claim(eligible.map((c) => c.leaseKey!)) : undefined
+        if (claim) {
+          const granted = new Set(claim.granted)
+          notWaited += eligible.filter((c) => !granted.has(c.leaseKey!)).length
+        }
+      } else {
+        const e = new Set(eligible)
+        runNow = runNow.filter((c) => !e.has(c))
+        remoteQueue = eligible
+        sortByInput(remoteQueue, candidates)
+      }
+    }
     sortByInput(runNow, candidates)
     timing.mark('leases')
     if (notWaited) {
@@ -690,7 +912,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
     const localHits = () => hits.size - remoteHits
     log(
       `vitest-cas: ${hits.size}/${candidates.length} test files served from cache ` +
-        `(local ${localHits()}, remote ${remoteHits}), running ${runNow.length}` +
+        `(local ${localHits()}, remote ${remoteHits}), running ${runNow.length + remoteQueue.length}` +
         (waiting.length ? `, waiting on ${waiting.length} running elsewhere` : ''),
     )
     listFiles(log, 'cached', [...hits].map((c) => c.file), opts.verbose)
@@ -703,13 +925,13 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
         if (stopWaiting) return { hit: false, remote: false }
         const local = await ctx.lookup(c, { localOnly: true })
         if (local.hit) return local
-        if (await ctx.stores.local.leases.isFree(c.mKey!)) return ctx.lookup(c)
+        if (await ctx.stores.local.leases.isFree(c.leaseKey!)) return ctx.lookup(c)
         const remaining = deadline - Date.now()
         if (remaining <= 0) return ctx.lookup(c)
         await sleep(Math.min(WAIT_POLL_MS, remaining))
       }
     }
-    const waited = Promise.all(
+    const waitedLocal = Promise.all(
       waiting.map(async (c) => {
         try {
           return { c, ...(await awaitOther(c)) }
@@ -719,10 +941,44 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
         }
       }),
     )
+    // Files another machine holds: poll the server; once a lease is ours (released,
+    // or its holder died and it expired), look the file up again and run it only if
+    // it is still a miss (e.g. it failed over there). Bounded by dedupeTimeoutMs.
+    const awaitRemote = async (): Promise<Array<{ c: Candidate; hit: boolean; remote: boolean }>> => {
+      const out: Array<{ c: Candidate; hit: boolean; remote: boolean }> = []
+      if (!remoteLeases || !remoteWaiting.length) return out
+      const deadline = Date.now() + cas.dedupeTimeoutMs
+      let pending = [...remoteWaiting]
+      while (pending.length && !stopWaiting && Date.now() < deadline) {
+        const claim = await remoteLeases.claim(pending.map((c) => c.leaseKey!))
+        if (!claim) break
+        const granted = new Set(claim.granted)
+        const now = pending.filter((c) => granted.has(c.leaseKey!))
+        pending = pending.filter((c) => !granted.has(c.leaseKey!))
+        await mapLimit(now, ctx.concurrency, async (c) => {
+          let r = { hit: false, remote: false }
+          try {
+            r = await ctx.lookup(c)
+          } catch (err) {
+            log(`vitest-cas: warning: cache re-check failed for ${c.file}: ${errMsg(err)}`)
+          }
+          if (r.hit) {
+            await remoteLeases.release([c.leaseKey!])
+            await c.release?.()
+          }
+          out.push({ c, ...r })
+        })
+        if (pending.length) await sleep(Math.min(REMOTE_WAIT_POLL_MS, Math.max(0, deadline - Date.now())))
+      }
+      for (const c of pending) out.push({ c, hit: false, remote: false })
+      return out
+    }
 
     const ran: Candidate[] = []
     let exitCode = 0
     let started = false
+    /** Background uploads of recorded results (and the remote lease releases after them). */
+    const uploading: Array<Promise<unknown>> = []
     const run = async (batch: Candidate[]) => {
       if (!batch.length) return
       if (!started) {
@@ -731,6 +987,7 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
       }
       capture.forget(batch.map((c) => c.spec))
       const runStart = Date.now()
+      const uploads: Array<Promise<void>> = []
       try {
         const result = await vitest!.runTestSpecifications(
           batch.map((c) => c.spec),
@@ -741,26 +998,78 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
         if (cas.write) {
           const recordStart = performance.now()
           try {
-            await recordResults(ctx, capture, batch, result, runStart)
+            await recordResults(ctx, capture, batch, result, runStart, uploads)
           } catch (err) {
             log(`vitest-cas: warning: failed to record results: ${errMsg(err)}`)
           }
           timing.add('record', performance.now() - recordStart)
         }
       } finally {
-        // Release as soon as the result is recorded: other processes waiting on
-        // these files must not wait for the rest of our run.
+        // Local leases: released as soon as the results are in the local store.
+        // Remote leases: once the uploads are done (other machines then find them).
+        const keys = batch.map((c) => c.leaseKey!).filter(Boolean)
+        uploading.push(Promise.allSettled(uploads).then(() => remoteLeases?.release(keys)))
         await Promise.allSettled(batch.map((c) => c.release?.()))
       }
     }
 
-    await run(runNow)
+    // Our own files: first those without remote leases, then remote-leased ones in
+    // chunks (the next chunk is claimed while the current one runs).
+    const chunkSize = Math.max(16, 4 * maxWorkersOf(vitest))
+    /** Files another machine finished (and uploaded) before we claimed them. */
+    const doneElsewhere: Array<{ c: Candidate; remote: boolean }> = []
+    let claims = 0
+    const claimChunk = async () => {
+      const next = remoteQueue.splice(0, chunkSize)
+      if (!next.length) return undefined
+      const claim = await remoteLeases!.claim(next.map((c) => c.leaseKey!))
+      if (!claim) return { mine: [...next, ...remoteQueue.splice(0)], held: [] as Candidate[] } // no leases: run them
+      const granted = new Set(claim.granted)
+      let mine = next.filter((c) => granted.has(c.leaseKey!))
+      // Claimed after the lookups: another machine may have finished some meanwhile.
+      if (claims++ > 0 && mine.length) {
+        const found = new Set<Candidate>()
+        await mapLimit(mine, ctx.concurrency, async (c) => {
+          try {
+            const r = await ctx.lookup(c)
+            if (!r.hit) return
+            found.add(c)
+            doneElsewhere.push({ c, remote: r.remote })
+            await remoteLeases!.release([c.leaseKey!])
+            await c.release?.()
+          } catch {}
+        })
+        mine = mine.filter((c) => !found.has(c))
+      }
+      return { mine, held: next.filter((c) => !granted.has(c.leaseKey!)) }
+    }
+    let claimed = remoteQueue.length ? claimChunk() : Promise.resolve(undefined)
+    let firstBatch = runNow
+    let notRun = 0
+    for (;;) {
+      const chunk = await claimed
+      if (chunk) remoteWaiting.push(...chunk.held)
+      const batch = [...firstBatch, ...(chunk?.mine ?? [])]
+      firstBatch = []
+      if (!batch.length && !chunk) break
+      if (bailed(vitest)) {
+        notRun += batch.length + remoteQueue.length
+        remoteQueue = []
+        break
+      }
+      claimed = remoteQueue.length ? claimChunk() : Promise.resolve(undefined)
+      await run(batch)
+    }
     timing.mark('run')
+    if (remoteWaiting.length + doneElsewhere.length) log(`vitest-cas: ${remoteWaiting.length + doneElsewhere.length} of them were running on other machines`)
+    const waitedRemote = awaitRemote()
+    const waited = Promise.all([waitedLocal, waitedRemote]).then(([a, b]) => [...a, ...b, ...doneElsewhere.map((d) => ({ ...d, hit: true }))])
+    const waitingCount = waiting.length + remoteWaiting.length + doneElsewhere.length
 
-    if (waiting.length && bailed(vitest)) {
+    if ((waitingCount || notRun) && bailed(vitest)) {
       stopWaiting = true
       await waited
-      log(`vitest-cas: bail: not running ${waiting.length} files that were running elsewhere`)
+      log(`vitest-cas: bail: not running ${waitingCount + notRun} files that were running elsewhere or not started`)
       exitCode = Math.max(exitCode, 1)
     } else {
       const late: Candidate[] = []
@@ -770,33 +1079,95 @@ export async function runCached(opts: RunCachedOptions): Promise<RunCachedResult
           if (w.remote) remoteHits++
         } else late.push(w.c)
       }
-      if (waiting.length) {
-        log(
-          `vitest-cas: ${waiting.length - late.length}/${waiting.length} files run elsewhere were cached, running ${late.length}`,
-        )
+      if (waitingCount) {
+        log(`vitest-cas: ${waitingCount - late.length}/${waitingCount} files run elsewhere were cached, running ${late.length}`)
       }
       sortByInput(late, candidates)
       await run(late)
     }
+    await Promise.allSettled(uploading)
     timing.mark('wait')
 
     if (exitCode === 0 && typeof process.exitCode === 'number' && process.exitCode !== 0) exitCode = process.exitCode
+    await remoteLeases?.close()
+    const flushed = await finishFlush()
+    if (flushed?.uploaded) log(`vitest-cas: uploaded ${flushed.uploaded} result${flushed.uploaded === 1 ? '' : 's'} queued while the remote was unavailable`)
     return {
       exitCode,
       hits: candidates.filter((c) => hits.has(c)).map((c) => c.file),
       misses: ran.map((c) => c.file),
-      ...(ctx.stores.turbo?.abandonedRequests && { remoteAbandoned: true }),
+      ...((ctx.stores.turbo?.abandonedRequests || flushAbandoned) && { remoteAbandoned: true }),
     }
   } finally {
     stopWaiting = true
-    await Promise.allSettled(candidatesForRelease.map((c) => c.release?.()))
+    await Promise.allSettled([...candidatesForRelease.map((c) => c.release?.()), leasesRef?.close()])
+    await finishFlush()
     if (vitest) {
       await vitest.close().catch((err) => log(`vitest-cas: warning: vitest.close failed: ${errMsg(err)}`))
     }
+    context?.stores.turbo?.close()
     timing.mark('close')
     timing.report(log)
     // Vitest sets process.exitCode on failures; ours is returned explicitly instead.
     process.exitCode = prevExitCode
+  }
+}
+
+/** Vitest's worker count for this run (`maxWorkers`), or the machine's parallelism. */
+function maxWorkersOf(vitest: Vitest): number {
+  const n = Number((vitest.config as any).maxWorkers)
+  return Number.isFinite(n) && n > 0 ? n : Math.max(1, os.availableParallelism() - 1)
+}
+
+/**
+ * This run's remote leases (`vitest-cas serve`): claimed per content key, renewed
+ * by a heartbeat while held, released after recording or at the end.
+ */
+class RemoteLeases {
+  readonly holder: LeaseHolder = { id: `${os.hostname()}:${process.pid}:${Math.random().toString(36).slice(2)}`, host: os.hostname(), pid: process.pid }
+  private readonly held = new Set<string>()
+  private readonly timer: NodeJS.Timeout
+
+  constructor(
+    private readonly remote: TurboRemoteStore,
+    private readonly ttlMs: number,
+  ) {
+    this.timer = setInterval(() => {
+      if (this.held.size) void this.remote.renewLeases([...this.held], this.holder, this.ttlMs).catch(() => {})
+    }, Math.max(250, Math.floor(ttlMs / 3)))
+    this.timer.unref()
+  }
+
+  /** Claims `keys`; undefined if the remote has no leases (or is unavailable). */
+  async claim(keys: string[]) {
+    const r = await this.remote.claimLeases(keys, this.holder, this.ttlMs)
+    for (const k of r?.granted ?? []) this.held.add(k)
+    return r
+  }
+
+  async release(keys: string[]): Promise<void> {
+    const mine = keys.filter((k) => this.held.delete(k))
+    if (mine.length) await this.remote.releaseLeases(mine, this.holder)
+  }
+
+  async close(): Promise<void> {
+    clearInterval(this.timer)
+    await this.release([...this.held])
+  }
+}
+
+/**
+ * Uploads every result queued while the remote was unavailable (`vitest-cas sync`),
+ * from the local store, with the same manifest merge as normal uploads.
+ */
+export async function syncPending(cas: CasOptions, log: (msg: string) => void = defaultLog): Promise<FlushResult> {
+  const stores = createStores(cas, log, { warnUnsigned: false })
+  try {
+    if (!stores.queue || !stores.turbo) return { uploaded: 0, dropped: 0, remaining: 0 }
+    stores.turbo.startSelfCheck()
+    return await flushPending(stores.queue, stores.local, stores.turbo)
+  } finally {
+    stores.turbo?.close()
   }
 }
 
@@ -864,6 +1235,8 @@ async function recordResults(
   batch: Candidate[],
   result: { unhandledErrors: unknown[] },
   runStart: number,
+  /** remote uploads of the recorded files are pushed here (running in the background) */
+  uploads?: Array<Promise<void>>,
 ): Promise<void> {
   const { vitest, log } = ctx
   if (result.unhandledErrors.length) {
@@ -897,7 +1270,7 @@ async function recordResults(
   const changed: string[] = []
   await mapLimit(batch, ctx.concurrency, async (c) => {
     try {
-      const r = await recordOne(ctx, c, source, fresh, runStart, checks)
+      const r = await recordOne(ctx, c, source, fresh, runStart, checks, uploads)
       if (r === true) written++
       else if (r) {
         if (r.changed) changed.push(c.file)
@@ -926,6 +1299,7 @@ async function recordOne(
   fresh: FileHasher,
   runStart: number,
   checks: ChangeChecks,
+  uploads?: Array<Promise<void>>,
 ): Promise<RecordOutcome> {
   if (c.noRecord) return false
   const tm = c.spec.testModule
@@ -950,17 +1324,23 @@ async function recordOne(
 
   const { vitest, root } = ctx
   const project = c.spec.project
+  if (!c.fp || !c.mKey) await ctx.prepare(c)
   let deps: string[]
+  let packages: string[] = []
   if (source.kind === 'memory') {
     const files = source.capture.files.get(c.project)?.get(c.spec.moduleId)
     if (!files) return false
     let globalSetup: string[] = []
+    let globalSetupPkgs: string[] = []
     if (toList(project.config.globalSetup).length) {
       const gs = source.capture.globalSetup.get(c.project)
       if (!gs) return { reason: 'global setup dependencies were not recorded' }
       globalSetup = gs
+      globalSetupPkgs = source.capture.globalSetupPackages.get(c.project) ?? []
     }
+    const pkgIds = [...(source.capture.packages.get(c.project)?.get(c.spec.moduleId) ?? []), ...globalSetupPkgs]
     deps = [...files, ...globalSetup, ...recordedConfigFiles(vitest, project)].map((f) => toRootRelative(root, f))
+    packages = packageEntries(c.fp!, pkgIds)
   } else if (source.kind === 'collector') {
     const why = collectorUnreliable(ctx.compat, project)
     if (why) return { reason: why }
@@ -971,14 +1351,18 @@ async function recordOne(
     }
     const local = files.filter((f) => !f.includes('/node_modules/') && f !== ctx.collector)
     let globalSetup: string[] = []
+    let globalSetupPkgs: string[] = []
     if (toList(project.config.globalSetup).length) {
-      const gs = globalSetupDeps(project)
+      const gs = globalSetupModules(project)
       if (!gs) return { reason: 'global setup dependencies were not recorded' }
-      globalSetup = gs
+      globalSetup = gs.filter((f) => !f.includes('/node_modules/'))
+      globalSetupPkgs = gs.filter((f) => f.includes('/node_modules/'))
     }
     deps = [...local, ...pluginWatchedFiles(project, local), ...globalSetup, ...recordedConfigFiles(vitest, project)]
       .filter((f) => !f.includes('/node_modules/'))
       .map((f) => toRootRelative(root, f))
+    const ignore = ctx.collector ? [ctx.collector, realish(ctx.collector)] : []
+    packages = packageEntries(c.fp!, [...files.filter((f) => f.includes('/node_modules/')), ...globalSetupPkgs], ignore)
   } else {
     const p = source.recorded.projects.get(c.project)
     const fileDeps = p?.files.get(c.file)
@@ -986,13 +1370,18 @@ async function recordOne(
     const at = source.times.get(`${c.project}\0${c.file}`)
     if (at === undefined || at < runStart) return false
     deps = [...fileDeps, ...p.globalSetup, ...p.config]
+    // dependencies.json leaves node_modules out: key on the whole lockfile.
+    if (keysPackages(c.fp!)) packages = [PKG_WHOLE]
   }
   deps = [...new Set([c.file, ...deps])].sort()
 
   if (!c.fp || !c.mKey) await ctx.prepare(c)
   const freshFp = await ctx.fingerprint(project, fresh)
   if (freshFp.key !== c.fp!.key) return { reason: 'toolchain inputs changed during run', changed: true }
-  const why = await changedDuringRun(ctx.hasher, fresh, deps, runStart, ctx.cas.strictDirs, root, checks)
+  // Package entries are keyed on the lockfile, which must be what the run saw.
+  const lock = packages.length ? await loadLockfile(root, ctx.hasher) : undefined
+  const why = await changedDuringRun(ctx.hasher, fresh, deps, runStart, ctx.cas.strictDirs, root, checks, lock ? [lock.path] : [])
+  deps = [...deps, ...packages].sort()
   if (why) return { reason: `${why} during the run`, changed: true }
 
   const key = await ctx.contentKey(c, deps, fresh)
@@ -1007,14 +1396,35 @@ async function recordOne(
     host: os.hostname(),
     vitest: ctx.vitest.version,
   }
-  await ctx.stores.store.put(key, encodeJson(record))
-  // Merge with every tier's current manifest so neither local nor remote (nor a
-  // concurrent writer's) entries are lost.
+  const body = encodeJson(record)
+  // The local store first, now: this run's verdict and this machine's later runs
+  // depend only on it. Merged with the current local manifest (and what the lookup
+  // saw, the remote's entries included), so no entry is lost.
+  await ctx.stores.local.put(key, body)
   let prev = c.manifest
   try {
-    prev = (await ctx.readManifest(c.mKey!)) ?? prev
+    prev = (await ctx.readManifest(c.mKey!, true)) ?? prev
   } catch {}
-  await ctx.stores.store.put(c.mKey!, encodeJson(mergeManifest(prev, deps)))
+  const mine = mergeManifest(prev, deps)
+  await ctx.stores.local.put(c.mKey!, encodeJson(mine))
+  // The remote in the background (awaited before the run ends, and before this
+  // file's remote lease is released), so uploads overlap the next batch. The remote
+  // manifest is merged in again just before the put: a concurrent writer's entries
+  // are kept, ours first.
+  const remote = ctx.stores.remote
+  if (remote && uploads) {
+    const mKey = c.mKey!
+    uploads.push(
+      (async () => {
+        await remote.put(key, body)
+        const theirsBuf = await remote.get(mKey).catch(() => undefined)
+        const theirs = theirsBuf ? decodeManifest(theirsBuf) : undefined
+        const merged = unionManifests([mine, theirs]) ?? mine
+        await remote.put(mKey, encodeJson(merged))
+        if (theirs && JSON.stringify(merged) !== JSON.stringify(mine)) await ctx.stores.local.put(mKey, encodeJson(merged)).catch(() => {})
+      })().catch((err) => ctx.log(`vitest-cas: warning: failed to upload ${c.file}: ${errMsg(err)}`)),
+    )
+  }
   return true
 }
 
@@ -1034,6 +1444,18 @@ function collectorUnreliable(_compat: Compat, project: TestProject): string | un
   const isolate = c.isolate ?? c.poolOptions?.[c.pool]?.isolate
   if (isolate === false || c.poolOptions?.[c.pool]?.isolate === false) return 'isolate: false is not supported below Vitest 5.0.4'
   if (c.sequence?.hooks === 'parallel') return "sequence.hooks: 'parallel' is not supported below Vitest 5.0.4"
+  return undefined
+}
+
+/**
+ * Why `project` keys on the whole lockfile in packages mode, if it must: the
+ * node_modules files its tests load cannot be told (browser mode loads them in
+ * the browser; without the module runner Vitest does not record node_modules).
+ */
+function wholeLockfileReason(project: TestProject): string | undefined {
+  const c = project.config as unknown as Record<string, any>
+  if (c.browser?.enabled) return 'browser mode'
+  if (c.experimental?.viteModuleRunner === false) return 'experimental.viteModuleRunner: false'
   return undefined
 }
 
@@ -1107,6 +1529,8 @@ async function changedDuringRun(
   strictDirs: boolean,
   root: string,
   checks: ChangeChecks = { files: new Map(), dirs: new Map() },
+  /** inputs only checked for changes (not directory-guarded), e.g. the lockfile */
+  extraFiles: string[] = [],
 ): Promise<string | undefined> {
   const checkFile = (rel: string): Promise<string | undefined> =>
     memoized(checks.files, rel, async () => {
@@ -1124,7 +1548,7 @@ async function changedDuringRun(
       } else if (touched >= runStart - timeMargin(st)) return `${rel} was modified`
       return undefined
     })
-  for (const r of await Promise.all(deps.map(checkFile))) if (r) return r
+  for (const r of await Promise.all([...deps, ...extraFiles].map(checkFile))) if (r) return r
   if (!strictDirs) return undefined
 
   const checkDir = (dir: string): Promise<string | undefined> =>
@@ -1166,6 +1590,8 @@ export interface ExplainFile {
   options: string
   configFiles: string[]
   manifestKey: string
+  /** in-flight dedupe (lease) key this file would claim on a miss */
+  leaseKey: string
   noCache: boolean
   noCacheReason?: string
   manifest?: ManifestRecord
@@ -1202,9 +1628,12 @@ export async function explain(opts: {
     opts.filters,
   )
   const prevExitCode = process.exitCode
+  let context: CasContext | undefined
   try {
     const root = vitest.config.root
     const ctx = new CasContext(vitest, root, opts.cas, log, compat)
+    context = ctx
+    ctx.vitestDir = loaded.dir
     if (!compat.nativeDeps) {
       // Same fingerprint as runCached: the collector is part of the resolved setupFiles there.
       try {
@@ -1226,6 +1655,7 @@ export async function explain(opts: {
         options: await ctx.options(spec.project),
         configFiles: projectConfigFiles(vitest, spec.project, ctx.collector).map((f) => toRootRelative(root, f)),
         manifestKey: c.mKey!,
+        leaseKey: await ctx.leaseKey(c),
         noCache: c.noLookup,
         ...(c.noCacheReason && { noCacheReason: c.noCacheReason }),
         ...(r.manifest && { manifest: r.manifest }),
@@ -1236,6 +1666,7 @@ export async function explain(opts: {
     return out
   } finally {
     await vitest.close().catch(() => {})
+    context?.stores.turbo?.close()
     process.exitCode = prevExitCode
   }
 }

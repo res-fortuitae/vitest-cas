@@ -37,7 +37,7 @@ describe('CAS server', () => {
     expect(server.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/)
     const res = await fetch(`${server.url}/v8/artifacts/status`)
     expect(res.status).toBe(200)
-    expect(await res.json()).toEqual({ status: 'enabled' })
+    expect(await res.json()).toEqual({ status: 'enabled', vitestCas: { batchGet: true, leases: true, signatureRequired: false } })
   })
 
   it('PUT/GET/HEAD round trip preserving x-artifact-tag', async () => {

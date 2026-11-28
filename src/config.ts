@@ -1,9 +1,21 @@
 import os from 'node:os'
 import path from 'node:path'
-import type { CasOptions } from './types.js'
+import type { CasOptions, LockfileMode, NodeGranularity } from './types.js'
 
 export const DEFAULT_CAS_DIR = '~/.cache/vitest-cas'
 export const DEFAULT_DEDUPE_TIMEOUT_MS = 300_000
+export const DEFAULT_REMOTE_CONNECTIONS = 64
+export const DEFAULT_REMOTE_LEASE_TTL_MS = 120_000
+
+function oneOf<T extends string>(value: string | undefined, allowed: readonly T[], name: string): T | undefined {
+  if (value === undefined || value.trim() === '') return undefined
+  const v = value.trim().toLowerCase() as T
+  if (!allowed.includes(v)) throw new Error(`vitest-cas: invalid ${name} ${JSON.stringify(value)} (expected ${allowed.join('|')})`)
+  return v
+}
+
+export const LOCKFILE_MODES = ['whole', 'packages'] as const satisfies readonly LockfileMode[]
+export const NODE_GRANULARITIES = ['major', 'minor', 'exact'] as const satisfies readonly NodeGranularity[]
 
 /** Expands a leading `~` / `~/` to the home directory and resolves to an absolute path. */
 export function expandHome(p: string): string {
@@ -49,7 +61,10 @@ function parseIntOr(value: string | undefined): number | undefined {
  *  VITEST_CAS_REMOTE_READONLY, VITEST_CAS_SIGNATURE_KEY, VITEST_CAS_ENV,
  *  VITEST_CAS_INPUTS, and additionally VITEST_CAS_NO_CACHE (comma separated globs),
  *  VITEST_CAS_SALT, VITEST_CAS_READ, VITEST_CAS_WRITE, VITEST_CAS_DEDUPE (booleans),
- *  VITEST_CAS_DEDUPE_TIMEOUT_MS, VITEST_CAS_STRICT_DIRS (boolean, default on).
+ *  VITEST_CAS_DEDUPE_TIMEOUT_MS, VITEST_CAS_STRICT_DIRS (boolean, default on),
+ *  VITEST_CAS_LOCKFILE (whole|packages), VITEST_CAS_NODE (major|minor|exact),
+ *  VITEST_CAS_REMOTE_DEDUPE (boolean, default off), VITEST_CAS_REMOTE_CONNECTIONS,
+ *  VITEST_CAS_REMOTE_LEASE_TTL_MS.
  */
 export function resolveCasOptions(flags: Partial<CasOptions>, env: NodeJS.ProcessEnv = process.env): CasOptions {
   const pick = <T>(flag: T | undefined, fromEnv: T | undefined, def: T): T =>
@@ -66,6 +81,11 @@ export function resolveCasOptions(flags: Partial<CasOptions>, env: NodeJS.Proces
     dedupe: pick(flags.dedupe, parseBool(env.VITEST_CAS_DEDUPE), true),
     dedupeTimeoutMs: pick(flags.dedupeTimeoutMs, parseIntOr(env.VITEST_CAS_DEDUPE_TIMEOUT_MS), DEFAULT_DEDUPE_TIMEOUT_MS),
     strictDirs: pick(flags.strictDirs, parseBool(env.VITEST_CAS_STRICT_DIRS), true),
+    lockfile: pick(flags.lockfile, oneOf(env.VITEST_CAS_LOCKFILE, LOCKFILE_MODES, 'VITEST_CAS_LOCKFILE'), 'packages'),
+    node: pick(flags.node, oneOf(env.VITEST_CAS_NODE, NODE_GRANULARITIES, 'VITEST_CAS_NODE'), 'minor'),
+    remoteDedupe: pick(flags.remoteDedupe, parseBool(env.VITEST_CAS_REMOTE_DEDUPE), false),
+    remoteConnections: Math.max(1, pick(flags.remoteConnections, parseIntOr(env.VITEST_CAS_REMOTE_CONNECTIONS), DEFAULT_REMOTE_CONNECTIONS)),
+    remoteLeaseTtlMs: Math.max(1000, pick(flags.remoteLeaseTtlMs, parseIntOr(env.VITEST_CAS_REMOTE_LEASE_TTL_MS), DEFAULT_REMOTE_LEASE_TTL_MS)),
   }
   const optional = {
     remoteUrl: pick(nonEmpty(flags.remoteUrl), nonEmpty(env.VITEST_CAS_REMOTE_URL), undefined),

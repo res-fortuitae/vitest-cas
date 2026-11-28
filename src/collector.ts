@@ -133,6 +133,11 @@ export function pluginWatchedFiles(project: TestProject, ids: readonly string[])
  * loads other modules. Undefined if it cannot be determined.
  */
 export function globalSetupDeps(project: TestProject): string[] | undefined {
+  return globalSetupModules(project)?.filter((f) => !f.includes('/node_modules/'))
+}
+
+/** Like `globalSetupDeps`, node_modules files included. */
+export function globalSetupModules(project: TestProject): string[] | undefined {
   const p = project as any
   const r = p.runner
   if (!r) return undefined
@@ -145,5 +150,5 @@ export function globalSetupDeps(project: TestProject): string[] | undefined {
   } else if (r.moduleCache && typeof r.moduleCache.keys === 'function') {
     for (const k of r.moduleCache.keys()) add(k)
   } else return undefined
-  return [...out].filter((f) => !f.includes('/node_modules/'))
+  return [...out]
 }

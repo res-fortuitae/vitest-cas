@@ -15,6 +15,18 @@ export async function more(x, save) {
   const patchOf = (m, n = 1) => x.gitIn(m, MAIN, `git format-patch -${n} --stdout HEAD`) + '\n'
   const apply = (m, patch) => x.dsh(m.container, 'git -c commit.gpgsign=false am -q', { w: m.projects[MAIN].dir, input: patch })
   const count = (re, s) => (s.match(re) ?? []).length
+  const pendingCount = (m) => Number(x.dsh(m.container, `mkdir -p ${m.store}/v1/pending && find ${m.store}/v1/pending -type f | wc -l`))
+  /** `vitest-cas sync` on machine m; { exit, out }. */
+  const syncOn = (m) => {
+    const env = { VITEST_CAS_DIR: m.store, VITEST_CAS_REMOTE_URL: x.REMOTE, VITEST_CAS_TOKEN: x.WRITE_TOKEN, VITEST_CAS_SIGNATURE_KEY: x.SIGKEY }
+    const envArgs = Object.entries(env).flatMap(([k, v]) => ['-e', `${k}=${v}`])
+    try {
+      const out = x.sh('docker', ['exec', '-w', m.projects[MAIN].dir, ...envArgs, m.container, 'sh', '-c', 'node node_modules/vitest-cas/dist/cli.js sync 2>&1'])
+      return { exit: 0, out }
+    } catch (e) {
+      return { exit: e.status ?? -1, out: `${e.stdout ?? ''}${e.stderr ?? ''}` }
+    }
+  }
   const pull = async (m, sc) => {
     // m (empty local store) pulls the base results: every file a remote hit.
     x.clearLocal(m)
@@ -184,13 +196,19 @@ export async function more(x, save) {
     check('M5', 'B with another signature key (read-only): every artifact rejected, everything runs', sig, exec(P.allTests, { local: 0, remote: 0, recorded: N }), {
       extraChecks: [{ what: 'one signature warning', ok: count(/invalid x-artifact-tag signature/g, sig.stderr) === 1, detail: `${count(/invalid x-artifact-tag signature/g, sig.stderr)} lines` }],
     })
-    // b') ... and as a writer: its uploads (tagged with its key) replace A's; A then misses, never a false pass.
+    // b') ... and as a writer, on a server that does not verify signatures: the writer
+    //     self-check (every artifact it read failed verification, none passed) stops its
+    //     uploads, so A's correctly signed results are not replaced.
     x.clearLocal(B)
+    const dW = server.digest()
     const sigW = await run(B, { env: { VITEST_CAS_SIGNATURE_KEY: 'another-key' }, label: 'M5-sig-writer' })
-    check('M5', 'B with another signature key, writing', sigW, exec(P.allTests, { local: 0, remote: 0, recorded: N }))
+    check('M5', 'B with another signature key, writing: the self-check disables its uploads', sigW, exec(P.allTests, { local: 0, remote: 0, recorded: N }), {
+      extraChecks: [{ what: 'one self-check warning', ok: count(/signature self-check/g, sigW.stderr) === 1, detail: `${count(/signature self-check/g, sigW.stderr)} lines` }],
+    })
+    fact('M5', 'server unchanged by the wrong-key writer (content digest)', server.digest() === dW, dW)
     x.clearLocal(A)
     const aAfter = await run(A, { label: 'M5-after-wrong-writer' })
-    check('M5', "A (right key) after B's uploads: B's artifacts are rejected, everything runs (no false hit)", aAfter, exec(P.allTests, { local: 0, remote: 0, recorded: N }))
+    check('M5', "A (right key, empty local store) after B: still 100% remote hits (no cache wipe)", aAfter, exec(none, { local: 0, remote: N }))
 
     // c) tampered blobs on the server, signed setup
     await warmBase()
@@ -350,13 +368,24 @@ export async function more(x, save) {
     check('M7', "B (linux) after the Mac host's uploads: 0 hits", b1, exec(P.allTests, { local: 0, remote: 0, recorded: N }))
     x.rmSync(H.store, { recursive: true, force: true })
 
-    // A different lockfile.
+    // A lockfile change outside every lock entry (one added newline): shared under the
+    // default per-package keys, not with --cas-lockfile=whole (M10 bumps real packages).
     await warmBase()
     x.gitIn(B, MAIN, `printf '\\n' >> package-lock.json`)
     const l1 = await run(B, { label: 'M7-lockfile' })
-    check('M7', 'B with a changed package-lock.json: 0 hits', l1, exec(P.allTests, { local: 0, remote: 0, recorded: N }))
+    check('M7', 'B with a newline added to package-lock.json: 100% remote hits (no lock entry changed)', l1, exec(none, { local: 0, remote: N }))
     const eL = x.explain(B, T)
-    fact('M7', 'explain: only the lockfile part differs', diff(eA, eL).join(',') === 'lockfile', diff(eA, eL).join(','))
+    fact('M7', 'explain: same fingerprint as A', eL.fp === eA.fp, diff(eA, eL).join(',') || 'no part differs')
+    x.clearLocal(A)
+    x.clearLocal(B)
+    const WHOLE = { VITEST_CAS_LOCKFILE: 'whole' }
+    const lA = await run(A, { env: WHOLE, label: 'M7-whole-prime' })
+    check('M7', 'A, --cas-lockfile=whole (separate key space: cold)', lA, exec(P.allTests, { local: 0, remote: 0, recorded: N }))
+    const l2 = await run(B, { env: WHOLE, label: 'M7-lockfile-whole' })
+    check('M7', 'B, --cas-lockfile=whole, the same newline: 0 hits', l2, exec(P.allTests, { local: 0, remote: 0, recorded: N }))
+    const eW = x.explain(B, T, { env: WHOLE })
+    const eAW = x.explain(A, T, { env: WHOLE })
+    fact('M7', 'explain (whole): only the lockfile part differs', diff(eAW, eW).join(',') === 'lockfile', diff(eAW, eW).join(','))
     x.resetAll(AB)
     save()
   }
@@ -364,18 +393,36 @@ export async function more(x, save) {
   // ============ M8: network cost (latency between B and the server) ============
   if (want('M8')) {
     const lat = x.args.latencies.split(',').map(Number)
-    const cases = [...lat.map((d) => ({ label: `${d}ms RTT`, rtt: d, spec: d ? `delay ${d}ms` : undefined })), { label: '20ms RTT, 2% loss', rtt: 20, loss: 2, spec: 'delay 20ms loss 2%' }]
+    const losses = x.args.losses.split(',').filter(Boolean).map(Number)
+    const lossCases = losses.map((l) => ({ label: `20ms RTT, ${l}% loss`, rtt: 20, loss: l, spec: `delay 20ms loss ${l}%` }))
+    const cases = [...lat.map((d) => ({ label: `${d}ms RTT`, rtt: d, spec: d ? `delay ${d}ms` : undefined })), ...lossCases]
+    // Second pass: the server without its vitest-cas extensions (no batch-get), i.e. what
+    // a third-party Turborepo remote gives: one GET per key over the pooled connections.
+    const perKeyLat = x.args['perkey-latencies'].split(',').map(Number)
+    const perKeyCases = [...perKeyLat.map((d) => ({ label: `${d}ms RTT`, rtt: d, spec: d ? `delay ${d}ms` : undefined })), ...lossCases]
     for (const project of x.PROJECTS) {
       const Pp = x.projects[project]
       const n = Pp.allTests.size
       const plainMs = x.plainB[project] ?? (await x.plainOn(B, project, REPS, 'M8'))
       await warmBase(project)
-      for (const c of cases) {
-        x.netem(B, c.spec)
-        await bench('M8', `B all remote hits, ${c.label} (${project})`, B, REPS, { prep: () => x.clearLocal(B), opts: { project }, expect: exec(none, { local: 0, remote: n }), extra: { plainMs, rtt: c.rtt, loss: c.loss ?? 0, kind: 'remote', files: n } })
-        await bench('M8', `B all local hits, remote configured, ${c.label} (${project})`, B, Math.min(REPS, 3), { opts: { project }, expect: exec(none, { local: n, remote: 0 }), extra: { plainMs, rtt: c.rtt, loss: c.loss ?? 0, kind: 'local', files: n } })
+      for (const [path_, list, flags] of [['batch', cases, []], ['per-key', perKeyCases, ['--no-extensions']]]) {
+        await server.restart(flags)
+        const tag = path_ === 'batch' ? '' : ', per-key GETs (no batch endpoint)'
+        for (const c of list) {
+          x.netem(B, c.spec)
+          await bench('M8', `B all remote hits, ${c.label}${tag} (${project})`, B, REPS, { prep: () => x.clearLocal(B), opts: { project }, expect: exec(none, { local: 0, remote: n }), extra: { plainMs, rtt: c.rtt, loss: c.loss ?? 0, kind: 'remote', path: path_, files: n } })
+          if (path_ === 'batch') await bench('M8', `B all local hits, remote configured, ${c.label} (${project})`, B, Math.min(REPS, 3), { opts: { project }, expect: exec(none, { local: n, remote: 0 }), extra: { plainMs, rtt: c.rtt, loss: c.loss ?? 0, kind: 'local', path: path_, files: n } })
+        }
+        if (path_ === 'per-key') {
+          // the same with more pooled connections (VITEST_CAS_REMOTE_CONNECTIONS=64)
+          for (const c of list.filter((k) => k.rtt >= 100 || k.loss === 2)) {
+            x.netem(B, c.spec)
+            await bench('M8', `B all remote hits, ${c.label}${tag}, 64 connections (${project})`, B, REPS, { prep: () => x.clearLocal(B), opts: { project, env: { VITEST_CAS_REMOTE_CONNECTIONS: '64' } }, expect: exec(none, { local: 0, remote: n }), extra: { plainMs, rtt: c.rtt, loss: c.loss ?? 0, kind: 'remote', path: 'per-key-64', files: n } })
+          }
+        }
+        x.netem(B, undefined)
       }
-      x.netem(B, undefined)
+      await server.restart([])
       x.resetAll(AB, project)
       save()
     }
@@ -434,12 +481,39 @@ export async function more(x, save) {
     x.commit(B, 'X2 offline edit')
     const r2 = await run(B, { label: 'X2-offline-edit' })
     check('X2', 'B edits offline: dependents run, recorded locally', r2, exec(dLeaf, { local: N - dLeaf.size, remote: 0, recorded: dLeaf.size }))
+    const queued = pendingCount(B)
+    fact('X2', `the offline run queued its uploads (${2 * dLeaf.size} keys: a result and a manifest per file)`, queued === 2 * dLeaf.size, `pending ${queued}`)
+    const c0 = server.count()
     await server.start()
     const r3 = await run(B, { label: 'X2-back-online' })
-    check('X2', 'server back: B all local hits (nothing re-run, nothing re-uploaded)', r3, exec(none, { local: N, remote: 0 }))
+    // The results are new to the server; the manifests (same dependency sets, only
+    // contents changed) are already there and are skipped.
+    check('X2', 'server back: B all local hits, and uploads the queue (results; the manifests are already on the server)', r3, exec(none, { local: N, remote: 0 }), {
+      extraChecks: [{ what: '"uploaded N results queued" message', ok: new RegExp(`uploaded ${dLeaf.size} results? queued`).test(r3.stderr), detail: /uploaded \d+ results? queued.*/.exec(r3.stderr)?.[0] ?? 'none' }],
+    })
+    fact('X2', `server gained the ${dLeaf.size} offline results; queue empty`, server.count() === c0 + dLeaf.size && pendingCount(B) === 0, `count ${server.count()} (before ${c0}), pending ${pendingCount(B)}`)
     x.transfer(B, A)
+    const oracle = await run(A, { mode: 'plain', label: 'oracle' })
     const r4 = await run(A, { label: 'X2-A' })
-    check('X2', "A applies B's offline edit: the dependents run (offline results are never pushed later)", r4, exec(dLeaf, { local: N - dLeaf.size, remote: 0, recorded: dLeaf.size }))
+    check('X2', "A applies B's offline edit: 100% hits, B's offline results as remote hits", r4, exec(none, { local: N - dLeaf.size, remote: dLeaf.size }), { oracle })
+
+    // ... and with `vitest-cas sync` instead of a run
+    const other = P.closest(P.feats, 5, [leaf])
+    const dOther = P.dependents(other)
+    server.kill()
+    x.appendEdit(B, other, 'X2-sync')
+    x.commit(B, 'X2 second offline edit')
+    const r5 = await run(B, { label: 'X2-offline-edit-2' })
+    check('X2', `B edits ${other} offline`, r5, exec(dOther, { local: N - dOther.size, remote: 0, recorded: dOther.size }))
+    const failSync = syncOn(B)
+    fact('X2', '`vitest-cas sync` with the server down: exit 1, everything stays queued', failSync.exit === 1 && pendingCount(B) === 2 * dOther.size, `exit ${failSync.exit}, pending ${pendingCount(B)}: ${failSync.out.trim().split('\n').pop()}`)
+    await server.start()
+    const c1 = server.count()
+    const okSync = syncOn(B)
+    fact('X2', '`vitest-cas sync` with the server back: exit 0, uploads everything', okSync.exit === 0 && pendingCount(B) === 0 && server.count() === c1 + dOther.size && new RegExp(`uploaded ${dOther.size}, already on the remote ${dOther.size},`).test(okSync.out), `exit ${okSync.exit}, pending ${pendingCount(B)}, count ${server.count()} (before ${c1}): ${okSync.out.trim().split('\n').pop()}`)
+    x.transfer(B, A)
+    const r6 = await run(A, { label: 'X2-A-sync' })
+    check('X2', "A applies it: B's synced results are remote hits", r6, exec(none, { local: N - dOther.size, remote: dOther.size }))
     x.resetAll(AB)
     save()
   }

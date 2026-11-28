@@ -103,18 +103,23 @@ describe('worktrees sharing one local store', { timeout: 180_000 }, () => {
     expect((await casRun(A, { ...withEnv('one'), UNLISTED: String(Math.random()) })).ran).toEqual([])
   })
 
-  test('4b. a lockfile change is a full miss', async () => {
+  test('4b. with --cas-lockfile=whole, any lockfile change is a full miss', async () => {
     const lock = join(A, 'pnpm-lock.yaml')
     const original = await readFile(lock, 'utf8')
+    const whole = { ...env, VITEST_CAS_LOCKFILE: 'whole' }
+    expect((await casRun(A, whole)).ran).toEqual(ALL)
+    expect((await casRun(A, whole)).ran).toEqual([])
     try {
       await writeIn(A, 'pnpm-lock.yaml', original + '# bumped\n')
-      const r = await casRun(A, env)
+      // Packages mode: no lock entry changed.
+      expect((await casRun(A, env)).ran).toEqual([])
+      const r = await casRun(A, whole)
       expect(r.code, r.stderr).toBe(0)
       expect(r.ran).toEqual(ALL)
     } finally {
       await writeIn(A, 'pnpm-lock.yaml', original)
     }
-    expect((await casRun(A, env)).ran).toEqual([])
+    expect((await casRun(A, whole)).ran).toEqual([])
   })
 
   test('4c. a vitest config change is a full miss', async () => {

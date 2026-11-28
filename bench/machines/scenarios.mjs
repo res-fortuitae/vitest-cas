@@ -34,7 +34,7 @@ export async function runScenarios(x, save) {
   // as a timing, kept as the per-file passed-test counts of the base commit).
   for (const m of Object.values(MACHINES)) {
     if (!m.projects) continue
-    for (const project of x.PROJECTS) {
+    for (const project of Object.keys(m.projects)) {
       const r = await run(m, { mode: 'plain', project, label: 'warmup' })
       const counts = new Map([...r.report].map(([f, s]) => [f, s.passed]))
       x.baseCounts.set(`${m.name}:${project}`, counts)
@@ -90,5 +90,8 @@ export async function runScenarios(x, save) {
 
   save()
   const scen = await import('./scenarios2.mjs').catch((e) => (e.code === 'ERR_MODULE_NOT_FOUND' ? undefined : Promise.reject(e)))
-  if (scen) await scen.more({ ...x, A, B, C, P, N, none, exec, fresh, warmBase, plainB, plainOn }, save)
+  const sx = { ...x, A, B, C, P, N, none, exec, fresh, warmBase, plainB, plainOn }
+  if (scen) await scen.more(sx, save)
+  const { more3 } = await import('./scenarios3.mjs')
+  await more3(sx, save)
 }

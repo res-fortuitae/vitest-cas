@@ -1,0 +1,63 @@
+--- a/src/store/http.ts	2026-11-27 13:11:39.000000000 +1100
++++ b/src/store/http.ts	2026-11-27 17:40:32.012718469 +1100
+@@ -20,6 +20,11 @@
+   headers?: Record<string, string>
+   body?: Uint8Array
+   signal: AbortSignal
++  /**
++   * Per-request timeout that starts once the request has a socket (not while it waits
++   * in the pool's queue for one of the `maxConnections` sockets). `abort` is called on expiry.
++   */
++  timeout?: { ms: number; abort: () => void }
+ }
+ 
+ /** Errors on a reused keep-alive socket that the server closed meanwhile: safe to retry once. */
+@@ -75,6 +80,19 @@
+       } catch (err) {
+         return reject(err)
+       }
++      let timer: NodeJS.Timeout | undefined
++      const clear = () => {
++        if (timer) clearTimeout(timer)
++        timer = undefined
++      }
++      if (opts.timeout) {
++        const { ms, abort } = opts.timeout
++        req.once('socket', () => {
++          timer = setTimeout(abort, ms)
++          timer.unref?.()
++        })
++        req.once('close', clear)
++      }
+       req.on('error', (err) => {
+         ;(err as { reusedSocket?: boolean }).reusedSocket = req.reusedSocket
+         reject(err)
+--- a/src/store/remote.ts	2026-11-27 13:12:44.000000000 +1100
++++ b/src/store/remote.ts	2026-11-27 17:40:32.012963762 +1100
+@@ -190,14 +190,24 @@
+     this.log(msg)
+   }
+ 
++  /** Per-request timeouts, started by the pool once the request has a socket. */
++  private readonly timeouts = new WeakMap<AbortSignal, { ms: number; abort: () => void }>()
++
+   private signal(): AbortSignal {
+     const timeout = this.opts.timeoutMs ?? DEFAULT_TIMEOUT_MS
++    // The timeout is decided now (first contact or not) but only starts counting once the
++    // request leaves the pool's queue: with many lookups queued behind `maxConnections`
++    // sockets on a high-RTT link, a timer started here expires before the request is sent.
+     const ms = this.contacted ? timeout : Math.min(timeout, this.opts.firstContactTimeoutMs ?? DEFAULT_FIRST_CONTACT_TIMEOUT_MS)
+-    return AbortSignal.any([AbortSignal.timeout(ms), this.inFlight.signal])
++    const ctl = new AbortController()
++    const signal = AbortSignal.any([ctl.signal, this.inFlight.signal])
++    this.timeouts.set(signal, { ms, abort: () => ctl.abort(new DOMException('The operation timed out.', 'TimeoutError')) })
++    return signal
+   }
+ 
+   private send(url: string, method: string, signal: AbortSignal, headers?: Record<string, string>, body?: Uint8Array): Promise<HttpResponse> {
+-    return this.pool.request(url, { method, headers: this.headers(headers), signal, ...(body && { body }) })
++    const timeout = this.timeouts.get(signal)
++    return this.pool.request(url, { method, headers: this.headers(headers), signal, ...(timeout && { timeout }), ...(body && { body }) })
+   }
+ 
+   /** Got an HTTP response (any status). */
