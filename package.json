@@ -1,7 +1,7 @@
 {
   "name": "vitest-cas",
   "version": "0.1.0",
-  "description": "Content-addressed, shareable test result cache for Vitest \u2014 skip unchanged passing test files across worktrees and machines.",
+  "description": "Shared test result cache for Vitest",
   "type": "module",
   "license": "MIT",
   "bin": {
