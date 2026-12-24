@@ -1,9 +1,13 @@
+import * as Effect from 'effect/Effect'
+import * as FileSystem from 'effect/FileSystem'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { FileHasher, hashListing, sha256Hex, toRootRelative } from '../src/hash.js'
+import * as Hash from '../src/hash.js'
+import { hashListing, sha256Hex, toRootRelative } from '../src/hash.js'
+import { FileHasher } from './support/hash.js'
 
 describe('sha256Hex', () => {
   it('returns 64 lowercase hex chars', () => {
@@ -147,14 +151,17 @@ describe('FileHasher', () => {
     }
   })
   it('shares one in-flight read for concurrent calls', async () => {
-    await writeFile(join(dir, 'a.txt'), 'x')
-    const h = new FileHasher(dir)
-    const p1 = h.hashFile('a.txt')
-    const p2 = h.hashFile(join(dir, 'a.txt'))
-    const p3 = h.hashFile('./a.txt')
-    expect(p1).toBe(p2)
-    expect(p1).toBe(p3)
-    expect(new Set(await Promise.all([p1, p2, p3])).size).toBe(1)
+    let reads = 0
+    const fs = FileSystem.makeNoop({ readFile: () => Effect.delay(Effect.sync(() => (reads++, new Uint8Array([120]))), 5) })
+    const hash = await Effect.runPromise(
+      Effect.gen(function* () {
+        const h = yield* Hash.FileHasher.make(dir)
+        const all = yield* Effect.forEach(['a.txt', join(dir, 'a.txt'), './a.txt'], (p) => h.hashFile(p), { concurrency: 'unbounded' })
+        return new Set([...all, yield* h.hashFile('a.txt')])
+      }).pipe(Effect.provideService(FileSystem.FileSystem, fs)),
+    )
+    expect([...hash]).toEqual([createHash('sha256').update('x').digest('hex')])
+    expect(reads).toBe(1)
   })
   it('exposes the resolved root', () => {
     expect(new FileHasher(dir + '/').root).toBe(dir)

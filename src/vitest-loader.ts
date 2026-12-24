@@ -3,6 +3,8 @@
  * vitest-cas itself is installed: a globally / separately installed vitest-cas must
  * drive the project's own Vitest, whose version may differ from ours.
  */
+import * as Data from 'effect/Data'
+import * as Effect from 'effect/Effect'
 import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path from 'node:path'
@@ -18,7 +20,9 @@ export interface LoadedVitest {
   dir: string
 }
 
-const cache = new Map<string, Promise<LoadedVitest>>()
+/** The project has no Vitest, or it cannot be loaded. */
+export class VitestNotLoaded extends Data.TaggedError('VitestNotLoaded')<{ readonly message: string; readonly cause?: unknown }> {}
+
 let warnedFallback = false
 
 /** Walks up from a file inside the vitest package to its package.json. */
@@ -52,40 +56,32 @@ function versionOf(dir: string | undefined): string {
  * Falls back to vitest-cas's own `vitest/node`, with a warning, when the project
  * has none.
  */
-export function loadVitest(root: string, warn: (msg: string) => void = defaultWarn): Promise<LoadedVitest> {
-  const key = path.resolve(root)
-  let p = cache.get(key)
-  if (!p) {
-    p = doLoad(key, warn)
-    cache.set(key, p)
-    p.catch(() => cache.delete(key))
-  }
-  return p
-}
-
-async function doLoad(root: string, warn: (msg: string) => void): Promise<LoadedVitest> {
-  let resolved: string | undefined
-  try {
-    resolved = createRequire(path.join(root, 'package.json')).resolve('vitest/node')
-  } catch {}
+export const loadVitest = Effect.fn('vitest-cas.loadVitest')(function* (from: string) {
+  const root = path.resolve(from)
+  let resolved = resolveVitest(path.join(root, 'package.json'))
   if (!resolved) {
-    try {
-      resolved = createRequire(import.meta.url).resolve('vitest/node')
-    } catch {
-      throw new Error(`vitest-cas: cannot find vitest from ${root} (install vitest in the project)`)
-    }
+    resolved = resolveVitest(import.meta.url)
+    if (!resolved) return yield* new VitestNotLoaded({ message: `vitest-cas: cannot find vitest from ${root} (install vitest in the project)` })
     if (!warnedFallback) {
       warnedFallback = true
-      warn(`vitest-cas: warning: vitest not found from ${root}; using vitest-cas's own copy`)
+      yield* Effect.logWarning(`vitest-cas: warning: vitest not found from ${root}; using vitest-cas's own copy`)
     }
   }
-  const dir = packageDirOf(resolved) ?? path.dirname(resolved)
-  const mod = (await import(pathToFileURL(resolved).href)) as VitestNode
-  return { mod, version: versionOf(dir), dir }
-}
+  const file = resolved
+  const dir = packageDirOf(file) ?? path.dirname(file)
+  const mod = yield* Effect.tryPromise({
+    try: () => import(pathToFileURL(file).href) as Promise<VitestNode>,
+    catch: (cause) => new VitestNotLoaded({ message: `vitest-cas: cannot load ${file}`, cause }),
+  })
+  return { mod, version: versionOf(dir), dir } satisfies LoadedVitest as LoadedVitest
+})
 
-function defaultWarn(msg: string): void {
-  process.stderr.write(`${msg}\n`)
+function resolveVitest(from: string): string | undefined {
+  try {
+    return createRequire(from).resolve('vitest/node')
+  } catch {
+    return undefined
+  }
 }
 
 /** `--root <dir>` / `--root=<dir>` / `-r <dir>` from raw vitest args, else cwd. */

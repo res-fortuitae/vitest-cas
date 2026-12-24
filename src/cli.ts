@@ -1,12 +1,24 @@
 #!/usr/bin/env node
+import * as NodeFileSystem from '@effect/platform-node/NodeFileSystem'
+import * as NodePath from '@effect/platform-node/NodePath'
+import * as NodeRuntime from '@effect/platform-node/NodeRuntime'
+import * as Cause from 'effect/Cause'
+import * as Data from 'effect/Data'
+import * as Effect from 'effect/Effect'
+import type * as FileSystem from 'effect/FileSystem'
+import * as Layer from 'effect/Layer'
+import * as Logger from 'effect/Logger'
+import type * as Path from 'effect/Path'
+import * as Runtime from 'effect/Runtime'
 import { realpathSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import type { ParseArgsConfig } from 'node:util'
+import * as Cas from './CasConfig.js'
 import { LOCKFILE_MODES, NODE_GRANULARITIES, resolveCasOptions, splitList } from './config.js'
 import { isPackageEntry, PKG_PREFIX } from './fingerprint.js'
-import { startCasServer } from './server.js'
-import { LocalStore } from './store/local.js'
+import type { ExplainFile } from './runner.js'
+import { LocalStore } from './store/LocalStore.js'
 import type { CasOptions } from './types.js'
 
 const HELP = `vitest-cas — content-addressed, shareable test result cache for Vitest
@@ -43,7 +55,23 @@ Every other argument is passed to Vitest (as for \`vitest run\`).
 
 type OptionsConfig = NonNullable<ParseArgsConfig['options']>
 
-class UsageError extends Error {}
+/** The command line is wrong: answered with the message and the help text. */
+class UsageError extends Data.TaggedError('UsageError')<{ readonly message: string }> {}
+
+const usage = (message: string) => new UsageError({ message })
+
+/** Runs a parser that throws: `UsageError`s and parseArgs errors are usage errors, the rest are plain failures. */
+const parse = <A>(run: () => A): Effect.Effect<A, UsageError | Error> =>
+  Effect.try({
+    try: run,
+    catch: (err) => {
+      if (err instanceof UsageError) return err
+      const error = err instanceof Error ? err : new Error(String(err))
+      return (error as NodeJS.ErrnoException).code?.startsWith('ERR_PARSE_ARGS') ? usage(error.message) : error
+    },
+  })
+
+const print = (text: string) => Effect.sync(() => void process.stdout.write(`${text}\n`))
 
 const CAS_RUN_OPTIONS = {
   'cas-dir': { type: 'string' },
@@ -114,12 +142,12 @@ export function casFlagsFromValues(values: Record<string, unknown>): Partial<Cas
   if (values['cas-remote-dedupe'] === true) flags.remoteDedupe = true
   if (typeof values['cas-lockfile'] === 'string') {
     const v = values['cas-lockfile']
-    if (!(LOCKFILE_MODES as readonly string[]).includes(v)) throw new UsageError(`invalid --cas-lockfile ${JSON.stringify(v)} (whole|packages)`)
+    if (!(LOCKFILE_MODES as readonly string[]).includes(v)) throw usage(`invalid --cas-lockfile ${JSON.stringify(v)} (whole|packages)`)
     flags.lockfile = v as CasOptions['lockfile']
   }
   if (typeof values['cas-node'] === 'string') {
     const v = values['cas-node']
-    if (!(NODE_GRANULARITIES as readonly string[]).includes(v)) throw new UsageError(`invalid --cas-node ${JSON.stringify(v)} (major|minor|exact)`)
+    if (!(NODE_GRANULARITIES as readonly string[]).includes(v)) throw usage(`invalid --cas-node ${JSON.stringify(v)} (major|minor|exact)`)
     flags.node = v as CasOptions['node']
   }
   if (typeof values.salt === 'string') flags.salt = values.salt
@@ -132,21 +160,22 @@ export function casFlagsFromValues(values: Record<string, unknown>): Partial<Cas
 }
 
 /** Parses pass-through args like `vitest run` would. */
-async function parseVitestArgs(rest: string[]): Promise<{ filters: string[]; options: Record<string, unknown> }> {
-  const { loadVitest, rootFromArgs } = await import('./vitest-loader.js')
-  const { parseCLI } = (await loadVitest(rootFromArgs(rest))).mod
-  const { filter, options } = parseCLI(['vitest', 'run', ...rest])
-  const opts = options as Record<string, any>
-  // Mirrors vitest's own CLI normalization.
-  if (opts.exclude) {
-    opts.cliExclude = Array.isArray(opts.exclude) ? opts.exclude : [opts.exclude]
-    delete opts.exclude
-  }
-  if (filter.some((f) => f.includes(':'))) opts.includeTaskLocation ??= true
-  if (typeof opts.typecheck?.only === 'boolean') opts.typecheck.enabled ??= true
-  const filters = filter.map((f) => f.replace(/\\/g, '/'))
-  return { filters, options: opts }
-}
+const parseVitestArgs = Effect.fnUntraced(function* (rest: string[]) {
+  const { loadVitest, rootFromArgs } = yield* Effect.promise(() => import('./vitest-loader.js'))
+  const { mod } = yield* loadVitest(rootFromArgs(rest))
+  return yield* parse(() => {
+    const { filter, options } = mod.parseCLI(['vitest', 'run', ...rest])
+    const opts = options as Record<string, any>
+    // Mirrors vitest's own CLI normalization.
+    if (opts.exclude) {
+      opts.cliExclude = Array.isArray(opts.exclude) ? opts.exclude : [opts.exclude]
+      delete opts.exclude
+    }
+    if (filter.some((f) => f.includes(':'))) opts.includeTaskLocation ??= true
+    if (typeof opts.typecheck?.only === 'boolean') opts.typecheck.enabled ??= true
+    return { filters: filter.map((f) => f.replace(/\\/g, '/')), options: opts }
+  })
+})
 
 function parseDuration(s: string): number {
   const m = /^(\d+(?:\.\d+)?)(ms|s|m|h|d|w)?$/.exec(s.trim())
@@ -166,57 +195,42 @@ function formatBytes(n: number): string {
 }
 
 /** Force exit if something (e.g. a stray handle in a test) keeps the process alive. */
-function exitSoon(): void {
-  setTimeout(() => process.exit(), 10_000).unref()
-}
+const exitSoon = Effect.sync(() => void setTimeout(() => process.exit(), 10_000).unref())
+
+const flushStdio = Effect.promise(() => {
+  const flush = (s: NodeJS.WriteStream) => new Promise<void>((resolve) => (s.writableLength ? s.write('', () => resolve()) : resolve()))
+  return Promise.all([flush(process.stdout), flush(process.stderr)])
+})
 
 function wantsHelp(args: string[]): boolean {
   const end = args.indexOf('--')
   return (end === -1 ? args : args.slice(0, end)).some((a) => a === '--help' || a === '-h')
 }
 
-async function cmdRun(args: string[]): Promise<void> {
-  if (wantsHelp(args)) return void process.stdout.write(HELP)
-  const { values, rest } = splitArgs(args, CAS_RUN_OPTIONS)
-  const cas = resolveCasOptions(casFlagsFromValues(values))
-  const { filters, options } = await parseVitestArgs(rest)
-  const { runCached } = await import('./runner.js')
-  const result = await runCached({
-    filters,
-    vitestOptions: options,
-    cas,
-    ...(typeof options.root === 'string' && { root: options.root }),
-    verbose: values['cas-verbose'] === true,
-  })
+/** Options, filters and vitest options of `run` and `explain`. */
+const runArguments = Effect.fnUntraced(function* (args: string[]) {
+  const { values, rest } = yield* parse(() => splitArgs(args, CAS_RUN_OPTIONS))
+  const cas = yield* parse(() => resolveCasOptions(casFlagsFromValues(values)))
+  const { filters, options } = yield* parseVitestArgs(rest)
+  return { cas, filters, vitestOptions: options, verbose: values['cas-verbose'] === true }
+})
+
+const run = Effect.fnUntraced(function* (args: string[]) {
+  if (wantsHelp(args)) return yield* print(HELP.trimEnd())
+  const { cas, ...options } = yield* runArguments(args)
+  const { runCached } = yield* Effect.promise(() => import('./runner.js'))
+  const result = yield* runCached(options).pipe(Effect.provide(Cas.layer(cas)))
   process.exitCode = result.exitCode
   if (result.remoteAbandoned) {
-    // Connection attempts to an unreachable remote would keep the process alive until
-    // undici's connect timeout (10s) although the run is over: exit once output is out.
-    await flushStdio()
+    // Connection attempts to an unreachable remote can keep the process alive although
+    // the run is over: exit once output is out.
+    yield* flushStdio
     process.exit()
   }
-  exitSoon()
-}
+  yield* exitSoon
+})
 
-function flushStdio(): Promise<void> {
-  const flush = (s: NodeJS.WriteStream) => new Promise<void>((resolve) => (s.writableLength ? s.write('', () => resolve()) : resolve()))
-  return Promise.all([flush(process.stdout), flush(process.stderr)]).then(() => {})
-}
-
-async function cmdExplain(args: string[]): Promise<void> {
-  if (wantsHelp(args)) return void process.stdout.write(HELP)
-  const { values, rest } = splitArgs(args, CAS_RUN_OPTIONS)
-  const cas = resolveCasOptions(casFlagsFromValues(values))
-  const { filters, options } = await parseVitestArgs(rest)
-  if (!filters.length) throw new UsageError('explain: missing <testfile>')
-  const { explain } = await import('./runner.js')
-  const files = await explain({
-    filters,
-    vitestOptions: options,
-    cas,
-    ...(typeof options.root === 'string' && { root: options.root }),
-    log: (m) => process.stderr.write(`${m}\n`),
-  })
+function renderExplain(files: readonly ExplainFile[], filters: readonly string[]): string {
   const out: string[] = []
   if (!files.length) out.push(`no test files match ${filters.join(' ')}`)
   for (const f of files) {
@@ -241,127 +255,158 @@ async function cmdExplain(args: string[]): Promise<void> {
     })
     out.push(`  => ${f.hit ? 'HIT (would be served from cache)' : 'MISS (would run)'}`)
   }
-  process.stdout.write(`${out.join('\n')}\n`)
-  exitSoon()
+  return out.join('\n')
 }
 
-async function cmdServe(args: string[]): Promise<void> {
-  const { values } = parseArgs({
-    args,
-    options: {
-      'cas-dir': { type: 'string' },
-      port: { type: 'string' },
-      host: { type: 'string' },
-      token: { type: 'string' },
-      'readonly-token': { type: 'string' },
-      'signature-key': { type: 'string' },
-      'no-extensions': { type: 'boolean' },
-    },
-    strict: true,
-  })
-  const cas = resolveCasOptions(values['cas-dir'] ? { dir: values['cas-dir'] } : {})
+const explain = Effect.fnUntraced(function* (args: string[]) {
+  if (wantsHelp(args)) return yield* print(HELP.trimEnd())
+  const { cas, ...options } = yield* runArguments(args)
+  if (!options.filters.length) return yield* usage('explain: missing <testfile>')
+  const runner = yield* Effect.promise(() => import('./runner.js'))
+  const files = yield* runner.explain(options).pipe(Effect.provide(Cas.layer(cas)))
+  yield* print(renderExplain(files, options.filters))
+  yield* exitSoon
+})
+
+const DIR_OPTION = { 'cas-dir': { type: 'string' } } as const satisfies OptionsConfig
+const resolveDir = (dir: string | undefined) => parse(() => resolveCasOptions(dir ? { dir } : {}).dir)
+
+const serve = Effect.fnUntraced(function* (args: string[]) {
+  const { values } = yield* parse(() =>
+    parseArgs({
+      args,
+      options: {
+        ...DIR_OPTION,
+        port: { type: 'string' },
+        host: { type: 'string' },
+        token: { type: 'string' },
+        'readonly-token': { type: 'string' },
+        'signature-key': { type: 'string' },
+        'no-extensions': { type: 'boolean' },
+      },
+      strict: true,
+    }),
+  )
+  const dir = yield* resolveDir(values['cas-dir'])
   const port = Number(values.port ?? process.env.PORT ?? 3939)
-  if (!Number.isInteger(port) || port < 0 || port > 65535) throw new UsageError(`invalid --port ${values.port}`)
-  const token = values.token ?? process.env.VITEST_CAS_SERVER_TOKEN
-  const readOnlyToken = values['readonly-token'] ?? process.env.VITEST_CAS_SERVER_READONLY_TOKEN
-  const signatureKey = values['signature-key'] ?? (process.env.VITEST_CAS_SIGNATURE_KEY || undefined)
-  const server = await startCasServer({
-    dir: cas.dir,
-    port,
-    ...(values.host !== undefined && { host: values.host }),
-    ...(token !== undefined && { token }),
-    ...(readOnlyToken !== undefined && { readOnlyToken }),
-    ...(signatureKey !== undefined && { signatureKey }),
-    ...(values['no-extensions'] && { extensions: false }),
+  if (!Number.isInteger(port) || port < 0 || port > 65535) return yield* usage(`invalid --port ${values.port ?? process.env.PORT}`)
+  const [NodeServer, BlobStoreFileSystem, { Leases }, { ServerConfig }] = yield* Effect.promise(() =>
+    Promise.all([
+      import('./server/NodeServer.js'),
+      import('./server/BlobStoreFileSystem.js'),
+      import('./server/Leases.js'),
+      import('./server/ServerConfig.js'),
+    ]),
+  )
+  const config = ServerConfig.make({
+    token: values.token ?? process.env.VITEST_CAS_SERVER_TOKEN,
+    readOnlyToken: values['readonly-token'] ?? process.env.VITEST_CAS_SERVER_READONLY_TOKEN,
+    signatureKey: values['signature-key'] ?? process.env.VITEST_CAS_SIGNATURE_KEY,
+    extensions: !values['no-extensions'],
   })
-  process.stdout.write(`vitest-cas: serving ${cas.dir} at ${server.url}\n`)
-  if (signatureKey) process.stdout.write('vitest-cas: uploads must carry a valid x-artifact-tag signature\n')
-  if (!token && !readOnlyToken) process.stdout.write('vitest-cas: warning: no --token set, anyone who can reach it can read and write\n')
-  const stop = () => {
-    void server.close().finally(() => process.exit(0))
-  }
-  process.once('SIGINT', stop)
-  process.once('SIGTERM', stop)
-}
-
-async function cmdSync(args: string[]): Promise<void> {
-  const { values } = parseArgs({ args, options: { 'cas-dir': { type: 'string' }, 'remote-url': { type: 'string' } }, strict: true })
-  const cas = resolveCasOptions({
-    ...(values['cas-dir'] && { dir: values['cas-dir'] }),
-    ...(values['remote-url'] && { remoteUrl: values['remote-url'] }),
-  })
-  if (!cas.remoteUrl) throw new UsageError('sync: no remote (set --remote-url or VITEST_CAS_REMOTE_URL)')
-  if (cas.remoteReadOnly) throw new UsageError('sync: the remote is read-only (VITEST_CAS_REMOTE_READONLY)')
-  const { syncPending } = await import('./runner.js')
-  const r = await syncPending(cas, (m) => process.stderr.write(`${m}\n`))
-  const present = r.present ?? 0
-  process.stdout.write(`vitest-cas: uploaded ${r.uploaded}, already on the remote ${present}, dropped ${r.dropped - present} (expired or gone), ${r.remaining} still queued\n`)
-  if (r.remaining) process.exitCode = 1
-  exitSoon()
-}
-
-async function cmdStats(args: string[]): Promise<void> {
-  const { values } = parseArgs({ args, options: { 'cas-dir': { type: 'string' } }, strict: true })
-  const cas = resolveCasOptions(values['cas-dir'] ? { dir: values['cas-dir'] } : {})
-  const s = await new LocalStore(cas.dir).stats()
-  process.stdout.write(`${cas.dir}\n  blobs: ${s.blobs}\n  size:  ${formatBytes(s.bytes)}\n`)
-}
-
-async function cmdClean(args: string[]): Promise<void> {
-  const { values } = parseArgs({
-    args,
-    options: { 'cas-dir': { type: 'string' }, 'older-than': { type: 'string' } },
-    strict: true,
-  })
-  const cas = resolveCasOptions(values['cas-dir'] ? { dir: values['cas-dir'] } : {})
-  const store = new LocalStore(cas.dir)
-  if (values['older-than'] !== undefined) {
-    const ms = parseDuration(values['older-than'])
-    const n = await store.prune(ms)
-    process.stdout.write(`vitest-cas: removed ${n} blobs not used in ${values['older-than']} from ${cas.dir}\n`)
-  } else {
-    await store.clear()
-    process.stdout.write(`vitest-cas: cleared ${cas.dir}\n`)
-  }
-}
-
-
-export async function main(argv: string[] = process.argv.slice(2)): Promise<void> {
-  const [cmd, ...args] = argv
-  try {
-    switch (cmd) {
-      case 'run':
-        return await cmdRun(args)
-      case 'explain':
-        return await cmdExplain(args)
-      case 'serve':
-        return await cmdServe(args)
-      case 'sync':
-        return await cmdSync(args)
-      case 'stats':
-        return await cmdStats(args)
-      case 'clean':
-        return await cmdClean(args)
-      case undefined:
-      case 'help':
-      case '--help':
-      case '-h':
-        process.stdout.write(HELP)
-        return
-      default:
-        throw new UsageError(`unknown command ${JSON.stringify(cmd)}`)
+  yield* Effect.gen(function* () {
+    const url = yield* NodeServer.serve({ port, host: values.host })
+    yield* print(`vitest-cas: serving ${dir} at ${url}`)
+    if (config.signatureKey) yield* print('vitest-cas: uploads must carry a valid x-artifact-tag signature')
+    if (!config.token && !config.readOnlyToken) {
+      yield* print('vitest-cas: warning: no --token set, anyone who can reach it can read and write')
     }
-  } catch (err) {
-    if (err instanceof UsageError || (err as { code?: string })?.code?.startsWith?.('ERR_PARSE_ARGS')) {
-      process.stderr.write(`vitest-cas: ${(err as Error).message}\n\n${HELP}`)
+    // Until SIGINT or SIGTERM, which is how a server is meant to end.
+    return yield* Effect.never
+  }).pipe(
+    Effect.scoped,
+    Effect.provide([BlobStoreFileSystem.layer(dir), Leases.layerMemory, Layer.succeed(ServerConfig, config)]),
+  )
+})
+
+const sync = Effect.fnUntraced(function* (args: string[]) {
+  const { values } = yield* parse(() => parseArgs({ args, options: { ...DIR_OPTION, 'remote-url': { type: 'string' } }, strict: true }))
+  const cas = yield* parse(() =>
+    resolveCasOptions({
+      ...(values['cas-dir'] && { dir: values['cas-dir'] }),
+      ...(values['remote-url'] && { remoteUrl: values['remote-url'] }),
+    }),
+  )
+  if (!cas.remoteUrl) return yield* usage('sync: no remote (set --remote-url or VITEST_CAS_REMOTE_URL)')
+  if (cas.remoteReadOnly) return yield* usage('sync: the remote is read-only (VITEST_CAS_REMOTE_READONLY)')
+  const { syncPending } = yield* Effect.promise(() => import('./runner.js'))
+  const r = yield* syncPending().pipe(Effect.provide(Cas.layer(cas)))
+  yield* print(
+    `vitest-cas: uploaded ${r.uploaded}, already on the remote ${r.present}, dropped ${r.dropped - r.present} (expired or gone), ${r.remaining} still queued`,
+  )
+  if (r.remaining) process.exitCode = 1
+  yield* exitSoon
+})
+
+const stats = Effect.fnUntraced(function* (args: string[]) {
+  const { values } = yield* parse(() => parseArgs({ args, options: DIR_OPTION, strict: true }))
+  const dir = yield* resolveDir(values['cas-dir'])
+  const s = yield* (yield* LocalStore.make(dir)).stats
+  yield* print(`${dir}\n  blobs: ${s.blobs}\n  size:  ${formatBytes(s.bytes)}`)
+})
+
+const clean = Effect.fnUntraced(function* (args: string[]) {
+  const { values } = yield* parse(() => parseArgs({ args, options: { ...DIR_OPTION, 'older-than': { type: 'string' } }, strict: true }))
+  const dir = yield* resolveDir(values['cas-dir'])
+  const store = yield* LocalStore.make(dir)
+  const olderThan = values['older-than']
+  if (olderThan === undefined) {
+    yield* store.clear
+    return yield* print(`vitest-cas: cleared ${dir}`)
+  }
+  const n = yield* store.prune(yield* parse(() => parseDuration(olderThan)))
+  yield* print(`vitest-cas: removed ${n} blobs not used in ${olderThan} from ${dir}`)
+})
+
+const command = ([name, ...args]: string[]): Effect.Effect<void, unknown, FileSystem.FileSystem | Path.Path> => {
+  switch (name) {
+    case 'run':
+      return run(args)
+    case 'explain':
+      return explain(args)
+    case 'serve':
+      return serve(args)
+    case 'sync':
+      return sync(args)
+    case 'stats':
+      return stats(args)
+    case 'clean':
+      return clean(args)
+    case undefined:
+    case 'help':
+    case '--help':
+    case '-h':
+      return print(HELP.trimEnd())
+    default:
+      return Effect.fail(usage(`unknown command ${JSON.stringify(name)}`))
+  }
+}
+
+/** Prints what went wrong; for errors that only wrap another (Vitest's), the original. */
+const report = (error: unknown) =>
+  Effect.gen(function* () {
+    if (error instanceof UsageError) {
+      process.stderr.write(`vitest-cas: ${error.message}\n\n${HELP}`)
       process.exitCode = 2
       return
     }
-    process.stderr.write(`vitest-cas: ${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`)
+    const wrapped = (error as { _tag?: unknown })?._tag === 'VitestError' ? (error as { cause: unknown }).cause : error
+    process.stderr.write(`vitest-cas: ${wrapped instanceof Error ? (wrapped.stack ?? wrapped.message) : String(wrapped)}\n`)
     process.exitCode = 1
-    exitSoon()
-  }
-}
+    yield* exitSoon
+  })
+
+/** Messages as they are, on stderr: stdout belongs to Vitest's reporters. */
+const loggerStderr = Logger.make(({ message }) => {
+  process.stderr.write(`${Array.isArray(message) ? message.join(' ') : String(message)}\n`)
+})
+
+/** The CLI. Failures are reported and end up in `process.exitCode`; only interruption is left to the caller. */
+export const main = (argv: string[]): Effect.Effect<void> =>
+  command(argv).pipe(
+    Effect.catchCause((cause) => (Cause.hasInterruptsOnly(cause) ? Effect.interrupt : report(Cause.squash(cause)))),
+    Effect.provide([NodeFileSystem.layer, NodePath.layer, Logger.layer([loggerStderr])]),
+  )
 
 function isEntry(): boolean {
   const entry = process.argv[1]
@@ -373,4 +418,11 @@ function isEntry(): boolean {
   }
 }
 
-if (isEntry()) await main()
+if (isEntry()) {
+  const argv = process.argv.slice(2)
+  NodeRuntime.runMain(main(argv), {
+    disableErrorReporting: true,
+    // Stopping a server is not a failure.
+    teardown: (exit, onExit) => (argv[0] === 'serve' ? onExit(0) : Runtime.defaultTeardown(exit, onExit)),
+  })
+}

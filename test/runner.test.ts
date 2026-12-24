@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { resolveCasOptions } from '../src/config.js'
-import { runCached } from '../src/runner.js'
+import { runCached } from './support/runner.js'
 import type { CasOptions } from '../src/types.js'
 import { linkFixtureNodeModules } from './vitest-env.js'
 

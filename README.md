@@ -4,7 +4,7 @@ A content-addressed test result cache for [Vitest](https://vitest.dev) 3.2 – 5
 `vitest-cas run` skips test files that already **passed with byte-identical inputs**.
 It shares those results across every git worktree on a machine, through one local
 directory, and across machines, through any Turborepo-protocol remote cache
-(a server ships with it as `vitest-cas serve`).
+(a server ships with it: `vitest-cas serve`, or as a Cloudflare Worker).
 
 ```
 $ vitest-cas run
@@ -401,7 +401,7 @@ most 10,000 keys (later ones stay local, with one warning); entries older than 7
 days, or whose blob was pruned from the local store, are dropped.
 
 **Cross-machine in-flight dedupe** (opt-in: `--cas-remote-dedupe`,
-`VITEST_CAS_REMOTE_DEDUPE=1`; `vitest-cas serve` only). After the local leases, a
+`VITEST_CAS_REMOTE_DEDUPE=1`; vitest-cas servers only). After the local leases, a
 process claims leases on the server in chunks, as it gets to the files: a chunk of
 max(16, 4 × maxWorkers) files (same per-content keys as local leases), run as one
 Vitest batch while the next chunk is claimed. So two machines starting the same code
@@ -438,7 +438,7 @@ extensions, advertised in the status response
 - `POST /v8/cas/leases/claim | renew | release` with
   `{"keys":[...],"holder":{"id","host","pid"},"ttlMs":120000}` (write access):
   claim answers `{"granted":[...],"held":{"<key>":{"host","pid","expiresInMs"}}}`.
-  Leases are in memory (a restart drops them, which only costs duplicate work),
+  `serve` keeps leases in memory (a restart drops them, which only costs duplicate work),
   TTL clamped to 1 s – 10 min.
 
 `--no-extensions` turns the extensions off: `/v8/cas/*` answers 404 and the status
@@ -463,6 +463,41 @@ Authentication works like this:
 `--port 0` picks a free port, and the printed URL shows it. The host defaults to
 `127.0.0.1`. The server stops on SIGINT or SIGTERM. Back up or prune its directory
 like a local store, for example with `vitest-cas clean --cas-dir … --older-than 30d`.
+
+### Deployment
+
+The server is one Effect HTTP app on three services. A deployment picks a layer for
+each:
+
+| Service | Layers |
+| --- | --- |
+| `BlobStore`: artifacts | `BlobStoreFileSystem.layer(dir)`, `BlobStore.layerMemory`, `BlobStore.layerKeyValueStore` (any Effect `KeyValueStore`: Redis, SQL, ...), `layerBlobStoreR2(bucket)`, `layerBlobStoreDurableObject(namespace)` |
+| `Leases`: cross-machine dedupe | `Leases.layerMemory`, `Leases.layerNone`, `layerLeasesDurableObject(namespace)` |
+| `ServerConfig`: tokens, signature key, limits | `ServerConfig.layerConfig` (environment), `ServerConfig.layer({ ... })`, `layerServerConfig(env)` (Worker bindings) |
+
+`Leases.layerMemory` only works with a single server process.
+
+**Docker**: [`deploy/docker`](deploy/docker/Dockerfile) runs `vitest-cas serve` with
+its store in the `/data` volume.
+
+**Cloudflare Workers**: [`deploy/cloudflare`](deploy/cloudflare/README.md). Leases are
+kept in a Durable Object, artifacts in a Durable Object or in R2.
+
+**Your own Node server**, for example with another store:
+
+```ts
+import * as NodeRuntime from '@effect/platform-node/NodeRuntime'
+import * as Layer from 'effect/Layer'
+import { BlobStore, Leases, NodeServer, ServerConfig } from 'vitest-cas/server'
+
+NodeServer.layer({ port: 3939, host: '0.0.0.0' }).pipe(
+  Layer.provide([BlobStore.layerMemory, Leases.layerMemory, ServerConfig.layerConfig]),
+  Layer.launch,
+  NodeRuntime.runMain,
+)
+```
+
+For a backend without a layer, `BlobStore.make({ name, get, put })` is enough.
 
 ### Signing
 
@@ -699,10 +734,10 @@ are still **not** tracked:
 - **No report replay.** Cached files do not appear in reporter output, so a JUnit,
   JSON or HTML report covers only the files that ran.
 - **No coverage merging.** Coverage runs bypass the cache entirely.
-- Cross-machine dedupe is opt-in and needs `vitest-cas serve`. Without it, two
+- Cross-machine dedupe is opt-in and needs a vitest-cas server. Without it, two
   machines running the same new code at the same moment both run it (they write
-  identical keys, so the remote stays consistent). Its leases are in the server's
-  memory.
+  identical keys, so the remote stays consistent). `vitest-cas serve`
+  keeps its leases in memory.
 - **A writer with the wrong `VITEST_CAS_SIGNATURE_KEY`** cannot upload to
   `vitest-cas serve --signature-key`. On a remote that does not verify signatures,
   the self-check stops it when the remote holds artifacts that do not verify with
@@ -713,6 +748,22 @@ are still **not** tracked:
 
 ## Programmatic API
 
-`runCached`, `explain`, `resolveCasOptions`, the stores (`LocalStore`,
-`TurboRemoteStore`, `TieredStore`), and `createCasServer` / `startCasServer` are
-exported from `vitest-cas`. See `src/index.ts`.
+vitest-cas is written with [Effect](https://effect.website) 4. The package exports
+the programs behind the CLI and the services they use:
+
+```ts
+import * as NodeFileSystem from '@effect/platform-node/NodeFileSystem'
+import * as NodePath from '@effect/platform-node/NodePath'
+import * as Effect from 'effect/Effect'
+import { layer, resolveCasOptions, runCached } from 'vitest-cas'
+
+const { exitCode } = await runCached({ filters: [], vitestOptions: {} }).pipe(
+  Effect.provide(layer(resolveCasOptions({}))),
+  Effect.provide([NodeFileSystem.layer, NodePath.layer]),
+  Effect.runPromise,
+)
+```
+
+`vitest-cas/server` and `vitest-cas/cloudflare` export the server, see
+[Deployment](#deployment). `effect` and `@effect/platform-node` are pinned to one
+version; use the same one, so that both sides share it.

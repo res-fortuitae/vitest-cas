@@ -2,7 +2,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { readRecordedDependencies } from '../src/deps.js'
+import * as Deps from '../src/deps.js'
+import { run } from './support/run.js'
+
+const readRecordedDependencies = async (path: string) => (await run(Deps.readRecordedDependencies(path)))?.deps
 
 let dir: string
 let n = 0

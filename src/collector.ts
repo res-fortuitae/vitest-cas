@@ -11,9 +11,11 @@
  * `node_modules`), so its `import 'vitest'` resolves to the very same Vitest
  * instance the workers run, whichever vitest-cas copy drives the run.
  */
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import * as Effect from 'effect/Effect'
+import * as FileSystem from 'effect/FileSystem'
 import path from 'node:path'
 import type { TestProject } from 'vitest/node'
+import { atomicWrite } from './store/BlobFiles.js'
 
 export const COLLECTOR_META_KEY = 'vitestCasDeps'
 
@@ -66,18 +68,13 @@ afterAll(function () {
  * Writes the collector into `<dir of the vitest package>/.vitest-cas/collector.mjs`
  * (idempotent, atomic) and returns its absolute path.
  */
-export function writeCollector(vitestPackageDir: string): string {
-  const dir = path.join(path.dirname(vitestPackageDir), '.vitest-cas')
-  const file = path.join(dir, 'collector.mjs')
-  try {
-    if (readFileSync(file, 'utf8') === SOURCE) return file
-  } catch {}
-  mkdirSync(dir, { recursive: true })
-  const tmp = `${file}.${process.pid}.${Math.random().toString(36).slice(2)}.tmp`
-  writeFileSync(tmp, SOURCE)
-  renameSync(tmp, file)
+export const writeCollector = Effect.fnUntraced(function* (vitestPackageDir: string) {
+  const fs = yield* FileSystem.FileSystem
+  const file = path.join(path.dirname(vitestPackageDir), '.vitest-cas', 'collector.mjs')
+  const current = yield* Effect.orElseSucceed(fs.readFileString(file), () => undefined)
+  if (current !== SOURCE) yield* atomicWrite(file, SOURCE)
   return file
-}
+})
 
 /** Adds the collector to every project's setup files, so its afterAll runs after all others. */
 export function injectCollector(projects: readonly TestProject[], collector: string): void {

@@ -11,6 +11,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server/index.d.ts",
+      "default": "./dist/server/index.js"
+    },
+    "./cloudflare": {
+      "types": "./dist/cloudflare/index.d.ts",
+      "default": "./dist/cloudflare/index.js"
     }
   },
   "files": [
@@ -20,8 +28,8 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.cloudflare.json --noEmit",
     "test": "vitest run --config vitest.config.ts",
     "test:matrix:setup": "node matrix/setup.mjs",
     "test:matrix": "node matrix/run.mjs",
@@ -34,8 +42,16 @@
     "vitest": ">=3.2.0 <6"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "@effect/vitest": "4.2.2",
     "@types/node": "^24.19.4",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261217.1",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@effect/platform-node": "4.2.2",
+    "effect": "4.2.2"
   }
 }

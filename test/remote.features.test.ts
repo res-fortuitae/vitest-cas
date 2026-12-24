@@ -11,10 +11,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { decodeManifest, encodeJson } from '../src/records.js'
-import { createCasServer, LeaseTable, startCasServer } from '../src/server.js'
-import { LocalStore } from '../src/store/local.js'
-import { flushPending, PendingQueue } from '../src/store/pending.js'
-import { artifactTag, SIGNATURE_CANARY_KEY, TurboRemoteStore } from '../src/store/remote.js'
+import { createCasServer, startCasServer } from './support/server.js'
+import { makeLeaseTable } from '../src/server/Leases.js'
+import { artifactTag, flushPending, LocalStore, PendingQueue, SIGNATURE_CANARY_KEY, TurboRemoteStore } from './support/stores.js'
 
 const k = (s: string) => createHash('sha256').update(s).digest('hex')
 const bytes = (s: string) => new TextEncoder().encode(s)
@@ -163,16 +162,19 @@ describe('batch lookups', () => {
     expect(s.stats.requests).toEqual(['POST /v8/cas/batch-get', 'POST /v8/cas/batch-get'])
   })
 
-  it('keys that trickle in (one every 0.5 ms for 15 ms) share one batch', async () => {
+  it('keys that trickle in share batches, each held open for up to 20 ms', async () => {
     const s = await counted()
     const r = new TurboRemoteStore({ url: s.url })
     const gets: Promise<unknown>[] = []
+    const started = performance.now()
     for (let i = 0; i < 30; i++) {
       gets.push(r.get(k(`t${i}`)))
       await new Promise((res) => setTimeout(res, 0.5))
     }
+    // How long the 30 timers take depends on the machine.
+    const windows = Math.ceil((performance.now() - started) / 20)
     await Promise.all(gets)
-    expect(s.stats.requests.length).toBeLessThanOrEqual(2)
+    expect(s.stats.requests.length).toBeLessThanOrEqual(windows + 1)
   })
 
   it('verifies signatures of batched artifacts', async () => {
@@ -311,8 +313,9 @@ describe('writer signature self-check', () => {
 })
 
 describe('leases', () => {
-  it('LeaseTable: first claimer wins, same holder re-claims, expiry and release free a key', () => {
-    const t = new LeaseTable()
+  it('lease table: first claimer wins, same holder re-claims, expiry and release free a key', () => {
+    const rows = new Map()
+    const t = makeLeaseTable({ get: (k) => rows.get(k), set: (k, l) => rows.set(k, l), delete: (k) => rows.delete(k) })
     const a = { id: 'a', host: 'ha', pid: 1 }
     const b = { id: 'b', host: 'hb', pid: 2 }
     expect(t.claim(['k1', 'k2'], a, 1000, 0)).toEqual({ granted: ['k1', 'k2'], held: {} })

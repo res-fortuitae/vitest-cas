@@ -5,7 +5,20 @@
  *
  * Verified against 3.2.7, 4.0.18, 4.1.12, 5.0.5 and 5.1.2.
  */
+import * as Data from 'effect/Data'
+import * as Effect from 'effect/Effect'
 import type { TestSpecification, Vitest } from 'vitest/node'
+
+/** Vitest itself failed (bad config, a crash); `cause` is what it threw. */
+export class VitestError extends Data.TaggedError('VitestError')<{ readonly operation: string; readonly cause: unknown }> {
+  override get message(): string {
+    return `vitest ${this.operation}: ${this.cause instanceof Error ? this.cause.message : String(this.cause)}`
+  }
+}
+
+/** Calls into Vitest. */
+export const callVitest = <A>(operation: string, run: () => PromiseLike<A>): Effect.Effect<A, VitestError> =>
+  Effect.tryPromise({ try: run, catch: (cause) => new VitestError({ operation, cause }) })
 
 export interface Compat {
   version: string
@@ -51,20 +64,21 @@ export function compatFor(version: string): Compat {
  * supported version accepts (the options-first overload is 5.0+). `cliFilters` is
  * read by 5.1+ and ignored before.
  */
-export function createVitestCompat(
+export function createVitest(
   mod: { createVitest: (...args: any[]) => Promise<Vitest> },
   options: Record<string, unknown>,
   filters: string[],
-): Promise<Vitest> {
-  return mod.createVitest('test', options, {}, { cliFilters: filters })
+): Effect.Effect<Vitest, VitestError> {
+  return callVitest('create', () => mod.createVitest('test', options, {}, { cliFilters: filters }))
 }
 
 /** Initializes reporters (`onInit`) etc.: `standalone()` on 4.1+, `init()` before. */
-export async function initVitest(vitest: Vitest): Promise<void> {
-  const v = vitest as any
-  if (typeof v.standalone === 'function') await v.standalone()
-  else if (typeof v.init === 'function') await v.init()
-}
+export const initVitest = (vitest: Vitest): Effect.Effect<void, VitestError> =>
+  callVitest('init', async () => {
+    const v = vitest as any
+    if (typeof v.standalone === 'function') await v.standalone()
+    else if (typeof v.init === 'function') await v.init()
+  })
 
 /**
  * The test files Vitest itself would run: honours `--changed`, `--related`, filters
@@ -72,7 +86,13 @@ export async function initVitest(vitest: Vitest): Promise<void> {
  * shard each `runTestSpecifications` batch again, so `config.shard` is cleared
  * after sharding here.
  */
-export async function selectSpecifications(vitest: Vitest, filters: string[], compat: Compat): Promise<TestSpecification[]> {
+export const selectSpecifications = (
+  vitest: Vitest,
+  filters: string[],
+  compat: Compat,
+): Effect.Effect<TestSpecification[], VitestError> => callVitest('select test files', () => select(vitest, filters, compat))
+
+async function select(vitest: Vitest, filters: string[], compat: Compat): Promise<TestSpecification[]> {
   const v = vitest as any
   const relevant = v.specifications?.getRelevantTestSpecifications
   let specs: TestSpecification[] =

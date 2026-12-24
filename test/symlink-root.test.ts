@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
 import { resolveCasOptions } from '../src/config.js'
-import { runCached } from '../src/runner.js'
+import { runCached } from './support/runner.js'
 import { linkNodeModules, takeRuns, testFile, writeFixture, writeIn } from './e2e.helpers.js'
 import { FIXTURE_VITEST_VERSION } from './vitest-env.js'
 

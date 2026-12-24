@@ -19,16 +19,6 @@
  * blob backend, including Turborepo-protocol remote caches.
  */
 
-/** Immutable-by-convention blob store addressed by 64-char hex keys. */
-export interface CacheStore {
-  /** Human readable, used in logs: "local:/path", "remote:https://..." */
-  readonly name: string
-  /** Resolves undefined on miss. Remote stores must resolve undefined (not throw) on network errors. */
-  get(key: string): Promise<Uint8Array | undefined>
-  /** Overwrites if present. Remote stores must not throw on network errors (log + swallow). */
-  put(key: string, data: Uint8Array): Promise<void>
-}
-
 export interface ResultRecord {
   v: 1
   project: string

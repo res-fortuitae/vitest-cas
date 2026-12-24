@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "vitest-cas",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [{ "name": "CACHE", "class_name": "CacheObject" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CacheObject"] }],
+  "vars": {
+    // Days an unused artifact stays in the Durable Object.
+    "VITEST_CAS_RETENTION_DAYS": "30"
+  }
+  // To keep artifacts in R2 instead: `wrangler r2 bucket create vitest-cas`, then add
+  // ,"r2_buckets": [{ "binding": "BUCKET", "bucket_name": "vitest-cas" }]
+}

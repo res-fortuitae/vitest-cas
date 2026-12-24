@@ -1,8 +1,11 @@
+import * as Effect from 'effect/Effect'
 import { glob, stat } from 'node:fs/promises'
 import { dirname, join, posix, resolve, sep } from 'node:path'
-import { FileHasher, hashListing, MISSING, sha256Hex, toRootRelative } from './hash.js'
+import { hashListing, MISSING, sha256Hex, toRootRelative } from './hash.js'
+import type { FileHasher, HashError } from './hash.js'
 import { hashPackages, parseLockfile } from './lockfile.js'
 import type { LockIndex } from './lockfile.js'
+import { Memo } from './Memo.js'
 import { stableStringify } from './options.js'
 import type { Fingerprint, FingerprintInput, NodeGranularity } from './types.js'
 
@@ -65,28 +68,38 @@ function normRel(path: string): string {
   return p
 }
 
+/** Files under `cwd` matching `pattern`. Node's own glob: the matches are part of stored keys. */
+const globFiles = (pattern: string, options: { cwd: string; exclude?: (path: string) => boolean }) =>
+  Effect.promise(async () => {
+    const out: string[] = []
+    for await (const entry of glob(pattern, options)) out.push(entry)
+    return out
+  })
+
+const statOf = (path: string) => Effect.promise(() => stat(path).catch(() => undefined))
+
 /** Hash over sorted, deduped (relPath, contentHash) pairs, domain-tagged. */
-async function hashFileSet(tag: string, relPaths: string[], hasher: FileHasher): Promise<string> {
+const hashFileSet = Effect.fnUntraced(function* (tag: string, relPaths: string[], hasher: FileHasher) {
   const rels = sortedUnique(relPaths)
-  const hashes = await Promise.all(rels.map((r) => hasher.hashFile(r)))
+  const hashes = yield* hasher.hashFiles(rels)
   const parts: string[] = [tag, String(rels.length)]
   rels.forEach((r, i) => parts.push(r, hashes[i]!))
   return sha256Hex(...parts)
-}
+})
 
 /** The first lockfile found from `root` up through its ancestors. */
-export async function findLockfile(root: string, hasher: FileHasher): Promise<{ dir: string; name: string; hash: string } | undefined> {
+export const findLockfile = Effect.fnUntraced(function* (root: string, hasher: FileHasher) {
   let dir = resolve(root)
   for (;;) {
     for (const name of LOCKFILES) {
-      const h = await hasher.hashFile(join(dir, name))
+      const h = yield* hasher.hashFile(join(dir, name))
       if (h !== MISSING) return { dir, name, hash: h }
     }
     const parent = dirname(dir)
     if (parent === dir) return undefined
     dir = parent
   }
-}
+})
 
 export interface LoadedLockfile {
   dir: string
@@ -101,30 +114,27 @@ export interface LoadedLockfile {
   index?: LockIndex
 }
 
-const lockMemo = new WeakMap<FileHasher, Promise<LoadedLockfile | undefined>>()
+const lockMemos = new WeakMap<FileHasher, Memo<'lockfile', LoadedLockfile | undefined, HashError>>()
 
 /** The lockfile for `root` (see `findLockfile`), parsed; memoized per hasher. */
-export function loadLockfile(root: string, hasher: FileHasher): Promise<LoadedLockfile | undefined> {
-  let p = lockMemo.get(hasher)
-  if (!p) {
-    p = (async () => {
-      const found = await findLockfile(root, hasher)
-      if (!found) return undefined
-      const path = join(found.dir, found.name)
-      const data = await hasher.read(path)
-      // Location is deliberately not hashed (may be outside the checkout); name + content are.
-      const out: LoadedLockfile = { ...found, path, wholeHash: sha256Hex('vitest-cas:lockfile', found.name, found.hash) }
-      const index = data ? parseLockfile(found.name, data.toString('utf8')) : undefined
-      if (index) out.index = index
-      return out
-    })()
-    lockMemo.set(hasher, p)
-    p.catch(() => {
-      if (lockMemo.get(hasher) === p) lockMemo.delete(hasher)
-    })
-  }
-  return p
-}
+export const loadLockfile = (root: string, hasher: FileHasher): Effect.Effect<LoadedLockfile | undefined, HashError> =>
+  Effect.suspend(() => {
+    let memo = lockMemos.get(hasher)
+    if (!memo) lockMemos.set(hasher, (memo = new Memo()))
+    return memo.get('lockfile', () => readLockfile(root, hasher))
+  })
+
+const readLockfile = Effect.fnUntraced(function* (root: string, hasher: FileHasher) {
+  const found = yield* findLockfile(root, hasher)
+  if (!found) return undefined
+  const path = join(found.dir, found.name)
+  const data = yield* hasher.read(path)
+  // Location is deliberately not hashed (may be outside the checkout); name + content are.
+  const out: LoadedLockfile = { ...found, path, wholeHash: sha256Hex('vitest-cas:lockfile', found.name, found.hash) }
+  const index = data ? parseLockfile(found.name, data.toString('utf8')) : undefined
+  if (index) out.index = index
+  return out
+})
 
 /** Always-toolchain packages; a trailing `*` matches every lockfile name with that prefix. */
 export const TOOLCHAIN_PACKAGES = ['vitest', 'vite', 'vite-node', '@vitest/*'] as const
@@ -141,22 +151,18 @@ function expandNames(index: LockIndex, names: Iterable<string>): string[] {
 }
 
 /** Lockfile part and, in packages mode, the toolchain closure (names excluded from per-test package sets). */
-async function lockfilePart(
-  root: string,
-  input: FingerprintInput,
-  hasher: FileHasher,
-): Promise<{ part: string; toolchain?: string[] }> {
-  const lock = await loadLockfile(root, hasher)
-  if (!lock) return { part: 'none' }
+const lockfilePart = Effect.fnUntraced(function* (root: string, input: FingerprintInput, hasher: FileHasher) {
+  const lock = yield* loadLockfile(root, hasher)
+  if (!lock) return { part: 'none', toolchain: undefined }
   const mode = input.lockfileMode ?? 'packages'
-  if (mode === 'whole' || !lock.index || input.wholeLockfileReason) return { part: `whole:${lock.wholeHash}` }
+  if (mode === 'whole' || !lock.index || input.wholeLockfileReason) return { part: `whole:${lock.wholeHash}`, toolchain: undefined }
   const roots = expandNames(lock.index, [...TOOLCHAIN_PACKAGES, ...(input.toolchainPackages ?? [])])
   const pk = hashPackages(lock.index, roots)
   return {
     part: `packages:${sha256Hex('vitest-cas:lockfile-packages', lock.name, lock.index.format, lock.index.global, String(roots.length), ...roots, pk.hash)}`,
     toolchain: pk.names,
   }
-}
+})
 
 /** package.json fields that change how packages resolve or what they contain, for every package. */
 const PM_FIELDS = ['overrides', 'resolutions', 'pnpm', 'patchedDependencies', 'packageManager', 'workspaces'] as const
@@ -168,14 +174,14 @@ const PM_FIELDS = ['overrides', 'resolutions', 'pnpm', 'patchedDependencies', 'p
  * `.yarn/patches/`, `patchedDependencies` targets), `pnpm-workspace.yaml` and
  * `.pnpmfile.cjs`. Part of the key in both lockfile modes.
  */
-async function hashPmConfig(root: string, hasher: FileHasher): Promise<string> {
-  const lock = await findLockfile(root, hasher)
+const hashPmConfig = Effect.fnUntraced(function* (root: string, hasher: FileHasher) {
+  const lock = yield* findLockfile(root, hasher)
   const dirs = [...new Set([resolve(root), ...(lock ? [lock.dir] : [])])]
   const parts: string[] = ['vitest-cas:pm-config']
   const files = new Set<string>()
   for (const dir of dirs) {
     const label = dir === resolve(root) ? '<root>' : '<workspace>'
-    const pj = await hasher.read(join(dir, 'package.json'))
+    const pj = yield* hasher.read(join(dir, 'package.json'))
     let fields: Record<string, unknown> = {}
     if (pj) {
       try {
@@ -192,25 +198,21 @@ async function hashPmConfig(root: string, hasher: FileHasher): Promise<string> {
     }
     for (const f of ['pnpm-workspace.yaml', '.pnpmfile.cjs']) files.add(join(dir, f))
     for (const pd of ['patches', '.yarn/patches']) {
-      try {
-        for await (const e of glob('**/*', { cwd: join(dir, pd) })) files.add(join(dir, pd, e))
-      } catch {}
+      const found = yield* Effect.catchCause(globFiles('**/*', { cwd: join(dir, pd) }), () => Effect.succeed<string[]>([]))
+      for (const e of found) files.add(join(dir, pd, e))
     }
   }
   const rels = [...files].map((f) => toRootRelative(root, f)).sort(cmp)
-  const hashes = await Promise.all(
-    rels.map(async (r) => {
-      try {
-        if ((await stat(resolve(root, r))).isDirectory()) return 'dir'
-      } catch {}
-      return hasher.hashFile(r)
-    }),
+  const hashes = yield* Effect.forEach(
+    rels,
+    (r) => Effect.flatMap(statOf(resolve(root, r)), (s) => (s?.isDirectory() ? Effect.succeed('dir') : hasher.hashFile(r))),
+    { concurrency: 'unbounded' },
   )
   rels.forEach((r, i) => {
     if (hashes[i] !== MISSING) parts.push(r, hashes[i]!)
   })
   return sha256Hex(...parts)
-}
+})
 
 /** `process.version` at the configured granularity: `v24`, `v24.16` (default) or `v24.16.0`. */
 export function nodeVersion(granularity: NodeGranularity = 'minor', version: string = process.version): string {
@@ -236,15 +238,15 @@ export function envNames(explicit: string[], prefixes: string[], env: NodeJS.Pro
 }
 
 /** Names + contents of the `.env*` files in `envDir` (Vite loads `.env`, `.env.local`, `.env.[mode]`...). */
-async function hashEnvFiles(envDir: string | undefined, hasher: FileHasher): Promise<string> {
+const hashEnvFiles = Effect.fnUntraced(function* (envDir: string | undefined, hasher: FileHasher) {
   if (!envDir) return 'none'
-  const entries = (await hasher.listDir(envDir)) ?? []
+  const entries = (yield* hasher.listDir(envDir)) ?? []
   const names = entries.filter(([n, t]) => n.startsWith('.env') && t !== 'd').map(([n]) => n)
-  const hashes = await Promise.all(names.map((n) => hasher.hashFile(join(envDir, n))))
+  const hashes = yield* hasher.hashFiles(names.map((n) => join(envDir, n)))
   const parts: string[] = ['vitest-cas:envfiles', String(names.length)]
   names.forEach((n, i) => parts.push(n, hashes[i]!))
   return sha256Hex(...parts)
-}
+})
 
 function hashEnv(names: string[]): string {
   const sorted = sortedUnique(names)
@@ -262,41 +264,41 @@ function isInNodeModules(p: string): boolean {
   return p.split(/[\\/]/).includes('node_modules')
 }
 
-async function hashInputs(root: string, patterns: string[], hasher: FileHasher): Promise<string> {
+const hashInputs = Effect.fnUntraced(function* (root: string, patterns: string[], hasher: FileHasher) {
   const pats = sortedUnique(patterns)
   const files = new Set<string>()
   for (const pattern of pats) {
-    for await (const entry of glob(pattern, { cwd: root, exclude: (p: string) => isInNodeModules(p) })) {
+    for (const entry of yield* globFiles(pattern, { cwd: root, exclude: (p: string) => isInNodeModules(p) })) {
       const rel = toRootRelative(root, entry)
       if (isInNodeModules(rel)) continue
-      try {
-        if (!(await stat(resolve(root, rel))).isFile()) continue
-      } catch {
-        // dangling symlink etc.: keep it, it hashes as "missing"
-      }
-      files.add(rel)
+      const s = yield* statOf(resolve(root, rel))
+      // No stat (dangling symlink etc.): keep it, it hashes as "missing".
+      if (!s || s.isFile()) files.add(rel)
     }
   }
   // Patterns are part of the key too: changing the glob list is a config change.
-  const fileSetHash = await hashFileSet('vitest-cas:inputs', [...files], hasher)
+  const fileSetHash = yield* hashFileSet('vitest-cas:inputs', [...files], hasher)
   return sha256Hex('vitest-cas:inputs', String(pats.length), ...pats, fileSetHash)
-}
+})
 
 /**
  * Toolchain fingerprint (H0). Only root-relative paths, file contents and the
  * explicit values listed in PART_ORDER enter the key: never the root directory,
  * mtimes or hostnames. Env values are hashed, not exposed in `parts`.
  */
-export async function computeFingerprint(input: FingerprintInput, hasher: FileHasher): Promise<Fingerprint> {
+export const computeFingerprint = Effect.fn('vitest-cas.fingerprint')(function* (input: FingerprintInput, hasher: FileHasher) {
   const root = resolve(input.root)
   const configRels = input.configFiles.map((f) => toRootRelative(root, f))
-  const [lock, pmConfig, config, inputs, envFiles] = await Promise.all([
-    lockfilePart(root, input, hasher),
-    hashPmConfig(root, hasher),
-    hashFileSet('vitest-cas:config', configRels, hasher),
-    hashInputs(root, input.inputs, hasher),
-    hashEnvFiles(input.envDir === undefined ? undefined : resolve(root, input.envDir), hasher),
-  ])
+  const [lock, pmConfig, config, inputs, envFiles] = yield* Effect.all(
+    [
+      lockfilePart(root, input, hasher),
+      hashPmConfig(root, hasher),
+      hashFileSet('vitest-cas:config', configRels, hasher),
+      hashInputs(root, input.inputs, hasher),
+      hashEnvFiles(input.envDir === undefined ? undefined : resolve(root, input.envDir), hasher),
+    ],
+    { concurrency: 'unbounded' },
+  )
   const parts: Record<(typeof PART_ORDER)[number], string> = {
     schema: SCHEMA,
     vitest: input.vitestVersion,
@@ -318,7 +320,7 @@ export async function computeFingerprint(input: FingerprintInput, hasher: FileHa
   const fp: Fingerprint = { key: sha256Hex(...keyParts), parts: { ...parts } }
   if (lock.toolchain) fp.toolchainPackages = lock.toolchain
   return fp
-}
+})
 
 /** True if content keys of `fp` include per-package lock entries (packages mode with a parsed lockfile). */
 export function keysPackages(fp: Fingerprint): boolean {
@@ -380,8 +382,8 @@ export function inputDirs(deps: string[]): string[] {
 }
 
 /** Config-like files (package.json, tsconfig*.json, jsconfig.json) listed in `dirs`. */
-export async function dirConfigFiles(dirs: string[], hasher: FileHasher): Promise<string[]> {
-  const listings = await Promise.all(dirs.map((d) => hasher.listDir(d)))
+export const dirConfigFiles = Effect.fnUntraced(function* (dirs: string[], hasher: FileHasher) {
+  const listings = yield* hasher.listDirs(dirs)
   const out: string[] = []
   dirs.forEach((d, i) => {
     for (const [name, type] of listings[i] ?? []) {
@@ -389,7 +391,7 @@ export async function dirConfigFiles(dirs: string[], hasher: FileHasher): Promis
     }
   })
   return sortedUnique(out)
-}
+})
 
 /**
  * Hash of a `package.json` with its dependency maps reduced to their names: the
@@ -397,7 +399,7 @@ export async function dirConfigFiles(dirs: string[], hasher: FileHasher): Promis
  * bump does not invalidate tests that do not load that package, while adding or
  * removing a dependency still does. Unparseable files hash raw.
  */
-export function packageJsonHash(hasher: FileHasher, rel: string): Promise<string> {
+export function packageJsonHash(hasher: FileHasher, rel: string): Effect.Effect<string, HashError> {
   return hasher.derive(rel, 'package.json-names', (data) => {
     if (!data) return MISSING
     try {
@@ -420,8 +422,8 @@ export function packageJsonHash(hasher: FileHasher, rel: string): Promise<string
  * `names` (see `hashPackages`). `*`, a name the lockfile does not list, or a
  * lockfile that cannot be parsed (any more) adds the whole-lockfile hash.
  */
-export async function packagesPart(root: string, names: string[], hasher: FileHasher): Promise<string> {
-  const lock = await loadLockfile(root, hasher)
+export const packagesPart = Effect.fnUntraced(function* (root: string, names: string[], hasher: FileHasher) {
+  const lock = yield* loadLockfile(root, hasher)
   const roots = sortedUnique(names.filter((n) => n !== '*'))
   if (!lock) return sha256Hex('vitest-cas:pkgs', 'no-lockfile', ...roots)
   let whole = names.includes('*') || !lock.index
@@ -432,7 +434,7 @@ export async function packagesPart(root: string, names: string[], hasher: FileHa
     pk = hashPackages(index, roots).hash
   }
   return sha256Hex('vitest-cas:pkgs', String(roots.length), ...roots, pk, whole ? lock.wholeHash : '')
-}
+})
 
 /**
  * Key of the result blob: H0 + project + test file + sorted, deduped
@@ -441,14 +443,14 @@ export async function packagesPart(root: string, names: string[], hasher: FileHa
  * directory config files of `inputDirs(deps)` are part of the key too. Package
  * entries (`PKG_PREFIX`) add the lock entries of those packages (`packagesPart`).
  */
-export async function contentKey(
+export const contentKey = Effect.fnUntraced(function* (
   fp: Fingerprint,
   project: string,
   file: string,
-  deps: string[],
+  deps: readonly string[],
   hasher: FileHasher,
   opts: ContentKeyOptions = {},
-): Promise<string> {
+) {
   const rel = toRootRelative(hasher.root, file)
   const pkgs: string[] = []
   const files: string[] = [rel]
@@ -457,23 +459,23 @@ export async function contentKey(
     else files.push(toRootRelative(hasher.root, d))
   }
   const all = sortedUnique(files)
-  const hashes = await Promise.all(all.map((d) => hasher.hashFile(d)))
+  const hashes = yield* hasher.hashFiles(all)
   const parts: string[] = ['vitest-cas:content', fp.key, project, rel, String(all.length)]
   all.forEach((d, i) => parts.push(d, hashes[i]!))
   if (opts.scope !== undefined) parts.push('scope', opts.scope)
-  if (pkgs.length) parts.push('packages', await packagesPart(hasher.root, pkgs, hasher))
+  if (pkgs.length) parts.push('packages', yield* packagesPart(hasher.root, pkgs, hasher))
   if (opts.strictDirs) {
     const dirs = inputDirs(all)
-    const listings = await Promise.all(dirs.map((d) => hasher.listDir(d)))
+    const listings = yield* hasher.listDirs(dirs)
     parts.push('strict-dirs', String(dirs.length))
     dirs.forEach((d, i) => parts.push(d, hashListing(listings[i])))
-    const configs = await dirConfigFiles(dirs, hasher)
+    const configs = yield* dirConfigFiles(dirs, hasher)
     const names = keysPackages(fp)
-    const configHashes = await Promise.all(
-      configs.map((f) => (names && posix.basename(f) === 'package.json' ? packageJsonHash(hasher, f) : hasher.hashFile(f))),
+    const configHashes = yield* Effect.forEach(configs, (f) =>
+      names && posix.basename(f) === 'package.json' ? packageJsonHash(hasher, f) : hasher.hashFile(f),
     )
     parts.push('dir-configs', String(configs.length))
     configs.forEach((f, i) => parts.push(f, configHashes[i]!))
   }
   return sha256Hex(...parts)
-}
+})

@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises'
+import * as Effect from 'effect/Effect'
+import * as FileSystem from 'effect/FileSystem'
 import type { RecordedDeps } from './types.js'
 
 type ProjectDeps = RecordedDeps['projects'] extends Map<string, infer V> ? V : never
@@ -68,31 +69,17 @@ export function recordTimes(raw: unknown): Map<string, number> {
   return out
 }
 
-/** Reads `dependencies.json` once and returns both the records and their `at` times. */
-export async function readRecordedDependenciesWithTimes(
-  path: string,
-): Promise<{ deps: RecordedDeps; times: Map<string, number> } | undefined> {
-  let raw: unknown
-  try {
-    raw = JSON.parse(await readFile(path, 'utf8'))
-  } catch {
-    return undefined
-  }
-  const deps = parseRecordedDependencies(raw)
-  return deps ? { deps, times: recordTimes(raw) } : undefined
-}
-
 /**
- * Parses Vitest 5.1's `dependencies.json` (format version 2). Resolves
- * undefined if the file is missing, unreadable, not JSON, of another version,
- * or structurally malformed.
+ * Reads Vitest's `dependencies.json` once: the records and their `at` times.
+ * Undefined if the file is missing, unreadable, not JSON, of an unknown version, or
+ * structurally malformed.
  */
-export async function readRecordedDependencies(path: string): Promise<RecordedDeps | undefined> {
-  let raw: unknown
-  try {
-    raw = JSON.parse(await readFile(path, 'utf8'))
-  } catch {
-    return undefined
-  }
-  return parseRecordedDependencies(raw)
-}
+export const readRecordedDependencies = Effect.fnUntraced(function* (path: string) {
+  const fs = yield* FileSystem.FileSystem
+  const raw = yield* fs.readFileString(path).pipe(
+    Effect.flatMap((text) => Effect.try((): unknown => JSON.parse(text))),
+    Effect.orElseSucceed(() => undefined),
+  )
+  const deps = parseRecordedDependencies(raw)
+  return deps && { deps, times: recordTimes(raw) }
+})

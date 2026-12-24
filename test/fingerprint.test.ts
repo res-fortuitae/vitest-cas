@@ -2,8 +2,8 @@ import { mkdtemp, mkdir, rm, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { computeFingerprint, contentKey, manifestKey, nodeVersion } from '../src/fingerprint.js'
-import { FileHasher } from '../src/hash.js'
+import { manifestKey, nodeVersion } from '../src/fingerprint.js'
+import { computeFingerprint, contentKey, FileHasher } from './support/hash.js'
 import type { Fingerprint, FingerprintInput } from '../src/types.js'
 
 const FILES: Record<string, string> = {

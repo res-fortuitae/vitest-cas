@@ -1,7 +1,11 @@
+import * as Data from 'effect/Data'
+import * as Effect from 'effect/Effect'
+import * as FileSystem from 'effect/FileSystem'
+import type { PlatformError } from 'effect/PlatformError'
 import { createHash } from 'node:crypto'
 import { realpathSync } from 'node:fs'
-import { readdir, readFile } from 'node:fs/promises'
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { Memo } from './Memo.js'
 
 /**
  * sha256 over an unambiguous encoding of `parts`: each part is prefixed with its
@@ -117,27 +121,50 @@ export interface FileHasherOptions {
   ignore?: (absPath: string) => boolean
 }
 
+/** A file's contents differ between two reads that must agree. */
+export class InputChanged extends Data.TaggedError('InputChanged')<{ readonly path: string }> {
+  override get message(): string {
+    return `${this.path} changed while it was being hashed`
+  }
+}
+
+export type HashError = PlatformError | InputChanged
+
+const TYPE_LETTER: Partial<Record<FileSystem.File.Type, DirEntry[1]>> = { File: 'f', Directory: 'd', SymbolicLink: 'l' }
+
+const digest = (data: Uint8Array | undefined): string => (data ? createHash('sha256').update(data).digest('hex') : MISSING)
+
+/** No such path (`BadResource` also covers "is a directory", so look at the errno). */
+const isMissing = (error: PlatformError): boolean => {
+  const code = (error.reason.cause as NodeJS.ErrnoException | undefined)?.code
+  return code === 'ENOENT' || code === 'ENOTDIR'
+}
+
 /**
- * Hashes file contents (sha256 hex), memoized per absolute path for the
- * lifetime of the instance. Concurrent calls for the same file share one read.
- * ENOENT/ENOTDIR resolve to the literal "missing"; other errors reject (and are
- * not memoized, so a later call retries).
- *
- * Also lists directories (names + types, never contents), memoized the same way.
+ * Hashes file contents (sha256 hex), memoized per absolute path for the lifetime of
+ * the instance. Concurrent calls for the same file share one read. A missing file
+ * hashes as "missing"; other errors fail (and are not memoized, so a later call
+ * retries). Also lists directories (names + types, never contents) the same way.
  */
 export class FileHasher {
   readonly root: string
-  readonly #memo = new Map<string, Promise<string>>()
-  readonly #dirs = new Map<string, Promise<readonly DirEntry[] | undefined>>()
-  readonly #data = new Map<string, Promise<Buffer | undefined>>()
-  readonly #derived = new Map<string, Promise<unknown>>()
-  readonly #ignore: ((absPath: string) => boolean) | undefined
+  readonly #hashes = new Memo<string, string, HashError>()
+  readonly #dirs = new Memo<string, readonly DirEntry[] | undefined, HashError>()
+  readonly #data = new Memo<string, Buffer | undefined, HashError>()
+  readonly #derived = new Memo<string, unknown, HashError>()
   /** input path -> absolute path (resolving is a hot spot: every key resolves every dep) */
   readonly #absMemo = new Map<string, string>()
 
-  constructor(root: string, opts: FileHasherOptions = {}) {
+  private constructor(
+    root: string,
+    private readonly fs: FileSystem.FileSystem,
+    private readonly options: FileHasherOptions,
+  ) {
     this.root = resolve(root)
-    this.#ignore = opts.ignore
+  }
+
+  static make(root: string, options: FileHasherOptions = {}): Effect.Effect<FileHasher, never, FileSystem.FileSystem> {
+    return Effect.map(FileSystem.FileSystem, (fs) => new FileHasher(root, fs, options))
   }
 
   #abs(path: string): string {
@@ -149,117 +176,95 @@ export class FileHasher {
     return abs
   }
 
-  hashFile(path: string): Promise<string> {
-    const abs = this.#abs(path)
-    let p = this.#memo.get(abs)
-    if (!p) {
-      p = hashContents(abs)
-      this.#memo.set(abs, p)
-      p.catch(() => {
-        if (this.#memo.get(abs) === p) this.#memo.delete(abs)
-      })
-    }
-    return p
+  #readFile(abs: string): Effect.Effect<Buffer | undefined, PlatformError> {
+    return this.fs.readFile(abs).pipe(
+      Effect.map((b): Buffer | undefined => Buffer.from(b.buffer, b.byteOffset, b.byteLength)),
+      Effect.catchIf(isMissing, () => Effect.succeed(undefined)),
+    )
+  }
+
+  hashFile(path: string): Effect.Effect<string, HashError> {
+    return Effect.suspend(() => {
+      const abs = this.#abs(path)
+      return this.#hashes.get(abs, () => Effect.map(this.#readFile(abs), digest))
+    })
+  }
+
+  /** `hashFile` of every path, in order. */
+  hashFiles(paths: readonly string[]): Effect.Effect<string[], HashError> {
+    return Effect.suspend(() => {
+      const abs = paths.map((p) => this.#abs(p))
+      return this.#hashes.getAll(abs, (p) => Effect.map(this.#readFile(p), digest))
+    })
   }
 
   /** The memoized hash of `path`, if this instance has hashed it; never reads. */
-  peekFile(path: string): Promise<string> | undefined {
-    return this.#memo.get(this.#abs(path))
+  peekFile(path: string): Effect.Effect<string, HashError> | undefined {
+    return this.#hashes.peek(this.#abs(path))
   }
 
   /**
    * Contents of `path` (undefined if missing), memoized, and always the bytes whose
    * hash `hashFile` returns for this instance: the first read seeds the hash memo,
-   * and a file hashed earlier that changed since rejects instead of disagreeing.
+   * and a file hashed earlier that changed since fails instead of disagreeing.
    */
-  read(path: string): Promise<Buffer | undefined> {
-    const abs = this.#abs(path)
-    let p = this.#data.get(abs)
-    if (!p) {
-      const earlier = this.#memo.get(abs)
-      p = (async () => {
-        let buf: Buffer | undefined
-        try {
-          buf = await readFile(abs)
-        } catch (err) {
-          const code = (err as NodeJS.ErrnoException | undefined)?.code
-          if (code !== 'ENOENT' && code !== 'ENOTDIR') throw err
-        }
-        const hash = buf ? createHash('sha256').update(buf).digest('hex') : MISSING
-        if (earlier && (await earlier) !== hash) throw new Error(`${abs} changed while it was being hashed`)
-        return buf
-      })()
-      this.#data.set(abs, p)
-      if (!earlier) {
-        const h = p.then((buf) => (buf ? createHash('sha256').update(buf).digest('hex') : MISSING))
-        this.#memo.set(abs, h)
-        h.catch(() => {
-          if (this.#memo.get(abs) === h) this.#memo.delete(abs)
-        })
-      }
-      p.catch(() => {
-        if (this.#data.get(abs) === p) this.#data.delete(abs)
-      })
-    }
-    return p
+  read(path: string): Effect.Effect<Buffer | undefined, HashError> {
+    return Effect.suspend(() => {
+      const abs = this.#abs(path)
+      return this.#data.get(abs, () =>
+        Effect.gen({ self: this }, function* () {
+          const earlier = this.#hashes.peek(abs)
+          if (earlier) {
+            const data = yield* this.#readFile(abs)
+            if ((yield* earlier) !== digest(data)) return yield* new InputChanged({ path: abs })
+            return data
+          }
+          // Hashed as part of this read, so that a concurrent `hashFile` waits for it.
+          let data: Buffer | undefined
+          yield* this.#hashes.get(abs, () => Effect.map(this.#readFile(abs), (d) => digest((data = d))))
+          return data
+        }),
+      )
+    })
   }
 
   /** A value derived from `path`'s contents (as `read` returns them), memoized per `tag`. */
-  derive<T>(path: string, tag: string, fn: (data: Buffer | undefined) => T): Promise<T> {
-    const key = `${tag}\0${this.#abs(path)}`
-    let p = this.#derived.get(key) as Promise<T> | undefined
-    if (!p) {
-      p = this.read(path).then(fn)
-      this.#derived.set(key, p)
-      p.catch(() => {
-        if (this.#derived.get(key) === p) this.#derived.delete(key)
-      })
-    }
-    return p
+  derive<T>(path: string, tag: string, fn: (data: Buffer | undefined) => T): Effect.Effect<T, HashError> {
+    return this.#derived.get(`${tag}\0${this.#abs(path)}`, () => Effect.map(this.read(path), fn)) as Effect.Effect<T, HashError>
   }
 
   /**
    * Sorted entries of a directory (noise and ignored entries left out), or
    * undefined if it does not exist / is not a directory.
    */
-  listDir(path: string): Promise<readonly DirEntry[] | undefined> {
-    const abs = this.#abs(path)
-    let p = this.#dirs.get(abs)
-    if (!p) {
-      p = listEntries(abs, this.#ignore)
-      this.#dirs.set(abs, p)
-      p.catch(() => {
-        if (this.#dirs.get(abs) === p) this.#dirs.delete(abs)
-      })
-    }
-    return p
+  listDir(path: string): Effect.Effect<readonly DirEntry[] | undefined, HashError> {
+    return Effect.suspend(() => {
+      const abs = this.#abs(path)
+      return this.#dirs.get(abs, () => this.#listEntries(abs))
+    })
+  }
+
+  /** `listDir` of every path, in order. */
+  listDirs(paths: readonly string[]): Effect.Effect<Array<readonly DirEntry[] | undefined>, HashError> {
+    return Effect.suspend(() => this.#dirs.getAll(paths.map((p) => this.#abs(p)), (abs) => this.#listEntries(abs)))
   }
 
   /** The memoized listing of `path`, if this instance has listed it; never reads. */
-  peekDir(path: string): Promise<readonly DirEntry[] | undefined> | undefined {
-    return this.#dirs.get(this.#abs(path))
+  peekDir(path: string): Effect.Effect<readonly DirEntry[] | undefined, HashError> | undefined {
+    return this.#dirs.peek(this.#abs(path))
   }
-}
 
-async function listEntries(
-  abs: string,
-  ignore: ((absPath: string) => boolean) | undefined,
-): Promise<DirEntry[] | undefined> {
-  let dirents
-  try {
-    dirents = await readdir(abs, { withFileTypes: true })
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException | undefined)?.code
-    if (code === 'ENOENT' || code === 'ENOTDIR') return undefined
-    throw err
+  #listEntries(abs: string): Effect.Effect<readonly DirEntry[] | undefined, PlatformError> {
+    return this.fs.readDirectoryEntries(abs).pipe(
+      Effect.map((entries): readonly DirEntry[] | undefined =>
+        entries
+          .filter((e) => !isListingNoise(e.name) && !this.options.ignore?.(resolve(abs, e.name)))
+          .map((e): DirEntry => [e.name, TYPE_LETTER[e.type] ?? 'o'])
+          .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+      ),
+      Effect.catchIf(isMissing, () => Effect.succeed(undefined)),
+    )
   }
-  const out: DirEntry[] = []
-  for (const d of dirents) {
-    if (isListingNoise(d.name)) continue
-    if (ignore?.(resolve(abs, d.name))) continue
-    out.push([d.name, d.isFile() ? 'f' : d.isDirectory() ? 'd' : d.isSymbolicLink() ? 'l' : 'o'])
-  }
-  return out.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
 }
 
 /**
@@ -278,15 +283,4 @@ export function hashListing(entries: readonly DirEntry[] | undefined): string {
     listingHashes.set(entries, h)
   }
   return h
-}
-
-async function hashContents(abs: string): Promise<string> {
-  try {
-    const buf = await readFile(abs)
-    return createHash('sha256').update(buf).digest('hex')
-  } catch (err) {
-    const code = (err as NodeJS.ErrnoException | undefined)?.code
-    if (code === 'ENOENT' || code === 'ENOTDIR') return MISSING
-    throw err
-  }
 }

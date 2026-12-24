@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { TieredStore } from '../src/store/tiered.js'
-import type { CacheStore } from '../src/types.js'
+import { TieredStore } from './support/stores.js'
+import type { CacheStore } from './support/stores.js'
 
 class MemStore implements CacheStore {
   map = new Map<string, Uint8Array>()

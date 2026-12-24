@@ -5,9 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { startCasServer } from '../src/server.js'
-import { LocalStore } from '../src/store/local.js'
-import { TurboRemoteStore, artifactTag } from '../src/store/remote.js'
+import { startCasServer } from './support/server.js'
+import { artifactTag, LocalStore, TurboRemoteStore } from './support/stores.js'
 
 const k = (s: string) => createHash('sha256').update(s).digest('hex')
 const bytes = (s: string) => new TextEncoder().encode(s)

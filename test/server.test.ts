@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import http from 'node:http'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { createCasServer, startCasServer } from '../src/server.js'
+import { createCasServer, startCasServer } from './support/server.js'
 
 const k = (s: string) => createHash('sha256').update(s).digest('hex')
 

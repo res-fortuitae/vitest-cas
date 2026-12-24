@@ -11,8 +11,8 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import { startCasServer } from '../src/server.js'
-import type { CasServerOptions } from '../src/server.js'
+import { startCasServer } from './support/server.js'
+import type { CasServerOptions } from './support/server.js'
 import { ALL, assertBuilt, casRun, cleanEnv, cli, CLI, linkNodeModules, summary, takeRuns, writeFixture, writeIn } from './e2e.helpers.js'
 
 let tmp: string
